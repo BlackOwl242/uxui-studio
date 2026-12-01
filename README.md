@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-    <img alt="UX/UI Studio: Give your coding agent a senior designer's eye" src="./assets/hero-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.png" />
+    <img alt="UX/UI Studio: Give your coding agent a senior designer's eye" src="./assets/hero-dark.png" width="100%" />
   </picture>
 </p>
 
@@ -43,13 +43,13 @@ Experienced product designers don't fix those by "making it pop." They work from
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/spec-comparison-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/spec-comparison-light.svg" />
-    <img alt="Same prompt without /uxui vs with /uxui" src="./assets/spec-comparison-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/showcase-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/showcase-light.png" />
+    <img alt="Same prompt without /uxui vs with /uxui: SaaS billing and usage dashboard" src="./assets/showcase-dark.png" width="100%" />
   </picture>
 </p>
 
-Same brief: a confirmation modal for deleting a team workspace. Without guidance, you get nested borders, centered filler text, a tiny unlabeled input, and `[Yes]` / `[No]`. With `/uxui`, the nested box is gone, corners are concentric (`R20` outer, `R10` inner), copy states the real consequence in two left-aligned lines, the input keeps a visible label at `16px` with a `3.1:1` border, and the destructive action names what it actually does (`Delete workspace` vs `Keep workspace`).
+Same brief: a SaaS team billing and usage screen. Left to itself, a model reaches for a purple-pink gradient banner, boxes nested three layers deep, centered filler copy, a `10px` unlabeled input, and three competing purple buttons (`Upgrade Now`, `Buy Credits`, `Edit Card`). With `/uxui`, card clutter gives way to hairline dividers, tabular-nums metrics sit on an `8pt` rhythm, nested payment controls stay concentric (`R12` outer, `R6` inner), the email input keeps a visible label and `>=3:1` border, and `Upgrade plan` stands alone as the single primary action.
 
 ---
 
@@ -80,6 +80,14 @@ Narrow targets produce sharper work: `/uxui redesign the pricing cards` will alw
 ---
 
 ## What it catches
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/gallery-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/gallery-light.png" />
+    <img alt="Native mobile safe zones, command and empty states, and multilingual i18n interfaces" src="./assets/gallery-dark.png" width="100%" />
+  </picture>
+</p>
 
 Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives your agent hard constraints it can verify:
 
