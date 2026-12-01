@@ -7,7 +7,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/release-v1.0.0-27272A?style=flat-square&labelColor=09090B" alt="v1.0.0" />
+  <img src="https://img.shields.io/badge/release-v1.1.0-27272A?style=flat-square&labelColor=09090B" alt="v1.1.0" />
+  <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
   <img src="https://img.shields.io/badge/skills-10-27272A?style=flat-square&labelColor=09090B" alt="10 skills" />
   <img src="https://img.shields.io/badge/rules-1%2C010%20across%20142%20topics-27272A?style=flat-square&labelColor=09090B" alt="1,010 rules" />
   <img src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI%20%C2%B7%20CJK%20%C2%B7%20EU%20%C2%B7%20RTL-27272A?style=flat-square&labelColor=09090B" alt="i18n" />
@@ -95,10 +96,12 @@ Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives yo
 - **All six states, never just the populated screenshot.** Every interactive control accounts for `default`, `hover`, `focus-visible`, `active`, `loading`, and `disabled`. Data views ship with real empty states (`what this space is + why it's empty + one clear action`), skeleton loaders, and recovery paths when requests fail.
 - **Dark mode built on surface luminance.** No pure `#000000` canvas, no neon accents vibrating on OLED, and no heavy black shadows on dark cards. Depth comes from progressive lighter surfaces (`#121212` base -> `#1E1E1E` card -> `#2C2C2C` floating menu) paired with desaturated accents.
 - **Typography that holds up outside English.** Body copy stays left-aligned at `45–75ch` (`1.4–1.6` line-height) with Three-Ink contrast (`#1F2328` / `#59636E` / `#818B98` on light). Line-height and container width leave room for stacked Vietnamese diacritics (`ệ`, `ử`, `ẫ`), `+35%` German/French text expansion, CJK rhythm, and logical CSS properties (`ps-*`, `pe-*`) for RTL.
-- **Deterministic static checks (`audit_ui_tokens.mjs`).** Runs locally in Node with zero dependencies. Flags sub-`16px` mobile inputs, `outline: none` focus traps, pure `#000000` / `#FF0000` fills, centered multi-line paragraphs, and off-grid spacing across React, Vue, Svelte, Astro, HTML/CSS, Flutter, SwiftUI, and Jetpack Compose:
+- **Static + Live Browser DOM auditing (zero npm dependencies).** Static source scans catch bad hex values, missing `focus-visible` rings, `100vh` mobile traps, and sub-`16px` inputs across React, Vue, Svelte, Astro, CSS, Flutter, SwiftUI, and Compose. Point the same CLI at a running dev server (`localhost:3000`) and it attaches to your local Chrome or Edge over DevTools Protocol to measure real rendered pixels: `44×44pt` hit boxes, computed WCAG 2.1 contrast ratios, pinched nested border radii, unlabeled inputs, horizontal overflow, and cramped Vietnamese diacritic line-heights:
 
 ```bash
-npm run audit:ui -- ./src
+npx github:BlackOwl242/uxui-studio audit ./src                    # static source scan
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000    # live browser DOM & WCAG pixel audit
+npx github:BlackOwl242/uxui-studio audit ./src --sarif > ui.sarif # GitHub Actions code scanning
 ```
 
 ---
@@ -119,26 +122,29 @@ Works wherever your agent reads `plugin.json` or `SKILL.md` files: **Google Anti
 
 ## Installation
 
-### Google Antigravity
+### One-line install for any coding agent (`npx`)
+
+Auto-detects your project or global setup across **Google Antigravity**, **Claude Code**, **Cursor**, **OpenAI Codex**, **GitHub Copilot**, **VS Code**, **Windsurf**, and **Zed** with zero external dependencies:
+
+```bash
+# Install into the current project (.agents/skills, plus .claude / .cursor if present)
+npx github:BlackOwl242/uxui-studio install
+
+# Or install globally across every coding agent detected on your machine
+npx github:BlackOwl242/uxui-studio install --global
+```
+
+Target specific harnesses or verify your environment at any time:
+
+```bash
+npx github:BlackOwl242/uxui-studio install --global --agents claude,cursor,codex
+npx github:BlackOwl242/uxui-studio doctor
+```
+
+### Native Antigravity CLI
 
 ```bash
 agy plugin install https://github.com/BlackOwl242/uxui-studio
-```
-
-### Claude Code
-
-```bash
-git clone https://github.com/BlackOwl242/uxui-studio.git
-mkdir -p ~/.claude/skills && cp -r uxui-studio/skills/* ~/.claude/skills/
-```
-
-### Cursor, Codex, Copilot, VS Code, Windsurf, Zed
-
-Drop the skills into `.agents/skills/` in your project root (or symlink them globally):
-
-```bash
-git clone https://github.com/BlackOwl242/uxui-studio.git
-mkdir -p .agents/skills && cp -r uxui-studio/skills/* .agents/skills/
 ```
 
 ---
@@ -176,11 +182,18 @@ Nhờ AI dựng giao diện thì nhanh, nhưng gần như lần nào mở trình
 
 Designer cứng tay không sửa những chỗ đó bằng cảm tính. Họ làm theo con số và nguyên tắc rõ ràng: góc bo đồng tâm (`R_ngoài = R_trong + padding`), nhịp khoảng cách `8pt`, mỗi màn hình chỉ giữ một nút chính tô đặc, chữ nội dung căn trái trong khoảng `45–75` ký tự với ba sắc độ chữ tách bạch, vùng chạm tối thiểu `44pt`, và chế độ tối nâng lớp bằng độ sáng bề mặt (`#121212` -> `#1E1E1E` -> `#2C2C2C`) thay vì đổ bóng đen lên nền `#000000`.
 
-**UX/UI Studio** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ gồm 10 skill, `1.010` quy tắc thực chiến trải trên `142` chủ đề thiết kế (song ngữ Anh - Việt, hỗ trợ sẵn Tiếng Việt, Anh, Nhật/Hàn/Trung, Đức/Pháp và RTL) kèm trình quét mã nguồn tĩnh `audit_ui_tokens.mjs` không cần cài thêm thư viện ngoài. Lúc nghỉ, cả bộ chỉ tốn khoảng `3 KB` ngữ cảnh; bạn làm tới phần nào thì agent mới mở đúng tài liệu của phần đó.
+**UX/UI Studio** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ viết bằng TypeScript thuần không phụ thuộc thư viện ngoài, gồm 10 skill, `1.010` quy tắc thực chiến trải trên `142` chủ đề thiết kế (song ngữ Anh - Việt, hỗ trợ sẵn Tiếng Việt, Anh, Nhật/Hàn/Trung, Đức/Pháp và RTL), đi kèm trình kiểm tra 2 tầng: quét mã nguồn tĩnh và mở thẳng trình duyệt ẩn đo pixel thật trên `localhost` (đo hộp chạm `44×44pt`, tính độ tương phản WCAG thực tế, bắt góc bo lệch tâm và phát hiện cắt dấu tiếng Việt).
 
-### Cài đặt trên Antigravity
+### Cài đặt 1 dòng cho mọi công cụ
 
 ```bash
+# Cài cho dự án hiện tại (.agents/skills, .claude, .cursor)
+npx github:BlackOwl242/uxui-studio install
+
+# Cài toàn cục cho mọi AI Agent đang có trên máy (Antigravity, Claude, Cursor, Codex, Windsurf...)
+npx github:BlackOwl242/uxui-studio install --global
+
+# Hoặc cài trực tiếp qua Antigravity CLI
 agy plugin install https://github.com/BlackOwl242/uxui-studio
 ```
 
@@ -201,9 +214,12 @@ Bạn không cần nhớ tên từng skill lẻ. Gõ `/uxui` trước yêu cầu
 ## Local development
 
 ```bash
-npm run validate           # check plugin.json, all 10 SKILL.md headers, and reference links
-npm run audit:ui -- ./src  # run the static UI token scanner on any directory
-npm run sync               # validate and copy into ~/.gemini/config/plugins/uxui-studio
+npm run build                                    # compile src/*.ts -> dist/*.mjs (zero dependencies)
+npm run validate                                 # check plugin.json, 10 SKILL.md headers, and links
+npm run doctor                                   # inspect detected agents and local headless browser
+npm run audit:ui -- ./src                        # static source scan
+npm run audit:ui -- http://localhost:3000        # live Chromium CDP pixel & WCAG contrast audit
+npm run sync                                     # build, validate, and sync into Google Antigravity
 ```
 
 ## License

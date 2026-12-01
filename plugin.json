@@ -1,7 +1,7 @@
 {
   "name": "uxui-studio",
   "displayName": "UX/UI Studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Give your coding agent a senior designer's eye: optical spacing math, concentric radii, Three-Ink & dark-mode tokens, 6-state component anatomy, i18n typography, and static UI checks via /uxui.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

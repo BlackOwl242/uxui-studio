@@ -43,12 +43,22 @@ Run every screen and component through these 6 checks before declaring UI work d
 
 ---
 
-## 3. Automated Codebase UI Token Scanner
+## 3. Static Source & Live Browser DOM Auditor
 
-When reviewing or polishing frontend code (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.html`, `.css`, `.dart`, `.swift`, `.kt`), run the bundled zero-dependency audit script to catch hard UX/UI violations automatically:
+UX/UI Studio includes both a **static source scanner** and a **zero-dependency headless Chromium CDP inspector** (`dist/cli.mjs`):
 
 ```bash
-node skills/uxui-clean-polish-qa/scripts/audit_ui_tokens.mjs <path-to-file-or-directory>
+# 1. Static source scan (.tsx, .jsx, .vue, .svelte, .astro, .html, .css, .dart, .swift, .kt)
+npx uxui-studio audit ./src
+
+# 2. Live Browser DOM & WCAG Pixel Audit against a running dev server or HTML file
+#    Measures real getBoundingClientRect() 44x44pt hit areas, computed WCAG contrast,
+#    concentric nested radii (R_outer = R_inner + padding), missing labels, and diacritic clipping!
+npx uxui-studio audit http://localhost:3000
+npx uxui-studio audit ./index.html --live --viewport mobile
+
+# 3. Export SARIF 2.1.0 for GitHub Actions PR code scanning
+npx uxui-studio audit ./src --sarif > uxui.sarif
 ```
 
-Review every flagged line (pure `#000000` / `#ff0000`, muddy drop shadows, `<input>` font-size `< 16px`, `outline: none` without focus ring, `100vh` mobile jump traps, `.00` price clutter, vague `"OK"`/`"Yes"`/`"No"` buttons, centered long `<p>` blocks) and fix root tokens cleanly.
+Review every flagged item and fix root tokens or layout constraints cleanly.

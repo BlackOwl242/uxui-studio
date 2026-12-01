@@ -14,7 +14,7 @@ Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio 
 ## Sub-Command Shortcuts (Optional)
 
 - **`/uxui` (with any design/build prompt)**: Full 4-Phase Senior Orchestration — automatically chains the relevant specialist skills below.
-- **`/uxui audit [target]`**: Load `../uxui-clean-polish-qa/SKILL.md` + run `audit_ui_tokens.mjs` + score hierarchy, spacing, contrast, states, and touch targets.
+- **`/uxui audit [target]`**: Load `../uxui-clean-polish-qa/SKILL.md` + run static source checks (`audit <dir>`) AND/OR live headless browser pixel checks (`audit <http://localhost:port>` or `audit <file.html> --live`) to measure real `44pt` touch boxes, WCAG contrast ratios, concentric radii, and overflow.
 - **`/uxui redesign [target]`**: Load `../uxui-redesign-figma-systems/SKILL.md` + `../uxui-clean-polish-qa/SKILL.md` to execute a structural `Before -> After` transformation.
 - **`/uxui system [target]`**: Load `../uxui-redesign-figma-systems/SKILL.md` + `../uxui-typography-and-color/SKILL.md` + `../uxui-components-buttons-cards/SKILL.md` to architect Semantic Design Tokens and core components.
 - **`/uxui copy [target]`**: Load `../uxui-forms-states-uxwriting/SKILL.md` to rewrite labels, buttons, empty states, dialogs, and error messages (`Bad -> Good -> Great`).
