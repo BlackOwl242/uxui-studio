@@ -54,8 +54,8 @@ npx uxui-studio audit ./src
 # 2. Live Browser DOM & WCAG Pixel Audit against a running dev server or HTML file
 #    Measures real getBoundingClientRect() 44x44pt hit areas, computed WCAG contrast,
 #    concentric nested radii (R_outer = R_inner + padding), missing labels, and diacritic clipping!
-npx uxui-studio audit http://localhost:3000
-npx uxui-studio audit ./index.html --live --viewport mobile
+npx uxui-studio audit http://localhost:3000 --annotate uxui-redline.png
+npx uxui-studio audit ./index.html --live --viewport mobile --annotate
 
 # 3. Export SARIF 2.1.0 for GitHub Actions PR code scanning
 npx uxui-studio audit ./src --sarif > uxui.sarif

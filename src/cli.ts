@@ -8,6 +8,7 @@ import {
   uninstallSuite
 } from "./installer.ts";
 import { findLocalBrowser, isLiveTarget, runLiveDomAudit } from "./live-dom-audit.ts";
+import { runMcpServer } from "./mcp-server.ts";
 import { runStaticAudit, toSarifLog } from "./static-audit.ts";
 import type { AuditReport } from "./types.ts";
 import { validateSuite } from "./validate.ts";
@@ -15,7 +16,7 @@ import { validateSuite } from "./validate.ts";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function printHelp(): void {
-  console.log(`UX/UI Studio CLI (v1.1.0) — Design craft & UI auditing for coding agents
+  console.log(`UX/UI Studio CLI (v1.2.0) — Design craft & live UI auditing for coding agents
 
 Usage:
   npx github:BlackOwl242/uxui-studio <command> [options]
@@ -34,9 +35,12 @@ Commands:
     <http://url>          Live DOM & WCAG pixel audit (44pt hit areas, real contrast, radii, overflow)
     --live                Render a local .html file in headless Chrome/Edge for live DOM inspection
     --viewport <mode>     mobile (375x812, default) | desktop (1440x900)
+    --annotate [out.png]  Save a 2x Retina visual redline critique PNG (default: uxui-redline.png)
+    --screenshot [out.png] Save a clean 2x Retina screenshot PNG (default: uxui-screenshot.png)
     --json                Emit machine-readable JSON report
     --sarif               Emit SARIF 2.1.0 log for GitHub Actions code scanning
 
+  mcp                     Start the zero-dependency Model Context Protocol (MCP) server over stdio
   doctor                  Check detected AI agents, local browser for live DOM audits, and suite integrity
   validate                Validate plugin.json, all 10 SKILL.md manifests, and reference links
   sync                    Validate and sync into local Google Antigravity (~/.gemini/config/plugins/uxui-studio)
@@ -53,6 +57,12 @@ function formatHumanReport(report: AuditReport): void {
   console.log(
     `[uxui-studio] ${modeLabel} · ${report.scannedCount} ${unit} inspected in ${report.durationMs}ms`
   );
+  if (report.screenshotPath) {
+    console.log(`  Screenshot : ${report.screenshotPath}`);
+  }
+  if (report.annotatedPath) {
+    console.log(`  Redline PNG: ${report.annotatedPath}`);
+  }
 
   if (report.findings.length === 0) {
     console.log("Clean pass: 0 UX/UI issues found.");
@@ -85,8 +95,12 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 
   if (cmd === "--version" || cmd === "-v") {
-    console.log("1.1.0");
+    console.log("1.2.0");
     return 0;
+  }
+
+  if (cmd === "mcp") {
+    return runMcpServer();
   }
 
   if (cmd === "validate") {
@@ -190,13 +204,37 @@ export async function runCli(argv: string[]): Promise<number> {
     let viewport: "mobile" | "desktop" = "mobile";
     let outJson = false;
     let outSarif = false;
+    let annotatePath: string | undefined;
+    let screenshotPath: string | undefined;
 
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
       if (a === "--live") forceLive = true;
       else if (a === "--json") outJson = true;
       else if (a === "--sarif") outSarif = true;
-      else if (a === "--viewport" && args[i + 1]) {
+      else if (a === "--annotate") {
+        forceLive = true;
+        const next = args[i + 1];
+        if (next && !next.startsWith("-") && !isLiveTarget(next) && next.toLowerCase().endsWith(".png")) {
+          annotatePath = args[++i];
+        } else {
+          annotatePath = "uxui-redline.png";
+        }
+      } else if (a.startsWith("--annotate=")) {
+        forceLive = true;
+        annotatePath = a.slice("--annotate=".length) || "uxui-redline.png";
+      } else if (a === "--screenshot") {
+        forceLive = true;
+        const next = args[i + 1];
+        if (next && !next.startsWith("-") && !isLiveTarget(next) && next.toLowerCase().endsWith(".png")) {
+          screenshotPath = args[++i];
+        } else {
+          screenshotPath = "uxui-screenshot.png";
+        }
+      } else if (a.startsWith("--screenshot=")) {
+        forceLive = true;
+        screenshotPath = a.slice("--screenshot=".length) || "uxui-screenshot.png";
+      } else if (a === "--viewport" && args[i + 1]) {
         const v = args[++i];
         viewport = v === "desktop" ? "desktop" : "mobile";
       } else if (a.startsWith("--viewport=")) {
@@ -214,7 +252,12 @@ export async function runCli(argv: string[]): Promise<number> {
         forceLive);
 
     const report = useLive
-      ? await runLiveDomAudit(target, viewport, process.cwd())
+      ? await runLiveDomAudit(target, {
+          viewport,
+          cwd: process.cwd(),
+          annotatePath,
+          screenshotPath
+        })
       : runStaticAudit(target, process.cwd());
 
     if (outSarif) {

@@ -195,7 +195,7 @@ export function toSarifLog(report             )         {
           driver: {
             name: "uxui-studio",
             informationUri: "https://github.com/BlackOwl242/uxui-studio",
-            version: "1.1.0",
+            version: "1.2.0",
             rules
           }
         },

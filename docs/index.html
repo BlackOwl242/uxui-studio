@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UX/UI Studio — Senior Design Eye &amp; Live Chromium Pixel Inspector for Coding Agents</title>
+  <meta name="description" content="10 modular UX/UI skills, 1,010 design rules, 1-line multi-agent installer, MCP server, GitHub Action, and zero-dependency Chromium CDP pixel auditing." />
+  <meta property="og:title" content="UX/UI Studio — Design Craft &amp; Live DOM Pixel Linter" />
+  <meta property="og:description" content="Give Claude Code, Cursor, Codex &amp; Antigravity a senior designer's eye with live Chromium DOM/WCAG redline auditing." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/BlackOwl242/uxui-studio/main/assets/hero-dark.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-0: #09090B;
+      --bg-1: #111114;
+      --bg-2: #18181C;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --ink-1: #F8FAFC;
+      --ink-2: #CBD5E1;
+      --ink-3: #94A3B8;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --red-soft: rgba(239, 68, 68, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-0); color: var(--ink-1); }
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(900px 420px at 50% -80px, rgba(16, 185, 129, 0.11), transparent 70%), var(--bg-0);
+      color: var(--ink-1);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      min-height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--ink-1); text-decoration: none; font-weight: 700; font-size: 15px;
+      min-height: 44px;
+    }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--ink-1); color: var(--bg-0);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost, .btn-primary {
+      min-height: 44px; padding: 0 16px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost {
+      background: var(--bg-1); color: var(--ink-1); border: 1px solid var(--line-strong);
+    }
+    .btn-ghost:hover { background: var(--bg-2); }
+    .btn-primary {
+      background: var(--ink-1); color: var(--bg-0); border: 1px solid var(--ink-1);
+    }
+    .btn-primary:hover { background: #E2E8F0; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--emerald); outline-offset: 2px;
+    }
+
+    .hero { padding: 64px 0 48px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-1); border: 1px solid var(--line-strong);
+      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+    h1 {
+      margin-top: 20px;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+    }
+    .hero-lead {
+      margin-top: 16px;
+      font-size: clamp(16px, 2vw, 18.5px);
+      color: var(--ink-2);
+      max-width: 62ch;
+    }
+
+    /* Concentric command switcher: outer R=18, pad=6 -> inner R=12 */
+    .cmd-card {
+      margin-top: 32px;
+      background: var(--bg-1);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: 8px;
+      max-width: 780px;
+    }
+    .cmd-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cmd-tab {
+      min-height: 44px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cmd-tab[aria-selected="true"] {
+      background: var(--bg-2); color: var(--ink-1); border-color: var(--line-strong);
+    }
+    .cmd-row {
+      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-0); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .cmd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px; color: #34D399; overflow-x: auto; white-space: nowrap;
+    }
+    .copy-btn {
+      min-height: 44px; min-width: 84px; padding: 0 14px; border-radius: 9px;
+      border: 1px solid var(--line-strong); background: var(--bg-2);
+      color: var(--ink-1); font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+
+    section.block { padding: 56px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.2; letter-spacing: -0.02em; }
+    .sub { margin-top: 8px; color: var(--ink-2); max-width: 64ch; font-size: 15.5px; }
+
+    .redline-grid {
+      margin-top: 28px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px;
+    }
+    .frame-card {
+      background: var(--bg-1); border: 1px solid var(--line-strong);
+      border-radius: 20px; padding: 14px;
+    }
+    .frame-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .frame-title { font-size: 14px; font-weight: 700; color: var(--ink-1); }
+    .badge-bad, .badge-good {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .badge-bad { background: var(--red-soft); color: #FCA5A5; }
+    .badge-good { background: var(--emerald-soft); color: #6EE7B7; }
+    .frame-card img {
+      width: 100%; height: auto; display: block; border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .bento {
+      margin-top: 28px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
+    }
+    .tile {
+      background: var(--bg-1); border: 1px solid var(--line);
+      border-radius: 16px; padding: 20px;
+    }
+    .tile-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; color: #34D399; font-weight: 600;
+    }
+    .tile h3 { margin-top: 6px; font-size: 17px; line-height: 1.3; color: var(--ink-1); }
+    .tile p { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+
+    footer {
+      padding: 40px 0 56px; border-top: 1px solid var(--line);
+      color: var(--ink-3); font-size: 14px;
+    }
+    .foot-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .foot-row a { color: var(--ink-2); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">U</span>
+        <span>UX/UI Studio <span style="color:var(--ink-3);font-weight:500">v1.2</span></span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary">
+        <a class="btn-ghost" href="#redline">Live Redline</a>
+        <a class="btn-primary" href="https://github.com/BlackOwl242/uxui-studio">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Zero npm dependencies · 10 UX/UI Skills · Chromium CDP + MCP</span>
+      </div>
+      <h1>Give your coding agent a senior designer's eye.</h1>
+      <p class="hero-lead">
+        Stop shipping purple-gradient AI templates with pinched corners, 32px buttons, and unreadable glass text. UX/UI Studio pairs 1,010 concrete spatial and typographic rules with a headless Chromium pixel inspector.
+      </p>
+
+      <div class="cmd-card">
+        <div class="cmd-tabs" role="tablist" aria-label="Install method">
+          <button type="button" class="cmd-tab" role="tab" aria-selected="true" data-cmd="npx github:BlackOwl242/uxui-studio install --global">1-Line Install</button>
+          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx skills add BlackOwl242/uxui-studio">skills.sh</button>
+          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate">Live Redline</button>
+          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="claude mcp add uxui-studio -- npx -y github:BlackOwl242/uxui-studio mcp">MCP Server</button>
+          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="uses: BlackOwl242/uxui-studio@v1">GitHub Action</button>
+        </div>
+        <div class="cmd-row">
+          <code id="active-cmd" class="cmd-code">npx github:BlackOwl242/uxui-studio install --global</code>
+          <button id="copy-btn" type="button" class="copy-btn">Copy</button>
+        </div>
+      </div>
+
+      <div style="margin-top:28px">
+        <img src="../assets/terminal-demo.svg" alt="Animated terminal showing live Chromium DOM pixel audit catching 19 UX/UI defects and verifying 0 issues after /uxui repair" style="width:100%;height:auto;display:block;border-radius:18px" />
+      </div>
+    </section>
+
+    <section id="redline" class="block">
+      <h2>Visual Redline Critique (--annotate)</h2>
+      <p class="sub">
+        Run <code>audit --live --annotate</code> against any local HTML file or running dev server. UX/UI Studio connects directly to Chrome over raw WebSockets, measures real bounding boxes and alpha-composited contrast, and draws numbered redline pins right onto a 2x Retina PNG.
+      </p>
+
+      <div class="redline-grid">
+        <article class="frame-card">
+          <div class="frame-head">
+            <span class="frame-title">Before /uxui · Default AI Output</span>
+            <span class="badge-bad">19 DOM defects</span>
+          </div>
+          <img src="../assets/redline-before.png" alt="Mobile checkout screen annotated with 6 numbered redline callout pins showing 1.91:1 low contrast, 1.04 clipped Vietnamese line-height, and 34px inputs" loading="lazy" />
+        </article>
+
+        <article class="frame-card">
+          <div class="frame-head">
+            <span class="frame-title">After /uxui · Concentric &amp; Calibrated</span>
+            <span class="badge-good">0 issues · WCAG AA Pass</span>
+          </div>
+          <img src="../assets/redline-after.png" alt="Rebuilt mobile checkout screen passing all WCAG AA contrast, concentric border-radius, and 44pt touch target checks" loading="lazy" />
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>10 Modular Specialist Skills</h2>
+      <p class="sub">Progressive disclosure keeps your agent's context lean: the master <code>/uxui</code> router loads only the specialist specs needed for the screen you are building.</p>
+
+      <div class="bento">
+        <article class="tile">
+          <div class="tile-kicker">01 · /uxui</div>
+          <h3>Master Orchestrator</h3>
+          <p>Routes greenfield builds, redesigns, and pixel audits across all specialist modules and tactile craft rules.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">02 · Psychology</div>
+          <h3>14 UX Laws</h3>
+          <p>Fitts, Hick, Jakob, Miller, Doherty, Von Restorff, and multi-state flow architecture.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">03 · Spatial Math</div>
+          <h3>Grids &amp; Concentric Radii</h3>
+          <p>4/8/12-column responsive layouts, 4pt/8pt rhythm, and R_outer = R_inner + padding geometry.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">04 · Color &amp; Type</div>
+          <h3>Three-Ink &amp; Multilingual Type</h3>
+          <p>HSB-calibrated tokens, #121212-#383838 dark elevation, and Vietnamese/CJK stacked-mark line-height protection.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">05 · Ergonomics</div>
+          <h3>Buttons, Cards &amp; 44pt Zones</h3>
+          <p>6 interactive states, thumb-zone placement, segmented controls, and optical icon sizing.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">06 · Architecture</div>
+          <h3>Navigation &amp; Patterns</h3>
+          <p>SaaS sidebars, mobile bottom bars, command search, and modal vs bottom-sheet decision matrices.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">07 · Conversion</div>
+          <h3>Forms, States &amp; Microcopy</h3>
+          <p>16px zero-zoom mobile inputs, persistent labels, optimistic skeletons, and actionable error copy.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">08 · Systems</div>
+          <h3>Tokens &amp; Glass Bleed Prevention</h3>
+          <p>3-tier semantic tokens, Bento grids, and clip-path backdrop-filter corner-bleed protection.</p>
+        </article>
+        <article class="tile">
+          <div class="tile-kicker">09 · Automated Gate</div>
+          <h3>6-Point QA + Live CDP Inspector</h3>
+          <p>Static SARIF 2.1.0 linter, headless Chromium DOM pixel inspector, MCP server, and GitHub Action.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>MIT License · Built by <a href="https://github.com/BlackOwl242">BlackOwl242</a></span>
+      <span>Works with Google Antigravity, Claude Code, Cursor, OpenAI Codex, Copilot, Windsurf &amp; Zed</span>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll(".cmd-tab"));
+    const codeEl = document.getElementById("active-cmd");
+    const copyBtn = document.getElementById("copy-btn");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        codeEl.textContent = tab.getAttribute("data-cmd") || "";
+        copyBtn.textContent = "Copy";
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(codeEl.textContent || "");
+        copyBtn.textContent = "Copied";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+      } catch {
+        copyBtn.textContent = "Select text";
+      }
+    });
+  </script>
+</body>
+</html>

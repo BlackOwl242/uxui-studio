@@ -1,0 +1,342 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { runLiveDomAudit } from "./live-dom-audit.ts";
+import { runStaticAudit } from "./static-audit.ts";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SKILLS_DIR = path.join(REPO_ROOT, "skills");
+
+interface JsonRpcRequest {
+  jsonrpc: "2.0";
+  id?: string | number | null;
+  method: string;
+  params?: Record<string, unknown>;
+}
+
+const MCP_TOOLS = [
+  {
+    name: "uxui_audit_live",
+    description:
+      "Render a live URL or local HTML file in headless Chromium over CDP and measure real 44x44pt touch targets, composited WCAG 2.1 contrast ratios, concentric nested border-radii, missing viewport meta, <16px iOS zoom inputs, horizontal overflow, and Vietnamese/multilingual diacritic line-height clipping. Optionally saves a 2x Retina visual redline critique PNG.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: {
+          type: "string",
+          description: "HTTP(S) URL (e.g. http://localhost:3000) or path to a local .html file"
+        },
+        viewport: {
+          type: "string",
+          enum: ["mobile", "desktop"],
+          description: "Viewport preset: mobile (375x812 @ 2x) or desktop (1440x900 @ 2x)"
+        },
+        annotatePath: {
+          type: "string",
+          description:
+            "Optional file path to save a 2x Retina visual redline PNG with numbered callout boxes"
+        },
+        screenshotPath: {
+          type: "string",
+          description: "Optional file path to save a clean unannotated 2x Retina PNG screenshot"
+        }
+      },
+      required: ["target"]
+    }
+  },
+  {
+    name: "uxui_audit_static",
+    description:
+      "Fast static scan of UI source files (.tsx, .jsx, .vue, .svelte, .astro, .html, .css, .scss, .dart, .swift, .kt) for UX/UI anti-patterns including pure #000000 hex, muddy drop-shadows, removed focus rings, 100vh mobile traps, vague button copy, <16px inputs, and missing alt attributes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: {
+          type: "string",
+          description: "Directory or file path to scan (defaults to current working directory)"
+        }
+      }
+    }
+  },
+  {
+    name: "uxui_list_skills",
+    description:
+      "List all 10 UX/UI Studio specialist design skills, their descriptions, and available reference manuals.",
+    inputSchema: {
+      type: "object",
+      properties: {}
+    }
+  },
+  {
+    name: "uxui_read_skill",
+    description:
+      "Read the full Senior Product Design & Frontend Engineering specification for a UX/UI Studio skill or one of its reference manuals.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        skill: {
+          type: "string",
+          description:
+            "Skill folder name (e.g. 'uxui', 'uxui-grid-layout-spacing', 'uxui-typography-and-color', 'uxui-clean-polish-qa')"
+        },
+        reference: {
+          type: "string",
+          description: "Optional markdown filename inside the skill's references/ folder"
+        }
+      },
+      required: ["skill"]
+    }
+  }
+];
+
+function listAvailableSkills(): Array<{
+  name: string;
+  description: string;
+  references: string[];
+}> {
+  if (!fs.existsSync(SKILLS_DIR)) return [];
+  const entries = fs
+    .readdirSync(SKILLS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return entries.map((dir) => {
+    const skillMd = path.join(SKILLS_DIR, dir.name, "SKILL.md");
+    let description = "";
+    if (fs.existsSync(skillMd)) {
+      const raw = fs.readFileSync(skillMd, "utf8");
+      const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (fm) {
+        const lines = fm[1].split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(/^description:\s*(.*)$/);
+          if (m) {
+            const val = m[1].trim();
+            if (val === ">" || val === ">-" || val === "|" || val === "|-") {
+              const folded: string[] = [];
+              for (let j = i + 1; j < lines.length && /^\s+/.test(lines[j]); j++) {
+                folded.push(lines[j].trim());
+              }
+              description = folded.join(" ");
+            } else {
+              description = val.replace(/^["']|["']$/g, "");
+            }
+            break;
+          }
+        }
+      }
+    }
+    const refDir = path.join(SKILLS_DIR, dir.name, "references");
+    const references = fs.existsSync(refDir)
+      ? fs.readdirSync(refDir).filter((f) => f.endsWith(".md"))
+      : [];
+    return { name: dir.name, description, references };
+  });
+}
+
+function safeResolveInside(base: string, sub: string): string {
+  const resolved = path.resolve(base, sub);
+  const rel = path.relative(base, resolved);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+    throw new Error("Invalid path outside skill directory.");
+  }
+  return resolved;
+}
+
+async function handleToolCall(
+  name: string,
+  args: Record<string, unknown>
+): Promise<{ content: Array<{ type: "text"; text: string }>; isError?: boolean }> {
+  try {
+    if (name === "uxui_audit_live") {
+      const target = String(args.target || "").trim();
+      if (!target) throw new Error("Missing required parameter: target");
+      const viewport = args.viewport === "desktop" ? "desktop" : "mobile";
+      const annotatePath =
+        typeof args.annotatePath === "string" && args.annotatePath.trim()
+          ? args.annotatePath.trim()
+          : undefined;
+      const screenshotPath =
+        typeof args.screenshotPath === "string" && args.screenshotPath.trim()
+          ? args.screenshotPath.trim()
+          : undefined;
+
+      const report = await runLiveDomAudit(target, {
+        viewport,
+        cwd: process.cwd(),
+        annotatePath,
+        screenshotPath
+      });
+      return {
+        content: [{ type: "text", text: JSON.stringify(report, null, 2) }]
+      };
+    }
+
+    if (name === "uxui_audit_static") {
+      const target = typeof args.target === "string" && args.target.trim() ? args.target.trim() : ".";
+      const report = runStaticAudit(target, process.cwd());
+      return {
+        content: [{ type: "text", text: JSON.stringify(report, null, 2) }]
+      };
+    }
+
+    if (name === "uxui_list_skills") {
+      return {
+        content: [{ type: "text", text: JSON.stringify(listAvailableSkills(), null, 2) }]
+      };
+    }
+
+    if (name === "uxui_read_skill") {
+      const skill = String(args.skill || "").trim();
+      if (!skill) throw new Error("Missing required parameter: skill");
+      const skillRoot = safeResolveInside(SKILLS_DIR, skill);
+      const filePath =
+        typeof args.reference === "string" && args.reference.trim()
+          ? safeResolveInside(path.join(skillRoot, "references"), args.reference.trim())
+          : path.join(skillRoot, "SKILL.md");
+
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`Skill file not found: ${path.relative(REPO_ROOT, filePath)}`);
+      }
+      return {
+        content: [{ type: "text", text: fs.readFileSync(filePath, "utf8") }]
+      };
+    }
+
+    throw new Error(`Unknown tool: ${name}`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Error: ${msg}` }]
+    };
+  }
+}
+
+export async function runMcpServer(): Promise<number> {
+  let useContentLength = false;
+
+  const sendResponse = (payload: object): void => {
+    const json = JSON.stringify(payload);
+    if (useContentLength) {
+      const byteLen = Buffer.byteLength(json, "utf8");
+      process.stdout.write(`Content-Length: ${byteLen}\r\n\r\n${json}`);
+    } else {
+      process.stdout.write(json + "\n");
+    }
+  };
+
+  const dispatch = async (req: JsonRpcRequest): Promise<void> => {
+    if (req.id === undefined || req.id === null) {
+      // Notification (e.g. notifications/initialized)
+      return;
+    }
+
+    try {
+      if (req.method === "initialize") {
+        const requested = String(req.params?.protocolVersion || "2024-11-05");
+        const supported = ["2025-03-26", "2024-11-05"];
+        const protocolVersion = supported.includes(requested) ? requested : "2024-11-05";
+        sendResponse({
+          jsonrpc: "2.0",
+          id: req.id,
+          result: {
+            protocolVersion,
+            capabilities: { tools: {} },
+            serverInfo: {
+              name: "uxui-studio",
+              version: "1.2.0"
+            }
+          }
+        });
+        return;
+      }
+
+      if (req.method === "ping") {
+        sendResponse({ jsonrpc: "2.0", id: req.id, result: {} });
+        return;
+      }
+
+      if (req.method === "tools/list") {
+        sendResponse({
+          jsonrpc: "2.0",
+          id: req.id,
+          result: { tools: MCP_TOOLS }
+        });
+        return;
+      }
+
+      if (req.method === "tools/call") {
+        const params = (req.params || {}) as {
+          name?: string;
+          arguments?: Record<string, unknown>;
+        };
+        const result = await handleToolCall(String(params.name || ""), params.arguments || {});
+        sendResponse({
+          jsonrpc: "2.0",
+          id: req.id,
+          result
+        });
+        return;
+      }
+
+      sendResponse({
+        jsonrpc: "2.0",
+        id: req.id,
+        error: { code: -32601, message: `Method not found: ${req.method}` }
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      sendResponse({
+        jsonrpc: "2.0",
+        id: req.id,
+        error: { code: -32603, message: msg }
+      });
+    }
+  };
+
+  return new Promise<number>((resolve) => {
+    let rawBuf = Buffer.alloc(0);
+
+    process.stdin.on("data", (chunk: Buffer) => {
+      rawBuf = Buffer.concat([rawBuf, chunk]);
+
+      while (rawBuf.length > 0) {
+        const preview = rawBuf.subarray(0, Math.min(32, rawBuf.length)).toString("utf8");
+        if (/^Content-Length:/i.test(preview)) {
+          useContentLength = true;
+          const headerEnd = rawBuf.indexOf("\r\n\r\n");
+          if (headerEnd === -1) return;
+          const header = rawBuf.subarray(0, headerEnd).toString("utf8");
+          const m = header.match(/Content-Length:\s*(\d+)/i);
+          if (!m) {
+            rawBuf = rawBuf.subarray(headerEnd + 4);
+            continue;
+          }
+          const bodyLen = Number(m[1]);
+          if (rawBuf.length < headerEnd + 4 + bodyLen) return;
+          const body = rawBuf.subarray(headerEnd + 4, headerEnd + 4 + bodyLen).toString("utf8");
+          rawBuf = rawBuf.subarray(headerEnd + 4 + bodyLen);
+          try {
+            void dispatch(JSON.parse(body) as JsonRpcRequest);
+          } catch {
+            // ignore malformed frame
+          }
+        } else {
+          const nlIdx = rawBuf.indexOf(0x0a);
+          if (nlIdx === -1) return;
+          const line = rawBuf.subarray(0, nlIdx).toString("utf8").trim();
+          rawBuf = rawBuf.subarray(nlIdx + 1);
+          if (!line) continue;
+          try {
+            void dispatch(JSON.parse(line) as JsonRpcRequest);
+          } catch {
+            // ignore malformed line
+          }
+        }
+      }
+    });
+
+    process.stdin.on("end", () => resolve(0));
+  });
+}

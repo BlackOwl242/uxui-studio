@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-label="UX/UI Studio live DOM pixel audit and /uxui auto-repair loop">
+  <defs>
+    <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272A" />
+      <stop offset="100%" stop-color="#18181B" />
+    </linearGradient>
+    <style>
+      .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 13.5px; }
+      .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .muted { fill: #71717A; }
+      .cmd { fill: #F4F4F5; font-weight: 600; }
+      .prompt { fill: #10B981; font-weight: 700; }
+      .err { fill: #F87171; font-weight: 700; }
+      .warn { fill: #FBBF24; font-weight: 700; }
+      .info { fill: #60A5FA; font-weight: 700; }
+      .ok { fill: #34D399; font-weight: 700; }
+      .body { fill: #D4D4D8; }
+      .dim { fill: #A1A1AA; }
+
+      @keyframes s1 { 0%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+      @keyframes s2 { 0%, 6% { opacity: 0; } 10%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+      @keyframes s3 { 0%, 15% { opacity: 0; } 19%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+      @keyframes s4 { 0%, 30% { opacity: 0; } 34%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+      @keyframes s5 { 0%, 42% { opacity: 0; } 46%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+      .step1 { animation: s1 7.5s infinite; }
+      .step2 { animation: s2 7.5s infinite; }
+      .step3 { animation: s3 7.5s infinite; }
+      .step4 { animation: s4 7.5s infinite; }
+      .step5 { animation: s5 7.5s infinite; }
+    </style>
+  </defs>
+
+  <!-- Double-bezel outer frame -->
+  <rect x="4" y="4" width="1112" height="422" rx="22" fill="#09090B" stroke="url(#outerBezel)" stroke-width="1.5" />
+  <rect x="14" y="14" width="1092" height="402" rx="15" fill="#0C0C0F" stroke="#27272A" stroke-width="1" />
+
+  <!-- Window top bar -->
+  <rect x="15" y="15" width="1090" height="40" rx="14" fill="#121216" />
+  <line x1="15" y1="55" x2="1105" y2="55" stroke="#232329" stroke-width="1" />
+  <circle cx="38" cy="35" r="5.5" fill="#3F3F46" />
+  <circle cx="56" cy="35" r="5.5" fill="#3F3F46" />
+  <circle cx="74" cy="35" r="5.5" fill="#3F3F46" />
+  <text x="560" y="39" text-anchor="middle" class="sans dim" font-size="12" font-weight="600">uxui-studio · Chromium CDP Live Pixel Inspector &amp; MCP Loop</text>
+  <rect x="978" y="24" width="110" height="22" rx="11" fill="#18181B" stroke="#27272A" />
+  <text x="1033" y="38.5" text-anchor="middle" class="mono muted" font-size="11">0 deps · Node</text>
+
+  <!-- Step 1: Audit broken UI -->
+  <g class="step1">
+    <text x="38" y="88" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate</tspan></text>
+  </g>
+
+  <!-- Step 2: Live CDP Scan Header -->
+  <g class="step2">
+    <text x="38" y="116" class="mono dim">[uxui-studio] Live Browser DOM (mobile-375x812) · 12 DOM elements inspected in 842ms</text>
+    <text x="38" y="138" class="mono info">  Redline PNG: ./uxui-redline.png (numbered callout boxes + HUD legend)</text>
+  </g>
+
+  <!-- Step 3: Measured Pixel Defects -->
+  <g class="step3">
+    <text x="38" y="168" class="mono"><tspan class="err">  [ERROR]</tspan> <tspan class="body">WCAG_LOW_CONTRAST</tspan> <tspan class="muted">-&gt; p.helper-muted [1.91:1 &lt; 4.5:1 min]</tspan></text>
+    <text x="38" y="191" class="mono"><tspan class="warn">  [WARN] </tspan> <tspan class="body">DIACRITIC_LINE_HEIGHT_CLIP</tspan> <tspan class="muted">-&gt; h1 [line-height 1.04 clips Vietnamese marks]</tspan></text>
+    <text x="38" y="214" class="mono"><tspan class="warn">  [WARN] </tspan> <tspan class="body">TOUCH_TARGET_TOO_SMALL</tspan> <tspan class="muted">-&gt; button.btn [102x32px &lt; 44x44pt thumb zone]</tspan></text>
+    <text x="38" y="237" class="mono"><tspan class="warn">  [WARN] </tspan> <tspan class="body">IOS_INPUT_ZOOM_RISK + INPUT_MISSING_LABEL</tspan> <tspan class="muted">-&gt; input.field [13px font &lt; 16px]</tspan></text>
+    <text x="38" y="260" class="mono"><tspan class="info">  [INFO] </tspan> <tspan class="body">NON_CONCENTRIC_RADIUS</tspan> <tspan class="muted">-&gt; .outer-card &gt; .inner-banner [R24 inside R24, pad 12px]</tspan></text>
+  </g>
+
+  <!-- Step 4: Agent /uxui repair command -->
+  <g class="step4">
+    <line x1="38" y1="284" x2="1082" y2="284" stroke="#1F1F26" stroke-width="1" />
+    <text x="38" y="312" class="mono"><tspan fill="#A78BFA" font-weight="700">&gt; /uxui</tspan> <tspan class="cmd">rebuild checkout sheet using concentric radii, Three-Ink tokens &amp; 48pt controls</tspan></text>
+    <text x="38" y="338" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate</tspan></text>
+  </g>
+
+  <!-- Step 5: Verified 0 issues pass -->
+  <g class="step5">
+    <rect x="36" y="356" width="1048" height="42" rx="10" fill="#052E16" fill-opacity="0.55" stroke="#10B981" stroke-opacity="0.45" />
+    <circle cx="58" cy="377" r="5" fill="#10B981" />
+    <text x="74" y="381.5" class="mono"><tspan class="ok">Clean pass: 0 UX/UI issues found</tspan> <tspan class="body">· 21 DOM elements verified (WCAG AA + 44pt + Concentric Radii) in 818ms</tspan></text>
+  </g>
+</svg>

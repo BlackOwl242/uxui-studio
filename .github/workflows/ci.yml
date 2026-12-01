@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate:
-    name: Build & Validate Suite
+    name: Build, MCP & Live DOM Suite
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -26,18 +26,33 @@ jobs:
       - name: Validate plugin, 10 skill manifests, and reference links
         run: node dist/cli.mjs validate
 
-      - name: Verify multi-agent installer dry-run & static/live scanner
+      - name: Verify multi-agent installer dry-run, MCP server & live redline scanner
         run: |
           node dist/cli.mjs install --project --dry-run
           node dist/cli.mjs install --global --dry-run
           node dist/cli.mjs doctor
           node dist/cli.mjs audit ./src
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | node dist/cli.mjs mcp | grep -q "uxui_audit_live"
           printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smoke</title></head><body style="margin:24px;background:#ffffff;color:#0f172a;font:16px/1.5 system-ui"><button type="button" style="min-height:48px;padding:12px 24px;border:0;border-radius:12px;background:#0f172a;color:#ffffff;font:600 16px/1.25 system-ui">Save workspace</button></body></html>' > /tmp/uxui-smoke.html
           node dist/cli.mjs audit /tmp/uxui-smoke.html
-          node dist/cli.mjs audit --live /tmp/uxui-smoke.html
+
+      - name: Test composite GitHub Action (action.yml) with live redline & SARIF
+        if: matrix.node-version == 22
+        uses: ./
+        with:
+          target: /tmp/uxui-smoke.html
+          live: "true"
+          viewport: "mobile"
+          annotate-file: /tmp/uxui-smoke-redline.png
+          sarif-file: /tmp/uxui-smoke.sarif
 
       - name: Compile TypeScript sources on Node 22+
         if: matrix.node-version == 22
         run: |
+          test -s /tmp/uxui-smoke-redline.png
+          test -s /tmp/uxui-smoke.sarif
           node --experimental-strip-types scripts/build.ts
           node dist/cli.mjs validate

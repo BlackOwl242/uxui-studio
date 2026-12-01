@@ -1,0 +1,114 @@
+name: "UX/UI Studio — Design & Accessibility Pixel Linter"
+author: "BlackOwl242"
+description: "Zero-dependency UX/UI static & live Chromium DOM pixel auditor (44pt hit areas, WCAG contrast, concentric radii, i18n clipping)."
+branding:
+  icon: "eye"
+  color: "green"
+
+inputs:
+  target:
+    description: "Directory, UI file, local .html path, or live http(s) URL to audit"
+    required: false
+    default: "."
+  live:
+    description: "Run live headless Chromium DOM & WCAG pixel inspection ('true' or 'false')"
+    required: false
+    default: "false"
+  viewport:
+    description: "Viewport preset for live DOM audits ('mobile' 375x812 or 'desktop' 1440x900)"
+    required: false
+    default: "mobile"
+  annotate-file:
+    description: "Optional output path for a 2x Retina visual redline critique PNG"
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional output path to write a SARIF 2.1.0 report for GitHub Code Scanning"
+    required: false
+    default: ""
+  fail-on-error:
+    description: "Fail the workflow step when ERROR-severity UX/UI defects are found ('true' or 'false')"
+    required: false
+    default: "true"
+
+outputs:
+  findings-count:
+    description: "Total number of UX/UI findings detected"
+    value: ${{ steps.audit.outputs.findings_count }}
+  errors-count:
+    description: "Number of ERROR-severity findings detected"
+    value: ${{ steps.audit.outputs.errors_count }}
+  sarif-path:
+    description: "Path to generated SARIF 2.1.0 report (if requested)"
+    value: ${{ steps.audit.outputs.sarif_path }}
+  annotation-path:
+    description: "Path to generated visual redline PNG (if requested)"
+    value: ${{ steps.audit.outputs.annotation_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run UX/UI Studio Audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_LIVE: ${{ inputs.live }}
+        INPUT_VIEWPORT: ${{ inputs.viewport }}
+        INPUT_ANNOTATE: ${{ inputs.annotate-file }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+        INPUT_FAIL: ${{ inputs.fail-on-error }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        CLI="$ACTION_DIR/dist/cli.mjs"
+
+        EXTRA_ARGS=()
+        if [ "$INPUT_LIVE" = "true" ]; then
+          EXTRA_ARGS+=("--live" "--viewport" "$INPUT_VIEWPORT")
+        fi
+        if [ -n "$INPUT_ANNOTATE" ]; then
+          EXTRA_ARGS+=("--annotate" "$INPUT_ANNOTATE")
+        fi
+
+        JSON_TMP="$(mktemp)"
+        set +e
+        node "$CLI" audit "$INPUT_TARGET" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} --json > "$JSON_TMP"
+        EXIT_CODE=$?
+        set -e
+
+        # Print human-readable summary
+        set +e
+        node "$CLI" audit "$INPUT_TARGET" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+        set -e
+
+        COUNTS="$(node -e '
+          const fs = require("node:fs");
+          const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+          const total = (r.findings || []).length;
+          const errs = (r.findings || []).filter(f => f.severity === "ERROR").length;
+          console.log(total + " " + errs);
+        ' "$JSON_TMP")"
+        TOTAL_COUNT="${COUNTS%% *}"
+        ERR_COUNT="${COUNTS##* }"
+
+        echo "findings_count=$TOTAL_COUNT" >> "$GITHUB_OUTPUT"
+        echo "errors_count=$ERR_COUNT" >> "$GITHUB_OUTPUT"
+
+        if [ -n "$INPUT_ANNOTATE" ] && [ -f "$INPUT_ANNOTATE" ]; then
+          echo "annotation_path=$INPUT_ANNOTATE" >> "$GITHUB_OUTPUT"
+        fi
+
+        if [ -n "$INPUT_SARIF" ]; then
+          mkdir -p "$(dirname "$INPUT_SARIF")"
+          set +e
+          node "$CLI" audit "$INPUT_TARGET" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} --sarif > "$INPUT_SARIF"
+          set -e
+          echo "sarif_path=$INPUT_SARIF" >> "$GITHUB_OUTPUT"
+        fi
+
+        rm -f "$JSON_TMP"
+
+        if [ "$INPUT_FAIL" = "true" ] && [ "$EXIT_CODE" -ne 0 ]; then
+          exit "$EXIT_CODE"
+        fi

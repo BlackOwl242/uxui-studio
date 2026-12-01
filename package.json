@@ -1,7 +1,7 @@
 {
   "name": "uxui-studio",
-  "version": "1.1.0",
-  "description": "Senior product design & UI engineering skill suite for AI coding agents, with 1-line multi-agent installer and live Chromium DOM/WCAG pixel auditing.",
+  "version": "1.2.0",
+  "description": "Senior product design & UI engineering skill suite for AI coding agents, with 1-line installer, MCP server, GitHub Action, and live Chromium DOM/WCAG redline auditing.",
   "type": "module",
   "bin": {
     "uxui-studio": "./dist/cli.mjs",
@@ -12,14 +12,16 @@
     "skills",
     "assets",
     "plugin.json",
+    "action.yml",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node scripts/build.ts",
+    "build": "node --experimental-strip-types scripts/build.ts",
     "validate": "node dist/cli.mjs validate",
-    "sync": "node scripts/build.ts && node dist/cli.mjs sync",
+    "sync": "node --experimental-strip-types scripts/build.ts && node dist/cli.mjs sync",
     "doctor": "node dist/cli.mjs doctor",
+    "mcp": "node dist/cli.mjs mcp",
     "audit:ui": "node dist/cli.mjs audit"
   },
   "keywords": [
@@ -27,6 +29,8 @@
     "ui",
     "design-system",
     "agent-skills",
+    "mcp",
+    "mcp-server",
     "antigravity",
     "claude-code",
     "cursor",
@@ -36,7 +40,7 @@
   ],
   "author": "BlackOwl242",
   "license": "MIT",
-  "homepage": "https://github.com/BlackOwl242/uxui-studio#readme",
+  "homepage": "https://blackowl242.github.io/uxui-studio/",
   "bugs": {
     "url": "https://github.com/BlackOwl242/uxui-studio/issues"
   },

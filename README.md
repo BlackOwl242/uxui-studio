@@ -8,11 +8,12 @@
 
 <p align="center">
   <a href="https://github.com/BlackOwl242/uxui-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackOwl242/uxui-studio/ci.yml?branch=main&style=flat-square&label=ci&labelColor=09090B" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/release-v1.1.0-27272A?style=flat-square&labelColor=09090B" alt="v1.1.0" />
+  <a href="https://blackowl242.github.io/uxui-studio/"><img src="https://img.shields.io/badge/showcase-live%20demo-10B981?style=flat-square&labelColor=09090B" alt="Live Showcase" /></a>
+  <img src="https://img.shields.io/badge/release-v1.2.0-27272A?style=flat-square&labelColor=09090B" alt="v1.2.0" />
   <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/MCP-stdio%20server-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
   <img src="https://img.shields.io/badge/skills-10-27272A?style=flat-square&labelColor=09090B" alt="10 skills" />
   <img src="https://img.shields.io/badge/rules-1%2C010%20across%20142%20topics-27272A?style=flat-square&labelColor=09090B" alt="1,010 rules" />
-  <img src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI%20%C2%B7%20CJK%20%C2%B7%20EU%20%C2%B7%20RTL-27272A?style=flat-square&labelColor=09090B" alt="i18n" />
   <img src="https://img.shields.io/badge/dependencies-0-27272A?style=flat-square&labelColor=09090B" alt="Zero dependencies" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-27272A?style=flat-square&labelColor=09090B" alt="MIT License" /></a>
 </p>
@@ -20,9 +21,9 @@
 <p align="center">
   <a href="#why-this-exists">Why this exists</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#what-it-catches">What it catches</a> ·
-  <a href="#supported-tools--stacks">Supported tools</a> ·
-  <a href="#installation">Install</a> ·
+  <a href="#what-it-catches">Live Redline</a> ·
+  <a href="#installation">Install &amp; MCP</a> ·
+  <a href="#github-action">GitHub Action</a> ·
   <a href="#whats-inside">10 skills</a> ·
   <a href="#tiếng-việt">Tiếng Việt</a>
 </p>
@@ -88,10 +89,22 @@ Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives yo
 - **Static + Live Browser DOM auditing (zero npm dependencies).** Static source scans catch bad hex values, missing `focus-visible` rings, `100vh` mobile traps, and sub-`16px` inputs across React, Vue, Svelte, Astro, CSS, Flutter, SwiftUI, and Compose. Point the same CLI at a running dev server (`localhost:3000`) and it attaches to your local Chrome or Edge over DevTools Protocol to measure real rendered pixels: `44×44pt` hit boxes, computed WCAG 2.1 contrast ratios, pinched nested border radii, unlabeled inputs, horizontal overflow, and cramped Vietnamese diacritic line-heights:
 
 ```bash
-npx github:BlackOwl242/uxui-studio audit ./src                    # static source scan
-npx github:BlackOwl242/uxui-studio audit http://localhost:3000    # live browser DOM & WCAG pixel audit
-npx github:BlackOwl242/uxui-studio audit ./src --sarif > ui.sarif # GitHub Actions code scanning
+npx github:BlackOwl242/uxui-studio audit ./src                                # static source scan
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate     # live DOM audit + 2x Retina redline PNG
+npx github:BlackOwl242/uxui-studio audit ./src --sarif > ui.sarif             # GitHub Actions code scanning
 ```
+
+<p align="center">
+  <img src="./assets/terminal-demo.svg" alt="Animated terminal loop: live Chromium CDP audit catches 19 pixel defects, /uxui repairs the sheet, and re-audit passes with 0 issues" width="100%" />
+</p>
+
+### Visual Redline Critique (`--annotate`)
+
+Pass `--annotate` to draw numbered callout pins directly onto a 2x Retina screenshot over raw Chromium DevTools Protocol (`node:http`, zero npm packages), giving multimodal coding agents exact visual + coordinate feedback:
+
+| Live Redline on Default AI Output (`19` findings) | Rebuilt with `/uxui` (`0` issues · WCAG AA Pass) |
+|---|---|
+| ![Mobile checkout screen annotated with 6 redline callout pins catching 1.91:1 low contrast, 1.04 clipped Vietnamese line-height, and 34px inputs](./assets/redline-before.png) | ![Rebuilt mobile checkout screen verified at 0 issues across 21 DOM elements](./assets/redline-after.png) |
 
 ---
 
@@ -130,10 +143,62 @@ npx github:BlackOwl242/uxui-studio install --global --agents claude,cursor,codex
 npx github:BlackOwl242/uxui-studio doctor
 ```
 
-### Native Antigravity CLI
+### Native Antigravity CLI & `skills.sh`
 
 ```bash
+# Google Antigravity native plugin CLI
 agy plugin install https://github.com/BlackOwl242/uxui-studio
+
+# Or via the skills.sh ecosystem
+npx skills add BlackOwl242/uxui-studio
+```
+
+### Zero-Dependency MCP Server (`uxui-studio mcp`)
+
+Expose `uxui_audit_live`, `uxui_audit_static`, `uxui_list_skills`, and `uxui_read_skill` directly to any MCP-compatible agent over `stdio` so it inspects its own live `localhost` renders automatically after editing CSS:
+
+```bash
+# Claude Code
+claude mcp add uxui-studio -- npx -y github:BlackOwl242/uxui-studio mcp
+```
+
+Or add to `mcp_config.json` / `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "uxui-studio": {
+      "command": "npx",
+      "args": ["-y", "github:BlackOwl242/uxui-studio", "mcp"]
+    }
+  }
+}
+```
+
+---
+
+## GitHub Action
+
+Gate pull requests against WCAG contrast regressions, removed focus rings, cramped hit targets, and pinched radii with [`action.yml`](./action.yml):
+
+```yaml
+- name: Audit UI & Accessibility
+  uses: BlackOwl242/uxui-studio@v1
+  with:
+    target: ./src
+    sarif-file: uxui-results.sarif
+```
+
+For live rendered checks against a preview server or built HTML page:
+
+```yaml
+- name: Live Chromium Redline Check
+  uses: BlackOwl242/uxui-studio@v1
+  with:
+    target: http://localhost:3000
+    live: "true"
+    viewport: "mobile"
+    annotate-file: artifacts/uxui-redline.png
 ```
 
 ---

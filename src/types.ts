@@ -1,5 +1,12 @@
 export type Severity = "ERROR" | "WARN" | "INFO";
 
+export interface BoundingBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface AuditFinding {
   id: string;
   severity: Severity;
@@ -9,8 +16,16 @@ export interface AuditFinding {
   selector?: string;
   measured?: string;
   snippet?: string;
+  rect?: BoundingBox;
   message: string;
   fix: string;
+}
+
+export interface LiveAuditOptions {
+  viewport?: "mobile" | "desktop";
+  cwd?: string;
+  screenshotPath?: string;
+  annotatePath?: string;
 }
 
 export interface AuditReport {
@@ -19,6 +34,8 @@ export interface AuditReport {
   viewport?: { width: number; height: number; name: string };
   scannedCount: number;
   durationMs: number;
+  screenshotPath?: string;
+  annotatedPath?: string;
   findings: AuditFinding[];
 }
 
