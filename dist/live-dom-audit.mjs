@@ -543,8 +543,14 @@ export async function runLiveDomAudit(
       "--disable-gpu",
       "--no-first-run",
       "--no-default-browser-check",
+      "--disable-extensions",
+      "--disable-background-networking",
+      "--disable-sync",
+      "--metrics-recording-only",
       "--allow-file-access-from-files",
-      ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : []),
+      ...(process.platform === "linux"
+        ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
+        : []),
       `--user-data-dir=${userDataDir}`,
       "--remote-debugging-port=0",
       "about:blank"
@@ -557,7 +563,7 @@ export async function runLiveDomAudit(
     const wsBrowserUrl = await new Promise        ((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error("Timed out waiting for headless browser DevTools port.")),
-        8000
+        30000
       );
       let stderrBuf = "";
       proc.stderr.on("data", (chunk        ) => {
