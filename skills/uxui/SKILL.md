@@ -1,0 +1,70 @@
+---
+name: uxui
+description: >-
+  Master UX/UI command (/uxui) and end-to-end Senior Product Design & Frontend Engineering orchestrator. Automatically routes and chains all specialist UX/UI modules across UX psychology laws, 4/8/12 grids, 4pt/8pt spacing, concentric radii, typography, Three-Ink & Dark Mode color systems, buttons/cards/icons, navigation & UI patterns, forms/empty/loading states, UX writing, Figma effects, design systems, and 6-point QA polish. Also triggered explicitly by /uxui.
+---
+
+# `/uxui` — Master UX/UI Orchestrator & Command Router
+
+## Overview
+Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio skill suite. Users never need to invoke individual sub-skills manually: whenever `/uxui` is invoked (or any broad UI/UX design, frontend build, redesign, or review task begins), inspect the task surface and **automatically load the matching specialist skill(s)** from the routing table below before designing or editing code.
+
+---
+
+## Sub-Command Shortcuts (Optional)
+
+- **`/uxui` (with any design/build prompt)**: Full 4-Phase Senior Orchestration — automatically chains the relevant specialist skills below.
+- **`/uxui audit [target]`**: Load `../uxui-clean-polish-qa/SKILL.md` + run `audit_ui_tokens.mjs` + score hierarchy, spacing, contrast, states, and touch targets.
+- **`/uxui redesign [target]`**: Load `../uxui-redesign-figma-systems/SKILL.md` + `../uxui-clean-polish-qa/SKILL.md` to execute a structural `Before -> After` transformation.
+- **`/uxui system [target]`**: Load `../uxui-redesign-figma-systems/SKILL.md` + `../uxui-typography-and-color/SKILL.md` + `../uxui-components-buttons-cards/SKILL.md` to architect Semantic Design Tokens and core components.
+- **`/uxui copy [target]`**: Load `../uxui-forms-states-uxwriting/SKILL.md` to rewrite labels, buttons, empty states, dialogs, and error messages (`Bad -> Good -> Great`).
+
+---
+
+## Automatic Specialist Routing Table
+
+Read the `SKILL.md` (and on-demand `references/*.md` when deep specs or examples are needed) for every domain touched by the user's request:
+
+| Surface / Design Domain | Specialist Skill to Load | Deep Specification Manual (`references/`) |
+|---|---|---|
+| UX psychology, 14 UX laws, multi-state thinking, UI component taxonomy | `../uxui-laws-and-psychology/SKILL.md` | `module-01-laws-and-glossary.md` |
+| Responsive 4/8/12 grids, `4pt/8pt` spacing, iOS/Mobile pixel specs, containers, image layouts, Hero sections | `../uxui-grid-layout-spacing/SKILL.md` | `module-02-grids-layouts-spacing.md` |
+| Font pairing, Modular Type Scale, left-alignment, Three-Ink text colors, `60-30-10` palettes, Dark Mode elevation | `../uxui-typography-and-color/SKILL.md` | `module-03-typography.md` · `module-04-color-and-dark-mode.md` |
+| Button anatomy/sizes/states, `44×44pt` touch targets, Segmented Controls, Icon consistency, UI Cards | `../uxui-components-buttons-cards/SKILL.md` | `module-05-core-components.md` |
+| Topbars, Mega Menus, SaaS Sidebars, Bottom Tab Bars, Search UX, Pattern choices (Modal vs Sheet, Grid vs Carousel, Dropdown vs Radio) | `../uxui-navigation-and-patterns/SKILL.md` | `module-06-navigation-search-patterns.md` |
+| Single-column Forms, Input Field specs, Settings screens, Empty States, Loading Skeletons, UX Writing (`Bad -> Good -> Great`) | `../uxui-forms-states-uxwriting/SKILL.md` | `module-07-forms-and-states.md` · `module-08-ux-writing.md` |
+| Clean UI polish, Do's & Don'ts, Squint Test, pre-handoff QA audit, automated codebase token scanner | `../uxui-clean-polish-qa/SKILL.md` | `module-09-clean-ui-qa-checklist.md` |
+| Full `Before vs After` screen redesigns, Figma blur/glow/3D glass recipes, Design Systems, 2026 UI styles | `../uxui-redesign-figma-systems/SKILL.md` | `module-10-redesign-case-studies.md` · `module-11-figma-systems-trends.md` |
+| Senior UX/UI Portfolio, outcome-driven Case Studies, Free vs Paid tool stacks, 150+ resource websites | `../uxui-portfolio-and-resources/SKILL.md` | `module-12-portfolio-and-resources.md` |
+
+For consolidated cross-domain mathematical formulas and master specification matrices, load [master-cheatsheet-and-index.md](./references/master-cheatsheet-and-index.md).
+
+---
+
+## Mandatory 4-Phase Senior Execution Workflow
+
+### Phase 1: State Matrix & Pattern Architecture (Before Styling)
+1. **Design Every State**: Enumerate `Empty` (`Context + Direction + Primary CTA`), `Loading` (`Skeleton <3s`, `Progress % >3s`, `Optimistic UI` for micro-taps), `Populated` (tested with realistic messy data, never `Lorem ipsum`), `Error` (`What happened + Why + Recovery CTA`), and `Success`.
+2. **Select the Right Structural Pattern**:
+   - `<= 5` mutually exclusive options -> **Radio / Cards / Segmented Control** (never hide behind a Dropdown).
+   - Compare items simultaneously -> **Grid**; sequential discovery -> **Carousel** (with `15–20%` next-card peek).
+   - Blocking destructive decision -> **Modal**; contextual mobile multi-option menu -> **Bottom Sheet**.
+
+### Phase 2: Spatial Math, Grid & Hierarchy
+1. Lock responsive grids (`Mobile: 4-col, 16px margin, 16px gutter` · `Tablet: 8-col, 32px margin, 24px gutter` · `Desktop: 12-col, auto margin, 24px gutter`).
+2. Enforce strict **`4pt / 8pt` spacing tokens** (`4, 8, 12, 16, 24, 32, 48, 64px`) and **Internal Padding <= External Margin**.
+3. Enforce **Concentric Corner Radius** on nested elements: `R_outer = R_inner + Padding` (`24px = 16px + 8px`).
+4. Eliminate over-containerization — group with proximity and whitespace before reaching for borders or nested boxes.
+
+### Phase 3: Typography, Color & Component Precision
+1. Limit to **1–2 typefaces** and **2–3 weights** (`400, 500, 600–700`), body line-height `1.4–1.6`, left-aligned multi-line text.
+2. Apply **60–30–10 color balance** and **Three-Ink text hierarchy** (`#1F2328` / `#59636E` / `#818B98` on light; `90% / 78% / 60%` white over `#121212` -> `#383838` elevated dark surfaces — **ban** pure `#000000` and pure RGB primaries).
+3. Enforce **1 Filled Primary CTA per viewport**, `>= 44×44px` tap targets, and verb-first microcopy (`Save changes`, `Create project` — never `OK` / `Yes` / `No`).
+
+### Phase 4: 6-Point Pre-Handoff Verification Gate
+1. **Squint Test**: Unmistakable #1 focal CTA and clear visual groups at 50% blur.
+2. **Single-Axis Alignment**: Clean vertical left alignment rail (or `inline-start` logical rail in RTL) across headings, cards, inputs, and actions.
+3. **Concentric Corners & Rhythm**: Zero pinched corners, zero arbitrary pixel spacing.
+4. **Contrast & Dark Mode**: Body text `>= 4.5:1`, input borders `>= 3.0:1`, dark elevation via lighter overlays.
+5. **Icon & State Completeness**: Single icon family/stroke, all 6 interactive states (`Default, Hover, Active, Focus, Loading, Disabled`).
+6. **Multilingual (`i18n`) & Multi-Stack Check**: Verify UI copy matches the user's target language naturally (VI, EN, JA, KO, ZH, DE, FR, ES, AR...), handles `+35%` text expansion without button/tab clipping, prevents Vietnamese/diacritic line-height clipping, and maps tokens cleanly to the active tech stack (`React/TSX`, `Vue`, `Svelte`, `HTML/CSS`, `Tailwind`, `Flutter/Dart`, `SwiftUI`, `Jetpack Compose`, or `Figma`). For web/mobile codebases, run `node ../uxui-clean-polish-qa/scripts/audit_ui_tokens.mjs <target-path>`.

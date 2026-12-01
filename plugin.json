@@ -1,0 +1,18 @@
+{
+  "name": "uxui-studio",
+  "displayName": "UX/UI Studio — Product Design & Frontend Engineering Suite",
+  "version": "1.0.0",
+  "description": "End-to-end UX/UI design, frontend architecture, spatial math, typography, color & dark mode systems, component specs, UX writing, Figma effects, and automated UI QA suite.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/uxui Thiết kế hoặc nâng cấp toàn diện màn hình này theo chuẩn Senior UX/UI",
+    "/uxui audit Kiểm tra bố cục, khoảng cách 8pt, màu sắc, độ tương phản và vùng chạm của giao diện này",
+    "/uxui redesign Tái thiết kế luồng biểu mẫu, trạng thái rỗng và thông báo lỗi cho mạch lạc, tối ưu chuyển đổi"
+  ],
+  "author": {
+    "name": "BlackOwl242",
+    "url": "https://github.com/BlackOwl242"
+  },
+  "homepage": "https://github.com/BlackOwl242/uxui-studio",
+  "repository": "https://github.com/BlackOwl242/uxui-studio"
+}

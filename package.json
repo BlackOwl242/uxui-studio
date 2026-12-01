@@ -1,0 +1,12 @@
+{
+  "name": "uxui-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UX/UI Studio — Modular Product Design & Frontend Engineering Skill Suite (/uxui)",
+  "scripts": {
+    "validate": "node scripts/validate-suite.mjs",
+    "sync": "node scripts/sync-plugin.mjs",
+    "audit:ui": "node skills/uxui-clean-polish-qa/scripts/audit_ui_tokens.mjs"
+  }
+}
