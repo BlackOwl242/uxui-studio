@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/BlackOwl242/uxui-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackOwl242/uxui-studio/ci.yml?branch=main&style=flat-square&label=ci&labelColor=09090B" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/release-v1.1.0-27272A?style=flat-square&labelColor=09090B" alt="v1.1.0" />
   <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
   <img src="https://img.shields.io/badge/skills-10-27272A?style=flat-square&labelColor=09090B" alt="10 skills" />

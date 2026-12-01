@@ -36,8 +36,18 @@
   ],
   "author": "BlackOwl242",
   "license": "MIT",
+  "homepage": "https://github.com/BlackOwl242/uxui-studio#readme",
+  "bugs": {
+    "url": "https://github.com/BlackOwl242/uxui-studio/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/BlackOwl242/uxui-studio.git"
+    "url": "git+https://github.com/BlackOwl242/uxui-studio.git"
   }
 }
