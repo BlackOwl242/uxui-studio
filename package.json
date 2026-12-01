@@ -1,7 +1,7 @@
 {
   "name": "uxui-studio",
-  "version": "1.2.0",
-  "description": "Senior product design & UI engineering skill suite for AI coding agents, with 1-line installer, MCP server, GitHub Action, and live Chromium DOM/WCAG redline auditing.",
+  "version": "1.3.0",
+  "description": "Senior product design & UI engineering skill suite for AI coding agents, with 1-line installer, token initializer, MCP server, GitHub Action, and 4-state Chromium CDP pixel/WCAG auditing.",
   "type": "module",
   "bin": {
     "uxui-studio": "./dist/cli.mjs",
@@ -12,12 +12,15 @@
     "skills",
     "assets",
     "plugin.json",
+    "hooks.json",
+    "glama.json",
     "action.yml",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "node --experimental-strip-types scripts/build.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
     "validate": "node dist/cli.mjs validate",
     "sync": "node --experimental-strip-types scripts/build.ts && node dist/cli.mjs sync",
     "doctor": "node dist/cli.mjs doctor",

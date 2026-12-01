@@ -24,7 +24,7 @@ const AGENT_LABELS                          = {
   zed: "Zed"
 };
 
-const SKIP_REPO_DIRS = new Set([".git", "node_modules"]);
+const SKIP_REPO_DIRS = new Set([".git", ".github", "node_modules", "tests", "docs"]);
 
 function copyDirRecursive(src        , dst        , skip = SKIP_REPO_DIRS)       {
   fs.mkdirSync(dst, { recursive: true });

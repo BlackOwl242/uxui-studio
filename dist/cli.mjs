@@ -3,22 +3,29 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runStopHookCli } from "./hook-guard.mjs";
+import { initProject, parsePreset } from "./init.mjs";
 import {
   detectGlobalAgents,
   installSuite,
   parseAgentList,
   uninstallSuite
 } from "./installer.mjs";
-import { findLocalBrowser, isLiveTarget, runLiveDomAudit } from "./live-dom-audit.mjs";
+import {
+  findLocalBrowser,
+  isLiveTarget,
+  runLiveDomAudit,
+  runMatrixAudit
+} from "./live-dom-audit.mjs";
 import { runMcpServer } from "./mcp-server.mjs";
 import { runStaticAudit, toSarifLog } from "./static-audit.mjs";
-                                              
+                                                                            
 import { validateSuite } from "./validate.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function printHelp()       {
-  console.log(`UX/UI Studio CLI (v1.2.0) — Design craft & live UI auditing for coding agents
+  console.log(`UX/UI Studio CLI (v1.3.0) — Design craft, tokens & live UI pixel auditing for coding agents
 
 Usage:
   npx github:BlackOwl242/uxui-studio <command> [options]
@@ -32,11 +39,19 @@ Commands:
 
   uninstall               Remove UX/UI Studio skills (--global or --project)
 
+  init                    Scaffold calibrated uxui-tokens.css & DESIGN.md into your project
+    --preset <name>       saas (default) | editorial | minimal | warm
+    --out <path>          Custom output path for generated CSS tokens
+    --hooks               Also create .agents/hooks.json Auto-Guard Stop hook
+    --force               Overwrite existing uxui-tokens.css / DESIGN.md
+
   audit [target]          Audit UI source files OR a live rendered page via headless browser
     <dir-or-file>         Static scan (.tsx, .jsx, .vue, .svelte, .astro, .css, .dart, .swift, .kt)
-    <http://url>          Live DOM & WCAG pixel audit (44pt hit areas, real contrast, radii, overflow)
+    <http://url>          Live DOM & WCAG pixel audit (true image/glass contrast, 44pt, radii, Tab focus)
     --live                Render a local .html file in headless Chrome/Edge for live DOM inspection
     --viewport <mode>     mobile (375x812, default) | desktop (1440x900)
+    --theme <mode>        light (default) | dark (emulates prefers-color-scheme + .dark)
+    --matrix [out.png]    Run 4-state matrix (Mobile/Desktop x Light/Dark) + Quad-Grid Redline PNG
     --annotate [out.png]  Save a 2x Retina visual redline critique PNG (default: uxui-redline.png)
     --screenshot [out.png] Save a clean 2x Retina screenshot PNG (default: uxui-screenshot.png)
     --json                Emit machine-readable JSON report
@@ -44,7 +59,7 @@ Commands:
 
   mcp                     Start the zero-dependency Model Context Protocol (MCP) server over stdio
   doctor                  Check detected AI agents, local browser for live DOM audits, and suite integrity
-  validate                Validate plugin.json, all 10 SKILL.md manifests, and reference links
+  validate                Validate plugin.json, hooks.json, all 10 SKILL.md manifests, and links
   sync                    Validate and sync into local Google Antigravity (~/.gemini/config/plugins/uxui-studio)
 `);
 }
@@ -52,7 +67,7 @@ Commands:
 function formatHumanReport(report             )       {
   const modeLabel =
     report.mode === "live-dom"
-      ? `Live Browser DOM (${report.viewport?.name ?? "mobile"})`
+      ? `Live Browser DOM (${report.viewport?.name ?? "mobile"} · ${report.theme ?? "light"})`
       : "Static Source Scan";
   const unit = report.mode === "live-dom" ? "DOM element(s)" : "UI file(s)";
 
@@ -87,6 +102,35 @@ function formatHumanReport(report             )       {
   }
 }
 
+function formatMatrixReport(report                   )       {
+  console.log(
+    `[uxui-studio] 4-State Matrix Audit · completed in ${report.durationMs}ms`
+  );
+  if (report.quadImagePath) {
+    console.log(`  Quad-Grid PNG: ${report.quadImagePath}`);
+  }
+  for (const c of report.cells) {
+    const status =
+      c.findings.length === 0 ? "0 issues (Pass)" : `${c.findings.length} finding(s)`;
+    console.log(`  - ${c.cell.padEnd(14)} (${c.scannedCount} nodes): ${status}`);
+  }
+  if (report.totalFindings === 0) {
+    console.log("\nClean pass: 0 UX/UI issues across all 4 viewport/theme states.");
+    return;
+  }
+  console.log(
+    `\nTotal: ${report.totalFindings} finding(s) (${report.errorCount} error, ${report.warnCount} warn)\n`
+  );
+  for (const c of report.cells) {
+    for (const f of c.findings.slice(0, 25)) {
+      console.log(
+        `  [${c.cell}] [${f.severity}] ${f.id} -> ${f.selector ?? f.location}${f.measured ? ` [${f.measured}]` : ""}`
+      );
+      console.log(`    Fix: ${f.fix}`);
+    }
+  }
+}
+
 export async function runCli(argv          )                  {
   const args = [...argv];
   const cmd = args.shift() || "help";
@@ -97,12 +141,48 @@ export async function runCli(argv          )                  {
   }
 
   if (cmd === "--version" || cmd === "-v") {
-    console.log("1.2.0");
+    console.log("1.3.0");
     return 0;
   }
 
   if (cmd === "mcp") {
     return runMcpServer();
+  }
+
+  if (cmd === "hook-stop") {
+    return runStopHookCli();
+  }
+
+  if (cmd === "init") {
+    let presetRaw                    ;
+    let tokensOut                    ;
+    let withHooks = false;
+    let force = false;
+
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+      if (a === "--hooks") withHooks = true;
+      else if (a === "--force" || a === "-f") force = true;
+      else if (a === "--preset" && args[i + 1]) presetRaw = args[++i];
+      else if (a.startsWith("--preset=")) presetRaw = a.slice("--preset=".length);
+      else if (a === "--out" && args[i + 1]) tokensOut = args[++i];
+      else if (a.startsWith("--out=")) tokensOut = a.slice("--out=".length);
+    }
+
+    const res = initProject({
+      cwd: process.cwd(),
+      preset: parsePreset(presetRaw),
+      tokensOut,
+      withHooks,
+      force
+    });
+
+    console.log(`[uxui-studio] Initialized '${res.preset}' design contract:`);
+    for (const w of res.writtenFiles) console.log(`  + Created ${w}`);
+    for (const s of res.skippedFiles) {
+      console.log(`  = Skipped existing ${s} (pass --force to overwrite)`);
+    }
+    return 0;
   }
 
   if (cmd === "validate") {
@@ -113,7 +193,7 @@ export async function runCli(argv          )                  {
       return 1;
     }
     console.log(
-      `Validated ${res.skillCount} skills: plugin.json, YAML frontmatters, and reference links intact.`
+      `Validated ${res.skillCount} skills: plugin.json, hooks.json, YAML frontmatters, and reference links intact.`
     );
     return 0;
   }
@@ -140,6 +220,7 @@ export async function runCli(argv          )                  {
     const detected = detectGlobalAgents();
     const browser = findLocalBrowser();
     console.log("UX/UI Studio Environment Check");
+    console.log(`  CLI version      : 1.3.0`);
     console.log(`  Node runtime     : ${process.version}`);
     console.log(
       `  Skill manifests  : ${res.errors.length === 0 ? `${res.skillCount}/10 valid` : `${res.errors.length} error(s)`}`
@@ -204,17 +285,33 @@ export async function runCli(argv          )                  {
     let target = ".";
     let forceLive = false;
     let viewport                       = "mobile";
+    let theme            = "light";
     let outJson = false;
     let outSarif = false;
     let annotatePath                    ;
     let screenshotPath                    ;
+    let matrixMode = false;
+    let matrixQuadPath                    ;
 
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
       if (a === "--live") forceLive = true;
       else if (a === "--json") outJson = true;
       else if (a === "--sarif") outSarif = true;
-      else if (a === "--annotate") {
+      else if (a === "--matrix") {
+        matrixMode = true;
+        forceLive = true;
+        const next = args[i + 1];
+        if (next && !next.startsWith("-") && !isLiveTarget(next) && next.toLowerCase().endsWith(".png")) {
+          matrixQuadPath = args[++i];
+        } else {
+          matrixQuadPath = "uxui-matrix.png";
+        }
+      } else if (a.startsWith("--matrix=")) {
+        matrixMode = true;
+        forceLive = true;
+        matrixQuadPath = a.slice("--matrix=".length) || "uxui-matrix.png";
+      } else if (a === "--annotate") {
         forceLive = true;
         const next = args[i + 1];
         if (next && !next.startsWith("-") && !isLiveTarget(next) && next.toLowerCase().endsWith(".png")) {
@@ -241,9 +338,36 @@ export async function runCli(argv          )                  {
         viewport = v === "desktop" ? "desktop" : "mobile";
       } else if (a.startsWith("--viewport=")) {
         viewport = a.split("=")[1] === "desktop" ? "desktop" : "mobile";
+      } else if (a === "--theme" && args[i + 1]) {
+        const t = args[++i];
+        theme = t === "dark" ? "dark" : "light";
+      } else if (a.startsWith("--theme=")) {
+        theme = a.split("=")[1] === "dark" ? "dark" : "light";
       } else if (!a.startsWith("-")) {
         target = a;
       }
+    }
+
+    if (matrixMode) {
+      const mReport = await runMatrixAudit(target, {
+        cwd: process.cwd(),
+        quadImagePath: annotatePath ?? matrixQuadPath
+      });
+      if (outSarif) {
+        const synthetic              = {
+          target: mReport.target,
+          mode: "live-dom",
+          scannedCount: mReport.cells.reduce((s, c) => s + c.scannedCount, 0),
+          durationMs: mReport.durationMs,
+          findings: mReport.cells.flatMap((c) => c.findings)
+        };
+        console.log(JSON.stringify(toSarifLog(synthetic), null, 2));
+      } else if (outJson) {
+        console.log(JSON.stringify(mReport, null, 2));
+      } else {
+        formatMatrixReport(mReport);
+      }
+      return mReport.errorCount > 0 ? 2 : 0;
     }
 
     const useLive =
@@ -256,6 +380,7 @@ export async function runCli(argv          )                  {
     const report = useLive
       ? await runLiveDomAudit(target, {
           viewport,
+          theme,
           cwd: process.cwd(),
           annotatePath,
           screenshotPath

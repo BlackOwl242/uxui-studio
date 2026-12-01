@@ -18,6 +18,14 @@ inputs:
     description: "Viewport preset for live DOM audits ('mobile' 375x812 or 'desktop' 1440x900)"
     required: false
     default: "mobile"
+  theme:
+    description: "Color scheme preset for live DOM audits ('light' or 'dark')"
+    required: false
+    default: "light"
+  matrix:
+    description: "Run 4-state matrix inspection across Mobile/Desktop x Light/Dark ('true' or 'false')"
+    required: false
+    default: "false"
   annotate-file:
     description: "Optional output path for a 2x Retina visual redline critique PNG"
     required: false
@@ -55,6 +63,8 @@ runs:
         INPUT_TARGET: ${{ inputs.target }}
         INPUT_LIVE: ${{ inputs.live }}
         INPUT_VIEWPORT: ${{ inputs.viewport }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_MATRIX: ${{ inputs.matrix }}
         INPUT_ANNOTATE: ${{ inputs.annotate-file }}
         INPUT_SARIF: ${{ inputs.sarif-file }}
         INPUT_FAIL: ${{ inputs.fail-on-error }}
@@ -64,11 +74,17 @@ runs:
         CLI="$ACTION_DIR/dist/cli.mjs"
 
         EXTRA_ARGS=()
-        if [ "$INPUT_LIVE" = "true" ]; then
-          EXTRA_ARGS+=("--live" "--viewport" "$INPUT_VIEWPORT")
-        fi
-        if [ -n "$INPUT_ANNOTATE" ]; then
-          EXTRA_ARGS+=("--annotate" "$INPUT_ANNOTATE")
+        if [ "$INPUT_MATRIX" = "true" ]; then
+          if [ -n "$INPUT_ANNOTATE" ]; then
+            EXTRA_ARGS+=("--matrix" "$INPUT_ANNOTATE")
+          else
+            EXTRA_ARGS+=("--matrix")
+          fi
+        elif [ "$INPUT_LIVE" = "true" ]; then
+          EXTRA_ARGS+=("--live" "--viewport" "$INPUT_VIEWPORT" "--theme" "$INPUT_THEME")
+          if [ -n "$INPUT_ANNOTATE" ]; then
+            EXTRA_ARGS+=("--annotate" "$INPUT_ANNOTATE")
+          fi
         fi
 
         JSON_TMP="$(mktemp)"
@@ -85,8 +101,8 @@ runs:
         COUNTS="$(node -e '
           const fs = require("node:fs");
           const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-          const total = (r.findings || []).length;
-          const errs = (r.findings || []).filter(f => f.severity === "ERROR").length;
+          const total = r.mode === "matrix" ? r.totalFindings : (r.findings || []).length;
+          const errs = r.mode === "matrix" ? r.errorCount : (r.findings || []).filter(f => f.severity === "ERROR").length;
           console.log(total + " " + errs);
         ' "$JSON_TMP")"
         TOTAL_COUNT="${COUNTS%% *}"

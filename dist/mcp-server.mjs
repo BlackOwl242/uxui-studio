@@ -2,8 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runLiveDomAudit } from "./live-dom-audit.mjs";
+import { runLiveDomAudit, runMatrixAudit } from "./live-dom-audit.mjs";
 import { runStaticAudit } from "./static-audit.mjs";
+                                            
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS_DIR = path.join(REPO_ROOT, "skills");
@@ -32,6 +33,11 @@ const MCP_TOOLS = [
           enum: ["mobile", "desktop"],
           description: "Viewport preset: mobile (375x812 @ 2x) or desktop (1440x900 @ 2x)"
         },
+        theme: {
+          type: "string",
+          enum: ["light", "dark"],
+          description: "Color scheme preset: light (default) or dark"
+        },
         annotatePath: {
           type: "string",
           description:
@@ -40,6 +46,25 @@ const MCP_TOOLS = [
         screenshotPath: {
           type: "string",
           description: "Optional file path to save a clean unannotated 2x Retina PNG screenshot"
+        }
+      },
+      required: ["target"]
+    }
+  },
+  {
+    name: "uxui_audit_matrix",
+    description:
+      "Run a single-session 4-state Chromium CDP matrix audit (Mobile Light, Mobile Dark, Desktop Light, Desktop Dark + Tab focus check) and optionally generate a 2x Retina Quad-Grid comparison PNG.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: {
+          type: "string",
+          description: "HTTP(S) URL or path to a local .html file"
+        },
+        quadImagePath: {
+          type: "string",
+          description: "Optional output path for the 4-state Quad-Grid comparison PNG"
         }
       },
       required: ["target"]
@@ -153,6 +178,7 @@ async function handleToolCall(
       const target = String(args.target || "").trim();
       if (!target) throw new Error("Missing required parameter: target");
       const viewport = args.viewport === "desktop" ? "desktop" : "mobile";
+      const theme            = args.theme === "dark" ? "dark" : "light";
       const annotatePath =
         typeof args.annotatePath === "string" && args.annotatePath.trim()
           ? args.annotatePath.trim()
@@ -164,9 +190,27 @@ async function handleToolCall(
 
       const report = await runLiveDomAudit(target, {
         viewport,
+        theme,
         cwd: process.cwd(),
         annotatePath,
         screenshotPath
+      });
+      return {
+        content: [{ type: "text", text: JSON.stringify(report, null, 2) }]
+      };
+    }
+
+    if (name === "uxui_audit_matrix") {
+      const target = String(args.target || "").trim();
+      if (!target) throw new Error("Missing required parameter: target");
+      const quadImagePath =
+        typeof args.quadImagePath === "string" && args.quadImagePath.trim()
+          ? args.quadImagePath.trim()
+          : undefined;
+
+      const report = await runMatrixAudit(target, {
+        cwd: process.cwd(),
+        quadImagePath
       });
       return {
         content: [{ type: "text", text: JSON.stringify(report, null, 2) }]
@@ -246,7 +290,7 @@ export async function runMcpServer()                  {
             capabilities: { tools: {} },
             serverInfo: {
               name: "uxui-studio",
-              version: "1.2.0"
+              version: "1.3.0"
             }
           }
         });

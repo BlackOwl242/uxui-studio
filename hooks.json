@@ -1,0 +1,12 @@
+{
+  "uxui-auto-guard": {
+    "enabled": false,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./dist/cli.mjs hook-stop",
+        "timeout": 12
+      }
+    ]
+  }
+}

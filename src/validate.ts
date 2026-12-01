@@ -26,6 +26,17 @@ export function validateSuite(repoRoot: string): ValidationResult {
     }
   }
 
+  for (const jsonName of ["hooks.json", "glama.json"]) {
+    const jf = path.join(repoRoot, jsonName);
+    if (fs.existsSync(jf)) {
+      try {
+        JSON.parse(fs.readFileSync(jf, "utf8"));
+      } catch (err) {
+        errors.push(`Invalid JSON in ${jsonName}: ${(err as Error).message}`);
+      }
+    }
+  }
+
   const skillsDir = path.join(repoRoot, "skills");
   if (!fs.existsSync(skillsDir)) {
     errors.push("Missing skills/ directory.");

@@ -10,7 +10,7 @@
   <a href="https://github.com/BlackOwl242/uxui-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackOwl242/uxui-studio/ci.yml?branch=main&style=flat-square&label=ci&labelColor=09090B" alt="CI Status" /></a>
   <a href="https://blackowl242.github.io/uxui-studio/"><img src="https://img.shields.io/badge/showcase-live%20demo-10B981?style=flat-square&labelColor=09090B" alt="Live Showcase" /></a>
   <a href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio"><img src="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio/badges/score.svg" alt="BlackOwl242/uxui-studio MCP server" /></a>
-  <img src="https://img.shields.io/badge/release-v1.2.0-27272A?style=flat-square&labelColor=09090B" alt="v1.2.0" />
+  <img src="https://img.shields.io/badge/release-v1.3.0-27272A?style=flat-square&labelColor=09090B" alt="v1.3.0" />
   <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MCP-stdio%20server-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
   <img src="https://img.shields.io/badge/skills-10-27272A?style=flat-square&labelColor=09090B" alt="10 skills" />
@@ -90,9 +90,11 @@ Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives yo
 - **Static + Live Browser DOM auditing (zero npm dependencies).** Static source scans catch bad hex values, missing `focus-visible` rings, `100vh` mobile traps, and sub-`16px` inputs across React, Vue, Svelte, Astro, CSS, Flutter, SwiftUI, and Compose. Point the same CLI at a running dev server (`localhost:3000`) and it attaches to your local Chrome or Edge over DevTools Protocol to measure real rendered pixels: `44×44pt` hit boxes, computed WCAG 2.1 contrast ratios, pinched nested border radii, unlabeled inputs, horizontal overflow, and cramped Vietnamese diacritic line-heights:
 
 ```bash
-npx github:BlackOwl242/uxui-studio audit ./src                                # static source scan
-npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate     # live DOM audit + 2x Retina redline PNG
-npx github:BlackOwl242/uxui-studio audit ./src --sarif > ui.sarif             # GitHub Actions code scanning
+npx github:BlackOwl242/uxui-studio init --preset saas --hooks                  # scaffold uxui-tokens.css, DESIGN.md & Stop hook
+npx github:BlackOwl242/uxui-studio audit ./src                                 # static source scan
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate      # live DOM audit + 2x Retina redline PNG
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix        # 4-state Light/Dark x Mobile/Desktop Quad-Grid PNG
+npx github:BlackOwl242/uxui-studio audit ./src --sarif > ui.sarif              # GitHub Actions code scanning
 ```
 
 <p align="center">
@@ -106,6 +108,14 @@ Pass `--annotate` to draw numbered callout pins directly onto a 2x Retina screen
 | Live Redline on Default AI Output (`19` findings) | Rebuilt with `/uxui` (`0` issues · WCAG AA Pass) |
 |---|---|
 | ![Mobile checkout screen annotated with 6 redline callout pins catching 1.91:1 low contrast, 1.04 clipped Vietnamese line-height, and 34px inputs](./assets/redline-before.png) | ![Rebuilt mobile checkout screen verified at 0 issues across 21 DOM elements](./assets/redline-after.png) |
+
+### 4-State Matrix Inspection (`--matrix`) & True Backdrop Contrast
+
+In `v1.3.0`, `--matrix` sweeps **Mobile Light (`375×812`), Mobile Dark, Desktop Light (`1440×900`), and Desktop Dark** plus real CDP `Tab` focus-ring checks in a single headless Chrome session (`~2.5s`), while two-pass `<canvas>` `p20` backdrop sampling (`TRUE_PIXEL_CONTRAST`) measures actual rendered contrast over photos, gradients, and `backdrop-filter: blur()` glass alongside DOM aesthetic geometry (`GRAY_SOUP_DETECTED`, `PROXIMITY_VIOLATION`, `ALIGNMENT_DRIFT`):
+
+<p align="center">
+  <img src="./assets/matrix-showcase.png" alt="4-State Matrix Inspection comparing Mobile Light, Mobile Dark, Desktop Light, and Desktop Dark in a single 2x Retina studio board" width="100%" />
+</p>
 
 ---
 

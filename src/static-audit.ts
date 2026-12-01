@@ -54,7 +54,7 @@ export const STATIC_RULES: StaticRule[] = [
   {
     id: "MUDDY_DROP_SHADOW",
     severity: "WARN",
-    regex: /box-shadow\s*:[^;]*rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.[3-9]\d*\s*\)/gi,
+    regex: /(?:box-shadow|boxShadow)\s*:[^;\n}]*rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.[3-9]\d*\s*\)/gi,
     message: "High-opacity pure-black drop shadow (>= 0.30 alpha) creates muddy elevation.",
     fix: "Use diffused ambient elevation (`0 12px 32px -8px rgba(15, 23, 42, 0.07)`) or a subtle 1px hairline."
   },
@@ -194,7 +194,7 @@ export function toSarifLog(report: AuditReport): object {
           driver: {
             name: "uxui-studio",
             informationUri: "https://github.com/BlackOwl242/uxui-studio",
-            version: "1.2.0",
+            version: "1.3.0",
             rules
           }
         },

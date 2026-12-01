@@ -5,7 +5,16 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { AuditFinding, AuditReport, BoundingBox, LiveAuditOptions } from "./types.ts";
+import type {
+  AuditFinding,
+  AuditReport,
+  BoundingBox,
+  LiveAuditOptions,
+  MatrixAuditOptions,
+  MatrixAuditReport,
+  MatrixCellReport,
+  ThemeMode
+} from "./types.ts";
 
 export function findLocalBrowser(): string | null {
   const envPath = process.env.CHROME_PATH || process.env.BROWSER_PATH;
@@ -137,7 +146,6 @@ class MiniCdpClient {
       this.buffer = this.buffer.subarray(offset + maskLen + payloadLen);
 
       if (opcode === 0x09) {
-        // Reply Pong to Ping
         const pongMask = crypto.randomBytes(4);
         const pong = Buffer.alloc(2 + 4 + payload.length);
         pong[0] = 0x8a;
@@ -230,6 +238,14 @@ class MiniCdpClient {
   }
 }
 
+interface ComplexTextTarget {
+  selector: string;
+  snippet: string;
+  rect: BoundingBox;
+  fgRgba: [number, number, number, number];
+  minRatio: number;
+}
+
 function fetchJson(url: string): Promise<unknown> {
   return new Promise((resolve, reject) => {
     http
@@ -248,9 +264,48 @@ function fetchJson(url: string): Promise<unknown> {
   });
 }
 
+function buildThemeSwitchScript(theme: ThemeMode): string {
+  return `(() => {
+    const html = document.documentElement;
+    if (!window.__uxui_orig_theme__) {
+      window.__uxui_orig_theme__ = {
+        hadDarkClass: html.classList.contains("dark"),
+        dataTheme: html.getAttribute("data-theme")
+      };
+    }
+    let usesClassOrAttr = false;
+    for (const s of Array.from(document.querySelectorAll("style"))) {
+      if (/\\.dark\\b|data-theme/i.test(s.textContent || "")) { usesClassOrAttr = true; break; }
+    }
+    if (!usesClassOrAttr) {
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          for (const rule of Array.from(sheet.cssRules || [])) {
+            if (/\\.dark\\b|data-theme/i.test(rule.cssText || "")) { usesClassOrAttr = true; break; }
+          }
+        } catch {}
+        if (usesClassOrAttr) break;
+      }
+    }
+    if (${JSON.stringify(theme)} === "dark") {
+      if (usesClassOrAttr) {
+        html.classList.add("dark");
+        html.setAttribute("data-theme", "dark");
+      }
+    } else {
+      const orig = window.__uxui_orig_theme__;
+      if (!orig.hadDarkClass) html.classList.remove("dark");
+      if (orig.dataTheme === null) html.removeAttribute("data-theme");
+      else html.setAttribute("data-theme", orig.dataTheme);
+    }
+    return usesClassOrAttr;
+  })()`;
+}
+
 function buildInPageScript(isMobileMode: boolean): string {
   return `(() => {
   const findings = [];
+  const complexTargets = [];
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const isMobile = ${isMobileMode ? "true" : "false"} || vw <= 480;
@@ -313,20 +368,51 @@ function buildInPageScript(isMobileMode: boolean): string {
   function resolveBgRgb(el) {
     const layers = [];
     let cur = el;
-    let hasBgImage = false;
+    let hasComplexBackdrop = false;
+    let opaqueStop = null;
     while (cur && cur.nodeType === 1) {
       const st = getComputedStyle(cur);
-      if (st.backgroundImage && st.backgroundImage !== "none") hasBgImage = true;
+      if (st.backgroundImage && st.backgroundImage !== "none") hasComplexBackdrop = true;
+      const bf = st.backdropFilter || st.webkitBackdropFilter || "none";
+      if (bf !== "none") hasComplexBackdrop = true;
       const c = parseRgba(st.backgroundColor);
       if (c[3] > 0) layers.push(c);
-      if (c[3] >= 0.99) break;
+      if (c[3] >= 0.99) {
+        opaqueStop = cur;
+        break;
+      }
       cur = cur.parentElement;
     }
+
+    if (!hasComplexBackdrop) {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      if (cx >= 0 && cx <= vw && cy >= 0 && cy <= vh) {
+        const stack = document.elementsFromPoint(cx, cy);
+        for (const node of stack) {
+          if (node === opaqueStop) break;
+          if (node === el || el.contains(node)) continue;
+          if (/^(IMG|SVG|VIDEO|CANVAS|PICTURE)$/.test(node.tagName)) {
+            hasComplexBackdrop = true;
+            break;
+          }
+          const nst = getComputedStyle(node);
+          if (nst.backgroundImage && nst.backgroundImage !== "none") {
+            hasComplexBackdrop = true;
+            break;
+          }
+          const nc = parseRgba(nst.backgroundColor);
+          if (nc[3] >= 0.99) break;
+        }
+      }
+    }
+
     let acc = [255, 255, 255, 1];
     for (let i = layers.length - 1; i >= 0; i--) {
       acc = blend(layers[i], acc);
     }
-    return { rgb: acc, hasBgImage };
+    return { rgb: acc, hasComplexBackdrop };
   }
 
   function relLuminance(rgb) {
@@ -435,7 +521,7 @@ function buildInPageScript(isMobileMode: boolean): string {
     });
   }
 
-  // 3. Real WCAG text contrast + Vietnamese/diacritic cramping + text overflow
+  // 3. Real WCAG text contrast + Complex backdrop queue + Vietnamese/diacritic cramping + text overflow
   const diacriticRe = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
   let checkedText = 0;
 
@@ -444,6 +530,7 @@ function buildInPageScript(isMobileMode: boolean): string {
     const directText = Array.from(el.childNodes)
       .filter((n) => n.nodeType === 3)
       .map((n) => n.textContent.trim())
+      .filter(Boolean)
       .join(" ");
     if (!directText || !isVisible(el)) continue;
     checkedText++;
@@ -452,14 +539,14 @@ function buildInPageScript(isMobileMode: boolean): string {
     const fs = parseFloat(st.fontSize);
     const fw = parseInt(st.fontWeight, 10) || 400;
     const lh = parseFloat(st.lineHeight);
+    const isLarge = fs >= 24 || (fs >= 18.66 && fw >= 700);
+    const minRatio = isLarge ? 3.0 : 4.5;
+    const fgRgba = parseRgba(st.color);
 
-    const { rgb: bgRgb, hasBgImage } = resolveBgRgb(el);
-    if (!hasBgImage) {
-      const fgRgba = parseRgba(st.color);
+    const { rgb: bgRgb, hasComplexBackdrop } = resolveBgRgb(el);
+    if (!hasComplexBackdrop) {
       const fgRgb = blend(fgRgba, bgRgb);
       const ratio = contrastRatio(fgRgb, bgRgb);
-      const isLarge = fs >= 24 || (fs >= 18.66 && fw >= 700);
-      const minRatio = isLarge ? 3.0 : 4.5;
 
       if (ratio < minRatio) {
         findings.push({
@@ -471,6 +558,17 @@ function buildInPageScript(isMobileMode: boolean): string {
           rect: boxOf(el),
           message: "Rendered text fails WCAG AA contrast against its resolved background.",
           fix: "Darken/lighten text ink to Three-Ink tokens or increase surface contrast."
+        });
+      }
+    } else if (complexTargets.length < 35) {
+      const r = el.getBoundingClientRect();
+      if (r.width >= 8 && r.height >= 8 && r.bottom > 4 && r.top < vh - 4 && r.right > 4 && r.left < vw - 4) {
+        complexTargets.push({
+          selector: selectorOf(el),
+          snippet: directText.slice(0, 48),
+          rect: boxOf(el),
+          fgRgba,
+          minRatio
         });
       }
     }
@@ -506,55 +604,397 @@ function buildInPageScript(isMobileMode: boolean): string {
     }
   }
 
-  // 4. Concentric nested border-radius check (R_outer = R_inner + padding)
+  // 4. Concentric nested border-radius + Aesthetic Geometry (Gray Soup, Proximity, Alignment Drift)
+  const grayBuckets = new Set();
+  const grayTemps = new Set();
+
+  function recordNeutralSample(rgba) {
+    if (rgba[3] < 0.85) return;
+    const r = rgba[0], g = rgba[1], b = rgba[2];
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    const chroma = maxC - minC;
+    const sat = chroma / Math.max(1, maxC);
+    const lum = relLuminance([r, g, b]);
+    if (lum < 0.04 || lum > 0.88 || sat > 0.30) return;
+    const q = Math.round(r / 8) * 8 + "," + Math.round(g / 8) * 8 + "," + Math.round(b / 8) * 8;
+    grayBuckets.add(q);
+    if (sat <= 0.02) grayTemps.add("pure");
+    else if (b - r >= 4) grayTemps.add("cool");
+    else if (r - b >= 4) grayTemps.add("warm");
+  }
+
   for (const parent of allElements) {
     if (!isVisible(parent)) continue;
     const pst = getComputedStyle(parent);
+    recordNeutralSample(parseRgba(pst.color));
+    recordNeutralSample(parseRgba(pst.backgroundColor));
+    if (parseFloat(pst.borderTopWidth) >= 1) {
+      recordNeutralSample(parseRgba(pst.borderTopColor));
+    }
+
+    // 4a. Concentric nested border-radius
     const rOuter = parseFloat(pst.borderTopLeftRadius);
-    const pad = Math.max(parseFloat(pst.paddingTop), parseFloat(pst.paddingLeft));
-    if (!(rOuter >= 14 && rOuter < 200 && pad >= 6 && pad <= 36)) continue;
+    const padMax = Math.max(parseFloat(pst.paddingTop), parseFloat(pst.paddingLeft));
+    if (rOuter >= 14 && rOuter < 200 && padMax >= 6 && padMax <= 36) {
+      for (const child of Array.from(parent.children)) {
+        if (!isVisible(child)) continue;
+        const pr = parent.getBoundingClientRect();
+        const cr = child.getBoundingClientRect();
+        const nearCorner =
+          Math.abs(cr.left - pr.left) <= padMax + 4 &&
+          (Math.abs(cr.top - pr.top) <= padMax + 4 || Math.abs(cr.bottom - cr.bottom) <= padMax + 4);
+        if (!nearCorner) continue;
 
-    for (const child of Array.from(parent.children)) {
-      if (!isVisible(child)) continue;
-      const pr = parent.getBoundingClientRect();
-      const cr = child.getBoundingClientRect();
-      const nearCorner = Math.abs(cr.left - pr.left) <= pad + 4 && (Math.abs(cr.top - pr.top) <= pad + 4 || Math.abs(pr.bottom - cr.bottom) <= pad + 4);
-      if (!nearCorner) continue;
+        const cst = getComputedStyle(child);
+        const rInner = parseFloat(cst.borderTopLeftRadius);
+        if (rInner >= 14 && rInner < 200 && rInner >= rOuter) {
+          const expected = Math.max(4, Math.round(rOuter - padMax));
+          findings.push({
+            id: "NON_CONCENTRIC_RADIUS",
+            severity: "INFO",
+            selector: selectorOf(parent) + " > " + selectorOf(child),
+            measured: "R_outer=" + Math.round(rOuter) + "px, pad=" + Math.round(padMax) + "px, R_inner=" + Math.round(rInner) + "px",
+            rect: boxOf(child),
+            message: "Nested element radius is >= outer container radius, causing pinched corners.",
+            fix: "Set inner border-radius close to R_outer - padding (~" + expected + "px)."
+          });
+        }
+      }
+    }
 
-      const cst = getComputedStyle(child);
-      const rInner = parseFloat(cst.borderTopLeftRadius);
-      if (rInner >= 14 && rInner < 200 && rInner >= rOuter) {
-        const expected = Math.max(4, Math.round(rOuter - pad));
-        findings.push({
-          id: "NON_CONCENTRIC_RADIUS",
-          severity: "INFO",
-          selector: selectorOf(parent) + " > " + selectorOf(child),
-          measured: "R_outer=" + Math.round(rOuter) + "px, pad=" + Math.round(pad) + "px, R_inner=" + Math.round(rInner) + "px",
-          rect: boxOf(child),
-          message: "Nested element radius is >= outer container radius, causing pinched corners.",
-          fix: "Set inner border-radius close to R_outer - padding (~" + expected + "px)."
-        });
+    // 4b. Gestalt Law of Proximity (card inner gap exceeds outer padding)
+    const visChildren = Array.from(parent.children).filter(isVisible);
+    if (
+      visChildren.length >= 2 &&
+      visChildren.length <= 8 &&
+      (pst.display === "flex" || pst.display === "inline-flex" || pst.display === "grid")
+    ) {
+      const bgAlpha = parseRgba(pst.backgroundColor)[3];
+      const hasBorder = parseFloat(pst.borderTopWidth) >= 1 && parseRgba(pst.borderTopColor)[3] > 0.05;
+      const isBoundedCard = (bgAlpha > 0.5 && rOuter >= 6) || hasBorder;
+      if (isBoundedCard) {
+        const isRow = pst.display.includes("flex") && pst.flexDirection.startsWith("row");
+        const gap = pst.display === "grid"
+          ? Math.max(parseFloat(pst.rowGap) || 0, parseFloat(pst.columnGap) || 0)
+          : isRow
+            ? parseFloat(pst.columnGap) || 0
+            : parseFloat(pst.rowGap) || 0;
+        const padMin = Math.min(
+          parseFloat(pst.paddingTop) || 0,
+          parseFloat(pst.paddingBottom) || 0,
+          parseFloat(pst.paddingLeft) || 0,
+          parseFloat(pst.paddingRight) || 0
+        );
+        if (gap >= 16 && padMin >= 2 && padMin < gap * 0.6) {
+          findings.push({
+            id: "PROXIMITY_VIOLATION",
+            severity: "WARN",
+            selector: selectorOf(parent),
+            measured: "padding=" + Math.round(padMin) + "px < inner gap=" + Math.round(gap) + "px",
+            rect: boxOf(parent),
+            message: "Card internal gap is much wider than its outer padding, breaking Gestalt grouping.",
+            fix: "Keep outer card padding >= internal item gap (e.g. padding: 20px with gap: 12px-16px)."
+          });
+        }
+      }
+    }
+
+    // 4c. Micro-alignment drift (1px-3px accidental vertical offset between row siblings)
+    if (visChildren.length >= 2 && visChildren.length <= 8 && pst.display !== "inline") {
+      for (let i = 0; i < visChildren.length - 1; i++) {
+        const a = visChildren[i];
+        const b = visChildren[i + 1];
+        if (a.tagName !== b.tagName) continue;
+        const rA = a.getBoundingClientRect();
+        const rB = b.getBoundingClientRect();
+        const separatedHorizontally = Math.abs(rA.left - rB.left) >= 36 && (rB.left >= rA.right - 4 || rA.left >= rB.right - 4);
+        const similarHeight = Math.abs(rA.height - rB.height) <= 8 && rA.height >= 22;
+        const dTop = Math.abs(rA.top - rB.top);
+        const dMid = Math.abs(rA.top + rA.height / 2 - (rB.top + rB.height / 2));
+        const dBot = Math.abs(rA.bottom - rB.bottom);
+        const minDelta = Math.min(dTop, dMid, dBot);
+        if (separatedHorizontally && similarHeight && minDelta >= 1.2 && minDelta <= 4.0) {
+          findings.push({
+            id: "ALIGNMENT_DRIFT",
+            severity: "INFO",
+            selector: selectorOf(parent) + " > " + selectorOf(b),
+            measured: minDelta.toFixed(1) + "px vertical drift between sibling " + b.tagName.toLowerCase() + " elements",
+            rect: boxOf(b),
+            message: "Side-by-side sibling elements are misaligned vertically by 1-3px.",
+            fix: "Align row siblings with align-items: center / stretch and remove stray margin-top offsets."
+          });
+          break;
+        }
       }
     }
   }
 
+  if ((grayBuckets.size >= 8 && grayTemps.size >= 2) || grayBuckets.size >= 11) {
+    findings.push({
+      id: "GRAY_SOUP_DETECTED",
+      severity: "WARN",
+      selector: "body",
+      measured: grayBuckets.size + " neutral shades across " + Array.from(grayTemps).join("+") + " gray families",
+      message: "Too many uncoordinated neutral grays dilute visual hierarchy.",
+      fix: "Consolidate neutrals into one cohesive temperature family (3 text inks + 2-3 surface/border tokens)."
+    });
+  }
+
   return {
     elementCount: allElements.length,
-    findings: findings.slice(0, 120)
+    findings: findings.slice(0, 120),
+    complexTargets
   };
 })()`;
+}
+
+function buildCanvasContrastScript(pngBase64: string, targets: ComplexTextTarget[]): string {
+  const payload = JSON.stringify({ pngBase64, targets });
+  return `(async () => {
+    const { pngBase64, targets } = ${payload};
+    const img = new Image();
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = rej;
+      img.src = "data:image/png;base64," + pngBase64;
+    });
+
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return [];
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+
+    const sx = w / (window.innerWidth || 1);
+    const sy = h / (window.innerHeight || 1);
+
+    function relLum(rgb) {
+      const ch = [rgb[0], rgb[1], rgb[2]].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    }
+
+    function blend(fg, bg) {
+      const a = fg[3] + (1 - fg[3]);
+      return [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3])
+      ];
+    }
+
+    const out = [];
+    const xs = [0.2, 0.35, 0.5, 0.65, 0.8];
+    const ys = [0.28, 0.5, 0.72];
+
+    for (const t of targets) {
+      const ratios = [];
+      for (const fx of xs) {
+        for (const fy of ys) {
+          const px = Math.max(0, Math.min(w - 1, Math.round((t.rect.x + t.rect.width * fx) * sx)));
+          const py = Math.max(0, Math.min(h - 1, Math.round((t.rect.y + t.rect.height * fy) * sy)));
+          const d = ctx.getImageData(px, py, 1, 1).data;
+          const bg = [d[0], d[1], d[2]];
+          const fg = blend(t.fgRgba, bg);
+          const l1 = relLum(fg);
+          const l2 = relLum(bg);
+          ratios.push((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05));
+        }
+      }
+      ratios.sort((a, b) => a - b);
+      const p20 = ratios[Math.floor(ratios.length * 0.2)];
+      if (p20 < t.minRatio) {
+        out.push({
+          id: "TRUE_PIXEL_CONTRAST",
+          severity: p20 < 3.0 ? "ERROR" : "WARN",
+          selector: t.selector,
+          measured: "p20=" + p20.toFixed(2) + ":1 (min " + t.minRatio.toFixed(1) + ":1 over image/gradient/glass)",
+          snippet: t.snippet,
+          rect: t.rect,
+          message: "Text over image, gradient, or frosted glass fails WCAG pixel contrast.",
+          fix: "Add a darker linear-gradient scrim, increase backdrop-filter tint opacity, or adjust text ink."
+        });
+      }
+    }
+    return out;
+  })()`;
+}
+
+async function runTruePixelContrastPass(
+  client: MiniCdpClient,
+  complexTargets: ComplexTextTarget[]
+): Promise<Array<Omit<AuditFinding, "source" | "location">>> {
+  if (complexTargets.length === 0) return [];
+
+  await client.send("Runtime.evaluate", {
+    expression: `new Promise((resolve) => {
+      const st = document.createElement("style");
+      st.id = "__uxui_ink_hide__";
+      st.textContent = "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; }";
+      document.head.appendChild(st);
+      void document.body.offsetHeight;
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));
+    })`,
+    returnByValue: true,
+    awaitPromise: true
+  });
+
+  let pngBase64 = "";
+  try {
+    const shot = (await client.send("Page.captureScreenshot", { format: "png" })) as {
+      data?: string;
+    };
+    pngBase64 = shot?.data || "";
+  } finally {
+    await client.send("Runtime.evaluate", {
+      expression: `new Promise((resolve) => {
+        const el = document.getElementById("__uxui_ink_hide__");
+        if (el) el.remove();
+        void document.body.offsetHeight;
+        requestAnimationFrame(() => resolve(true));
+      })`,
+      returnByValue: true,
+      awaitPromise: true
+    });
+  }
+
+  if (!pngBase64) return [];
+
+  const res = (await client.send("Runtime.evaluate", {
+    expression: buildCanvasContrastScript(pngBase64, complexTargets),
+    returnByValue: true,
+    awaitPromise: true
+  })) as {
+    result?: { value?: Array<Omit<AuditFinding, "source" | "location">> };
+  };
+
+  return res.result?.value ?? [];
+}
+
+async function runKeyboardFocusPass(
+  client: MiniCdpClient
+): Promise<Array<Omit<AuditFinding, "source" | "location">>> {
+  const prep = (await client.send("Runtime.evaluate", {
+    expression: `(() => {
+      const sig = (el) => {
+        const s = getComputedStyle(el);
+        return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderTopColor, s.backgroundColor].join("|");
+      };
+      const nodes = Array.from(document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea'))
+        .filter((el) => {
+          const s = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return s.display !== "none" && s.visibility !== "hidden" && !el.disabled && r.width > 1 && r.height > 1;
+        })
+        .slice(0, 8);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.__uxui_unfocused__ = new Map(nodes.map((el) => [el, sig(el)]));
+      return nodes.length;
+    })()`,
+    returnByValue: true
+  })) as { result?: { value?: number } };
+
+  const count = prep.result?.value ?? 0;
+  if (count === 0) return [];
+
+  const findings: Array<Omit<AuditFinding, "source" | "location">> = [];
+  const seenSelectors = new Set<string>();
+  const steps = Math.min(count, 5);
+
+  try {
+    for (let i = 0; i < steps; i++) {
+      await client.send("Input.dispatchKeyEvent", {
+        type: "keyDown",
+        key: "Tab",
+        code: "Tab",
+        windowsVirtualKeyCode: 9,
+        nativeVirtualKeyCode: 9
+      });
+      await client.send("Input.dispatchKeyEvent", {
+        type: "keyUp",
+        key: "Tab",
+        code: "Tab",
+        windowsVirtualKeyCode: 9,
+        nativeVirtualKeyCode: 9
+      });
+
+      const check = (await client.send("Runtime.evaluate", {
+        expression: `(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body || el === document.documentElement) return null;
+          const map = window.__uxui_unfocused__;
+          if (!map || !map.has(el)) return null;
+          const s = getComputedStyle(el);
+          const nowSig = [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderTopColor, s.backgroundColor].join("|");
+          const prevSig = map.get(el);
+          const noOutline = s.outlineStyle === "none" || parseFloat(s.outlineWidth) === 0;
+          if (noOutline && nowSig === prevSig) {
+            const r = el.getBoundingClientRect();
+            const tag = el.tagName.toLowerCase();
+            const cls = typeof el.className === "string" ? el.className.trim().split(/\\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+            const selector = el.id ? tag + "#" + el.id : cls ? tag + "." + cls : tag;
+            return {
+              selector,
+              snippet: (el.textContent || el.getAttribute("aria-label") || el.getAttribute("placeholder") || "").trim().slice(0, 48),
+              rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) }
+            };
+          }
+          return null;
+        })()`,
+        returnByValue: true
+      })) as {
+        result?: {
+          value?: { selector: string; snippet: string; rect: BoundingBox } | null;
+        };
+      };
+
+      const v = check.result?.value;
+      if (v && !seenSelectors.has(v.selector)) {
+        seenSelectors.add(v.selector);
+        findings.push({
+          id: "MISSING_KEYBOARD_FOCUS",
+          severity: "ERROR",
+          selector: v.selector,
+          measured: "no visible :focus-visible ring on Tab keypress",
+          snippet: v.snippet,
+          rect: v.rect,
+          message: "Interactive control shows zero visual change when focused via keyboard Tab (WCAG 2.4.7).",
+          fix: "Add a clear :focus-visible ring (e.g. outline: 2px solid currentColor; outline-offset: 2px)."
+        });
+      }
+    }
+  } finally {
+    await client.send("Runtime.evaluate", {
+      expression: `(() => {
+        delete window.__uxui_unfocused__;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      })()`,
+      returnByValue: true
+    });
+  }
+
+  return findings;
 }
 
 function buildRedlineOverlayScript(
   findings: AuditFinding[],
   viewport: { width: number; height: number; name: string },
-  elementCount: number
+  elementCount: number,
+  theme: ThemeMode = "light"
 ): string {
   const payload = JSON.stringify({
     findings,
     targetWidth: viewport.width,
     viewportName: viewport.name,
-    elementCount
+    elementCount,
+    theme
   });
 
   return `(() => {
@@ -698,7 +1138,8 @@ function buildRedlineOverlayScript(
   dot.style.cssText = "width:" + (8 * s) + "px;height:" + (8 * s) + "px;border-radius:50%;background:" + (clean ? "#10B981" : "#EF4444") + ";display:inline-block;flex-shrink:0;";
   brand.appendChild(dot);
   const titleSpan = document.createElement("span");
-  titleSpan.textContent = "UX/UI Redline · " + data.viewportName.replace("mobile-", "").replace("desktop-", "");
+  const shortVp = data.viewportName.replace("mobile-", "").replace("desktop-", "");
+  titleSpan.textContent = "UX/UI Redline · " + shortVp + " · " + data.theme;
   brand.appendChild(titleSpan);
 
   const countPill = document.createElement("span");
@@ -762,40 +1203,13 @@ function buildRedlineOverlayScript(
 })()`;
 }
 
-export function isLiveTarget(target: string): boolean {
-  if (/^https?:\/\//i.test(target) || /^file:\/\//i.test(target)) return true;
-  return false;
-}
-
-export async function runLiveDomAudit(
-  rawTarget: string,
-  optionsOrViewport: "mobile" | "desktop" | LiveAuditOptions = "mobile",
-  cwdArg = process.cwd()
-): Promise<AuditReport> {
-  const opts: LiveAuditOptions =
-    typeof optionsOrViewport === "string"
-      ? { viewport: optionsOrViewport, cwd: cwdArg }
-      : optionsOrViewport;
-
-  const viewportMode = opts.viewport ?? "mobile";
-  const cwd = opts.cwd ?? cwdArg;
-
-  const started = Date.now();
+async function withChromiumPage<T>(fn: (client: MiniCdpClient) => Promise<T>): Promise<T> {
   const browserPath = findLocalBrowser();
   if (!browserPath) {
     throw new Error(
       "No local Chromium browser (Chrome, Edge, Brave, Chromium) found. Set CHROME_PATH to run live DOM audits."
     );
   }
-
-  const targetUrl = /^https?:\/\/|^file:\/\//i.test(rawTarget)
-    ? rawTarget
-    : pathToFileURL(path.resolve(cwd, rawTarget)).href;
-
-  const viewport =
-    viewportMode === "mobile"
-      ? { width: 375, height: 812, name: "mobile-375x812" }
-      : { width: 1440, height: 900, name: "desktop-1440x900" };
 
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "uxui-cdp-"));
   const proc = spawn(
@@ -855,37 +1269,133 @@ export async function runLiveDomAudit(
     client = await MiniCdpClient.connect(pageTarget.webSocketDebuggerUrl);
     await client.send("Page.enable");
     await client.send("Runtime.enable");
+    return await fn(client);
+  } finally {
+    if (client) client.close();
+    proc.kill();
+    await new Promise((r) => setTimeout(r, 150));
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true });
+    } catch {
+      // ignore Windows transient lock cleanup
+    }
+  }
+}
+
+async function auditLoadedPage(
+  client: MiniCdpClient,
+  rawTarget: string,
+  viewport: { width: number; height: number; name: string },
+  isMobile: boolean,
+  theme: ThemeMode,
+  checkKeyboardFocus: boolean
+): Promise<{ elementCount: number; findings: AuditFinding[] }> {
+  await client.send("Emulation.setDeviceMetricsOverride", {
+    width: viewport.width,
+    height: viewport.height,
+    deviceScaleFactor: 2,
+    mobile: isMobile
+  });
+  await client.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: theme }]
+  });
+  await client.send("Runtime.evaluate", {
+    expression: buildThemeSwitchScript(theme),
+    returnByValue: true
+  });
+  await new Promise((r) => setTimeout(r, 140));
+
+  const evalRes = (await client.send("Runtime.evaluate", {
+    expression: buildInPageScript(isMobile),
+    returnByValue: true,
+    awaitPromise: true
+  })) as {
+    result?: {
+      value?: {
+        elementCount: number;
+        findings: Array<Omit<AuditFinding, "source" | "location">>;
+        complexTargets: ComplexTextTarget[];
+      };
+    };
+  };
+
+  const val = evalRes.result?.value ?? {
+    elementCount: 0,
+    findings: [],
+    complexTargets: []
+  };
+
+  const pixelFindings = await runTruePixelContrastPass(client, val.complexTargets || []);
+  const focusFindings = checkKeyboardFocus ? await runKeyboardFocusPass(client) : [];
+
+  const merged = [...val.findings, ...pixelFindings, ...focusFindings].map((f) => ({
+    ...f,
+    source: "live-dom" as const,
+    location: rawTarget,
+    theme,
+    viewportName: viewport.name
+  }));
+
+  return {
+    elementCount: val.elementCount,
+    findings: merged
+  };
+}
+
+export function isLiveTarget(target: string): boolean {
+  if (/^https?:\/\//i.test(target) || /^file:\/\//i.test(target)) return true;
+  return false;
+}
+
+export async function runLiveDomAudit(
+  rawTarget: string,
+  optionsOrViewport: "mobile" | "desktop" | LiveAuditOptions = "mobile",
+  cwdArg = process.cwd()
+): Promise<AuditReport> {
+  const opts: LiveAuditOptions =
+    typeof optionsOrViewport === "string"
+      ? { viewport: optionsOrViewport, cwd: cwdArg }
+      : optionsOrViewport;
+
+  const viewportMode = opts.viewport ?? "mobile";
+  const theme: ThemeMode = opts.theme ?? "light";
+  const cwd = opts.cwd ?? cwdArg;
+  const checkKeyboardFocus = opts.checkKeyboardFocus !== false;
+
+  const started = Date.now();
+  const targetUrl = /^https?:\/\/|^file:\/\//i.test(rawTarget)
+    ? rawTarget
+    : pathToFileURL(path.resolve(cwd, rawTarget)).href;
+
+  const viewport =
+    viewportMode === "mobile"
+      ? { width: 375, height: 812, name: "mobile-375x812" }
+      : { width: 1440, height: 900, name: "desktop-1440x900" };
+
+  return withChromiumPage(async (client) => {
     await client.send("Emulation.setDeviceMetricsOverride", {
       width: viewport.width,
       height: viewport.height,
       deviceScaleFactor: 2,
       mobile: viewportMode === "mobile"
     });
+    await client.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-color-scheme", value: theme }]
+    });
 
-    const loadDone = client.waitForEvent("Page.loadEventFired", 10000);
+    const loadDone = client.waitForEvent("Page.loadEventFired", 15000);
     await client.send("Page.navigate", { url: targetUrl });
     await loadDone;
-    await new Promise((r) => setTimeout(r, 450));
+    await new Promise((r) => setTimeout(r, 350));
 
-    const evalRes = (await client.send("Runtime.evaluate", {
-      expression: buildInPageScript(viewportMode === "mobile"),
-      returnByValue: true,
-      awaitPromise: true
-    })) as {
-      result?: {
-        value?: {
-          elementCount: number;
-          findings: Array<Omit<AuditFinding, "source" | "location">>;
-        };
-      };
-    };
-
-    const val = evalRes.result?.value ?? { elementCount: 0, findings: [] };
-    const findings: AuditFinding[] = val.findings.map((f) => ({
-      ...f,
-      source: "live-dom",
-      location: rawTarget
-    }));
+    const { elementCount, findings } = await auditLoadedPage(
+      client,
+      rawTarget,
+      viewport,
+      viewportMode === "mobile",
+      theme,
+      checkKeyboardFocus
+    );
 
     let savedScreenshot: string | undefined;
     if (opts.screenshotPath) {
@@ -905,7 +1415,7 @@ export async function runLiveDomAudit(
       const absAnn = path.resolve(cwd, opts.annotatePath);
       fs.mkdirSync(path.dirname(absAnn), { recursive: true });
       await client.send("Runtime.evaluate", {
-        expression: buildRedlineOverlayScript(findings, viewport, val.elementCount),
+        expression: buildRedlineOverlayScript(findings, viewport, elementCount, theme),
         returnByValue: true
       });
       await new Promise((r) => setTimeout(r, 90));
@@ -922,20 +1432,269 @@ export async function runLiveDomAudit(
       target: rawTarget,
       mode: "live-dom",
       viewport,
-      scannedCount: val.elementCount,
+      theme,
+      scannedCount: elementCount,
       durationMs: Date.now() - started,
       ...(savedScreenshot ? { screenshotPath: savedScreenshot } : {}),
       ...(savedAnnotated ? { annotatedPath: savedAnnotated } : {}),
       findings
     };
-  } finally {
-    if (client) client.close();
-    proc.kill();
-    await new Promise((r) => setTimeout(r, 150));
-    try {
-      fs.rmSync(userDataDir, { recursive: true, force: true });
-    } catch {
-      // ignore Windows transient lock cleanup
+  });
+}
+
+function buildQuadGridSheetScript(
+  target: string,
+  cells: Array<{
+    label: string;
+    findingsCount: number;
+    errCount: number;
+    warnCount: number;
+    pngBase64: string;
+    isMobile: boolean;
+  }>
+): string {
+  const cleanLabel = /^https?:\/\//i.test(target)
+    ? target
+    : target.replace(/\\/g, "/").split("/").slice(-2).join("/");
+  const payload = JSON.stringify({ cleanLabel, cells });
+  return `(async () => {
+    const { cleanLabel, cells } = ${payload};
+    const total = cells.reduce((s, c) => s + c.findingsCount, 0);
+    const totalErr = cells.reduce((s, c) => s + c.errCount, 0);
+    const allClean = total === 0;
+
+    document.documentElement.style.cssText = "margin:0;padding:0;background:#09090B;color:#F8FAFC;overflow:hidden;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;";
+    document.body.style.cssText = "margin:0;padding:24px 28px;background:#09090B;box-sizing:border-box;overflow:hidden;";
+    document.body.innerHTML = "";
+
+    const header = document.createElement("div");
+    header.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.10);margin-bottom:18px;";
+
+    const left = document.createElement("div");
+    left.innerHTML = '<div style="font-size:18px;font-weight:800;letter-spacing:-0.02em">UX/UI Studio · 4-State Matrix Inspection</div>' +
+      '<div style="font-size:12.5px;color:#94A3B8;margin-top:3px;font-family:ui-monospace,Consolas,monospace">' +
+      cleanLabel.replace(/[<>&]/g, "") + " · Mobile (375×812) + Desktop (1440×900) · Light + Dark + Keyboard Tab</div>";
+
+    const pill = document.createElement("div");
+    pill.style.cssText = "padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;background:" +
+      (allClean ? "rgba(16,185,129,0.18)" : "rgba(239,68,68,0.20)") + ";color:" +
+      (allClean ? "#34D399" : "#FCA5A5") + ";border:1px solid " +
+      (allClean ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)");
+    pill.textContent = allClean
+      ? "4/4 States Clean · 0 UX/UI Issues"
+      : total + " total findings across 4 states (" + totalErr + " errors)";
+
+    header.appendChild(left);
+    header.appendChild(pill);
+    document.body.appendChild(header);
+
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:grid;grid-template-columns:340px 340px 1fr;grid-template-rows:auto auto;gap:18px;align-items:stretch;";
+
+    // Layout: Col 1 = Mobile Light (spans 2 rows), Col 2 = Mobile Dark (spans 2 rows), Col 3 Row 1 = Desktop Light, Col 3 Row 2 = Desktop Dark!
+    cells.forEach((c, idx) => {
+      const card = document.createElement("div");
+      const clean = c.findingsCount === 0;
+      const gridPos = idx === 0
+        ? "grid-column:1;grid-row:1 / span 2;"
+        : idx === 1
+          ? "grid-column:2;grid-row:1 / span 2;"
+          : idx === 2
+            ? "grid-column:3;grid-row:1;"
+            : "grid-column:3;grid-row:2;";
+
+      card.style.cssText = gridPos + "background:#111115;border:1px solid rgba(255,255,255,0.10);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;";
+
+      const head = document.createElement("div");
+      head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
+      const lbl = document.createElement("span");
+      lbl.style.cssText = "font-size:12.5px;font-weight:700;color:#F1F5F9;";
+      lbl.textContent = c.label;
+
+      const b = document.createElement("span");
+      b.style.cssText = "padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:" +
+        (clean ? "rgba(16,185,129,0.18)" : "rgba(239,68,68,0.20)") + ";color:" + (clean ? "#34D399" : "#FCA5A5");
+      b.textContent = clean ? "0 issues" : c.findingsCount + " issues";
+
+      head.appendChild(lbl);
+      head.appendChild(b);
+
+      const imgWrap = document.createElement("div");
+      imgWrap.style.cssText = "flex:1;background:#09090B;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);display:flex;align-items:flex-start;justify-content:center;";
+      const img = document.createElement("img");
+      img.src = "data:image/png;base64," + c.pngBase64;
+      img.style.cssText = "width:100%;height:auto;display:block;object-fit:contain;";
+      imgWrap.appendChild(img);
+
+      card.appendChild(head);
+      card.appendChild(imgWrap);
+      grid.appendChild(card);
+    });
+
+    document.body.appendChild(grid);
+    await Promise.all(
+      Array.from(document.images).map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))
+    );
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return true;
+  })()`;
+}
+
+export async function runMatrixAudit(
+  rawTarget: string,
+  opts: MatrixAuditOptions = {}
+): Promise<MatrixAuditReport> {
+  const started = Date.now();
+  const cwd = opts.cwd ?? process.cwd();
+  const targetUrl = /^https?:\/\/|^file:\/\//i.test(rawTarget)
+    ? rawTarget
+    : pathToFileURL(path.resolve(cwd, rawTarget)).href;
+
+  const matrixSpec: Array<{
+    cell: MatrixCellReport["cell"];
+    label: string;
+    viewport: { width: number; height: number; name: string };
+    theme: ThemeMode;
+    isMobile: boolean;
+  }> = [
+    {
+      cell: "mobile-light",
+      label: "Mobile Light · 375×812",
+      viewport: { width: 375, height: 812, name: "mobile-375x812" },
+      theme: "light",
+      isMobile: true
+    },
+    {
+      cell: "mobile-dark",
+      label: "Mobile Dark · 375×812",
+      viewport: { width: 375, height: 812, name: "mobile-375x812" },
+      theme: "dark",
+      isMobile: true
+    },
+    {
+      cell: "desktop-light",
+      label: "Desktop Light · 1440×900",
+      viewport: { width: 1440, height: 900, name: "desktop-1440x900" },
+      theme: "light",
+      isMobile: false
+    },
+    {
+      cell: "desktop-dark",
+      label: "Desktop Dark · 1440×900",
+      viewport: { width: 1440, height: 900, name: "desktop-1440x900" },
+      theme: "dark",
+      isMobile: false
     }
-  }
+  ];
+
+  return withChromiumPage(async (client) => {
+    await client.send("Emulation.setDeviceMetricsOverride", {
+      width: 375,
+      height: 812,
+      deviceScaleFactor: 2,
+      mobile: true
+    });
+    const loadDone = client.waitForEvent("Page.loadEventFired", 15000);
+    await client.send("Page.navigate", { url: targetUrl });
+    await loadDone;
+    await new Promise((r) => setTimeout(r, 350));
+
+    const cells: MatrixCellReport[] = [];
+    const quadShots: Array<{
+      label: string;
+      findingsCount: number;
+      errCount: number;
+      warnCount: number;
+      pngBase64: string;
+      isMobile: boolean;
+    }> = [];
+
+    for (const spec of matrixSpec) {
+      const checkFocus = spec.cell === "desktop-light";
+      const { elementCount, findings } = await auditLoadedPage(
+        client,
+        rawTarget,
+        spec.viewport,
+        spec.isMobile,
+        spec.theme,
+        checkFocus
+      );
+
+      cells.push({
+        cell: spec.cell,
+        viewport: spec.viewport,
+        theme: spec.theme,
+        scannedCount: elementCount,
+        findings
+      });
+
+      if (opts.quadImagePath) {
+        await client.send("Runtime.evaluate", {
+          expression: buildRedlineOverlayScript(
+            findings,
+            spec.viewport,
+            elementCount,
+            spec.theme
+          ),
+          returnByValue: true
+        });
+        await new Promise((r) => setTimeout(r, 70));
+        const shot = (await client.send("Page.captureScreenshot", {
+          format: "png"
+        })) as { data?: string };
+        await client.send("Runtime.evaluate", {
+          expression: `(() => { const el = document.getElementById("__uxui_redline_overlay__"); if (el) el.remove(); })()`,
+          returnByValue: true
+        });
+
+        quadShots.push({
+          label: spec.label,
+          findingsCount: findings.length,
+          errCount: findings.filter((f) => f.severity === "ERROR").length,
+          warnCount: findings.filter((f) => f.severity === "WARN").length,
+          pngBase64: shot?.data || "",
+          isMobile: spec.isMobile
+        });
+      }
+    }
+
+    let savedQuad: string | undefined;
+    if (opts.quadImagePath && quadShots.length === 4) {
+      const absQuad = path.resolve(cwd, opts.quadImagePath);
+      fs.mkdirSync(path.dirname(absQuad), { recursive: true });
+
+      await client.send("Page.navigate", { url: "about:blank" });
+      await new Promise((r) => setTimeout(r, 80));
+      await client.send("Emulation.setDeviceMetricsOverride", {
+        width: 1500,
+        height: 1035,
+        deviceScaleFactor: 2,
+        mobile: false
+      });
+      await client.send("Runtime.evaluate", {
+        expression: buildQuadGridSheetScript(rawTarget, quadShots),
+        returnByValue: true,
+        awaitPromise: true
+      });
+      const quadRes = (await client.send("Page.captureScreenshot", {
+        format: "png"
+      })) as { data?: string };
+      if (quadRes?.data) {
+        fs.writeFileSync(absQuad, Buffer.from(quadRes.data, "base64"));
+        savedQuad = absQuad;
+      }
+    }
+
+    const allFindings = cells.flatMap((c) => c.findings);
+    return {
+      target: rawTarget,
+      mode: "matrix",
+      durationMs: Date.now() - started,
+      totalFindings: allFindings.length,
+      errorCount: allFindings.filter((f) => f.severity === "ERROR").length,
+      warnCount: allFindings.filter((f) => f.severity === "WARN").length,
+      ...(savedQuad ? { quadImagePath: savedQuad } : {}),
+      cells
+    };
+  });
 }
