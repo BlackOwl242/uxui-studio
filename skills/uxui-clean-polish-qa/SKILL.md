@@ -24,6 +24,9 @@ For all **35 unabridged Do's & Don'ts and Clean UI lessons**, read [module-09-cl
 | **5. Almost-Aligned Edges** (title at `16px`, card at `20px`, button at `18px`) | Snap every left and right edge to a **single shared grid rail**. Add a `1px` subtle inner border (`rgba(0,0,0,0.08)`) on user avatars so light photos don't bleed into white backgrounds. |
 | **6. Pinched Nested Corners** (card `16px` radius + inner image `16px` radius) | Apply `R_inner = R_outer - Padding` (`24px` outer - `8px` pad = `16px` inner). |
 | **7. Decorative Background Blobs & Clutter** | Delete random floating shapes, unnecessary divider lines, and redundant helper icons; let generous whitespace carry the composition. |
+| **8. Sterile "Developer Wireframe" Boxiness** (`1px` gray borders around every chip, card, and sub-box) | Group with whitespace, soft surface fills (`#F3F4F6`), and diffused ambient elevation (`0 12px 32px -8px rgba(15,23,42,0.07)`). Reserve borders for text inputs and subtle structural dividers. |
+| **9. Amateur Fake SVG Illustrations** (drawing `<rect>`/`<circle>` programmer art instead of real media) | Use real high-resolution photography (`object-fit: cover`) with edge-to-edge crops and progressive linear blur captions, or keep cards purely typographic. |
+| **10. E-Commerce & Price Noise** (`ALL CAPS` titles, `$1,199.00`, `★★★★★` yellow clutter, hidden `<select>` variants) | Use `Title Case`, clean `$1,199` whole prices, monochrome `★ 4.8 (1,204)`, visual color swatches, and 1-tap filter/size pills. |
 
 ---
 
@@ -42,10 +45,10 @@ Run every screen and component through these 6 checks before declaring UI work d
 
 ## 3. Automated Codebase UI Token Scanner
 
-When reviewing or polishing frontend code (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.css`), run the bundled zero-dependency audit script to catch hard `` violations automatically:
+When reviewing or polishing frontend code (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.html`, `.css`, `.dart`, `.swift`, `.kt`), run the bundled zero-dependency audit script to catch hard UX/UI violations automatically:
 
-```powershell
-node "C:/Users/legen/.gemini/config/plugins/uxui-studio/skills/uxui-clean-polish-qa/scripts/audit_ui_tokens.mjs" <path-to-file-or-directory>
+```bash
+node skills/uxui-clean-polish-qa/scripts/audit_ui_tokens.mjs <path-to-file-or-directory>
 ```
 
-Review every flagged line (pure `#000000` / `#ff0000` / `#00ff00` / `#0000ff`, `<input>` font-size `< 16px` or placeholder-without-label, vague `"OK"`/`"Yes"`/`"No"` buttons, centered long `<p>` blocks) and fix root tokens cleanly.
+Review every flagged line (pure `#000000` / `#ff0000`, muddy drop shadows, `<input>` font-size `< 16px`, `outline: none` without focus ring, `100vh` mobile jump traps, `.00` price clutter, vague `"OK"`/`"Yes"`/`"No"` buttons, centered long `<p>` blocks) and fix root tokens cleanly.

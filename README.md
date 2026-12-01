@@ -45,11 +45,11 @@ Experienced product designers don't fix those by "making it pop." They work from
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/showcase-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/showcase-light.png" />
-    <img alt="Same prompt without /uxui vs with /uxui: SaaS billing and usage dashboard" src="./assets/showcase-dark.png" width="100%" />
+    <img alt="Same mobile product brief without /uxui vs with /uxui" src="./assets/showcase-dark.png" width="100%" />
   </picture>
 </p>
 
-Same brief: a SaaS team billing and usage screen. Left to itself, a model reaches for a purple-pink gradient banner, boxes nested three layers deep, centered filler copy, a `10px` unlabeled input, and three competing purple buttons (`Upgrade Now`, `Buy Credits`, `Edit Card`). With `/uxui`, card clutter gives way to hairline dividers, tabular-nums metrics sit on an `8pt` rhythm, nested payment controls stay concentric (`R12` outer, `R6` inner), the email input keeps a visible label and `>=3:1` border, and `Upgrade plan` stands alone as the single primary action.
+Same brief: a mobile furniture product page. Left to itself, an unguided build stacks a loud promo banner over a boxed photo, mixes four clashing accent colors (`ALL CAPS`, yellow stars, red `.00` price, neon green badge), hides fabric colors behind a `<select>` dropdown, buries dimensions inside a paragraph, and leaves the global tab bar stealing space at the bottom. With `/uxui`, the photo goes full-bleed with frosted glass controls, fabric options become 1-tap visual swatches, dimensions split into a scannable 4-column strip with a concrete delivery window (`Arrives Dec 3–6`), and `Add to bag` / `Buy now` anchor cleanly in the thumb zone.
 
 ---
 

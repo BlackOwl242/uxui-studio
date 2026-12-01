@@ -56,10 +56,18 @@ For consolidated cross-domain mathematical formulas and master specification mat
 3. Enforce **Concentric Corner Radius** on nested elements: `R_outer = R_inner + Padding` (`24px = 16px + 8px`).
 4. Eliminate over-containerization — group with proximity and whitespace before reaching for borders or nested boxes.
 
-### Phase 3: Typography, Color & Component Precision
-1. Limit to **1–2 typefaces** and **2–3 weights** (`400, 500, 600–700`), body line-height `1.4–1.6`, left-aligned multi-line text.
-2. Apply **60–30–10 color balance** and **Three-Ink text hierarchy** (`#1F2328` / `#59636E` / `#818B98` on light; `90% / 78% / 60%` white over `#121212` -> `#383838` elevated dark surfaces — **ban** pure `#000000` and pure RGB primaries).
-3. Enforce **1 Filled Primary CTA per viewport**, `>= 44×44px` tap targets, and verb-first microcopy (`Save changes`, `Create project` — never `OK` / `Yes` / `No`).
+### Phase 3: Typography, Color, Materiality & Visual Craft
+1. Limit to **1–2 expressive typefaces** (e.g. `Plus Jakarta Sans`, `Inter Tight`, `Geist`, `Bricolage Grotesque`) and **2–3 weights** (`400, 500, 600–700`), body line-height `1.4–1.6`, left-aligned multi-line text, and `Title Case` / `Sentence case` (never multi-word `ALL CAPS`).
+2. **Match Surface Palette to Product Soul (Avoid Default Hacker-Black Wireframes)**:
+   - Consumer, e-commerce, travel, booking, health, and editorial apps default to **airy tactile light surfaces**: crisp `#FFFFFF` cards over a soft `#F5F6F8` / `#F6F5F2` canvas with whisper-soft diffused elevation (`0 12px 32px -8px rgba(15,23,42,0.07), 0 2px 6px rgba(15,23,42,0.03)`) and borderless soft-fill pills (`#F2F4F7`) instead of harsh `1px` wireframe borders around every element.
+   - Dark Mode interfaces (media players, pro studios, sleek fintech) use **progressive surface luminance** (`#121318` -> `#1A1C23` -> `#242731`), subtle `inset 0 1px 0 rgba(255,255,255,0.08)` top specular rims, and frosted `backdrop-filter: blur(20px)` overlays — never pure `#000000` or flat dead gray boxes.
+3. **Real Photography & Seamless Progressive Blur (Ban Crude SVG Fake Art)**:
+   - **Never** draw crude geometric `<svg>` rectangles/circles to fake product, portrait, food, or architectural photography. Use real, high-resolution, cohesively graded photography (`object-fit: cover`), studio product cutouts on `#F5F5F7` tiles, or pure typographic/data compositions when no imagery applies.
+   - Let hero/card photography bleed edge-to-edge inside concentric rounded frames (`24–32px`). When placing text over imagery, apply **seamless progressive linear blur** (`backdrop-filter: blur(24px)` masked with `linear-gradient(to top, black 45%, transparent)`) + smooth dark gradient scrim, with translucent frosted glass icon pills (`<`, `♡`, `Share`, `★ 4.9`).
+4. **Component & Conversion Polish**:
+   - Enforce **1 Filled Primary CTA per viewport**, `>= 44×44px` tap targets, and verb-first microcopy (`Save changes`, `Buy Now` — never `OK` / `Yes` / `No`).
+   - Replace `<select>` dropdowns (`<= 6–8` options) with **visual color swatches** (with outer focus/active ring) and **1-tap pill chips**.
+   - Strip `.00` noise on whole prices (`$1,199` not `$1,199.00`), place sale price first (`$55` ~~`$79`~~ + `30% off` pill), collapse 5 yellow stars into `★ 4.8 (1,204)`, and break dense spec paragraphs into scannable 3–4 column metric strips.
 
 ### Phase 4: 6-Point Pre-Handoff Verification Gate
 1. **Squint Test**: Unmistakable #1 focal CTA and clear visual groups at 50% blur.
