@@ -42,15 +42,11 @@ Experienced product designers don't fix those by "making it pop." They work from
 
 **UX/UI Studio** gives your coding agent that eye. One command (`/uxui`), ten focused skills underneath, `1,010` concrete rules across `142` product design topics, and a zero-dependency static linter that checks your UI files before you open the browser.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/showcase-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/showcase-light.png" />
-    <img alt="Same mobile product brief without /uxui vs with /uxui" src="./assets/showcase-dark.png" width="100%" />
-  </picture>
-</p>
+| Without `/uxui` | With `/uxui` |
+|---|---|
+| ![Storefront built without /uxui: centered purple pill badge, nested card borders, ALL CAPS heading, .00 price, hidden select dropdown, competing purple buttons, and three identical icon-tile cards](./assets/without-uxui.png) | ![Storefront built with /uxui: asymmetric editorial layout, full-bleed lead sofa photo with two material detail crops, 1-tap upholstery swatches, 4-column dimension strip, single primary CTA, and concrete delivery window](./assets/with-uxui.png) |
 
-Same brief: a mobile furniture product page. Left to itself, an unguided build stacks a loud promo banner over a boxed photo, mixes four clashing accent colors (`ALL CAPS`, yellow stars, red `.00` price, neon green badge), hides fabric colors behind a `<select>` dropdown, buries dimensions inside a paragraph, and leaves the global tab bar stealing space at the bottom. With `/uxui`, the photo goes full-bleed with frosted glass controls, fabric options become 1-tap visual swatches, dimensions split into a scannable 4-column strip with a concrete delivery window (`Arrives Dec 3–6`), and `Add to bag` / `Buy now` anchor cleanly in the thumb zone.
+Same brief: a furniture storefront page for the `Calder 3-Seat Sofa`. Left to itself, an unguided build reaches for the familiar template: a centered purple pill badge, cards nested inside cards, `ALL CAPS` title, `.00` price clutter, five fabric colors hidden inside a `<select>` dropdown, two competing purple buttons, and three identical icon-tile boxes underneath. With `/uxui`, a lead gallery photo is paired with two material detail crops, fabric colors become 1-tap visual swatches, dimensions split into a scannable 4-column strip, `Add to bag` stands alone as the primary action, and delivery states a concrete window (`Arrives Dec 3–6`).
 
 ---
 
@@ -81,14 +77,6 @@ Narrow targets produce sharper work: `/uxui redesign the pricing cards` will alw
 ---
 
 ## What it catches
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/gallery-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/gallery-light.png" />
-    <img alt="Native mobile safe zones, command and empty states, and multilingual i18n interfaces" src="./assets/gallery-dark.png" width="100%" />
-  </picture>
-</p>
 
 Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives your agent hard constraints it can verify:
 
@@ -150,14 +138,6 @@ agy plugin install https://github.com/BlackOwl242/uxui-studio
 ---
 
 ## What's inside
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg" />
-    <img alt="Progressive disclosure: ~3 KB at startup, 4-6 KB active, 1.25 MB reference vault on demand" src="./assets/architecture-dark.svg" width="100%" />
-  </picture>
-</p>
 
 Dumping a megabyte of design rules into a system prompt wrecks both latency and instruction following. UX/UI Studio splits the knowledge into three layers: `~3 KB` of YAML headers at startup, `4–6 KB` when a skill activates, and `1.25 MB` of deep reference manuals pulled in only for the specific problem in front of your agent.
 
