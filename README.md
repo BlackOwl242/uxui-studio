@@ -2,63 +2,116 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-    <img alt="UX/UI Studio — Product Design & UI Engineering for Agents" src="./assets/hero-dark.svg" width="100%" />
+    <img alt="UX/UI Studio: Give your coding agent a senior designer's eye" src="./assets/hero-dark.svg" width="100%" />
   </picture>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/release-v1.0.0-27272A?style=flat-square&labelColor=09090B" alt="Release v1.0.0" />
-  <img src="https://img.shields.io/badge/modules-10%20skills-27272A?style=flat-square&labelColor=09090B" alt="10 Skills" />
-  <img src="https://img.shields.io/badge/corpus-142%20topics%20%C2%B7%201%2C010%20rules-27272A?style=flat-square&labelColor=09090B" alt="142 Topics · 1,010 Rules" />
-  <img src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI%20%C2%B7%20CJK%20%C2%B7%20EU%20%C2%B7%20RTL-27272A?style=flat-square&labelColor=09090B" alt="i18n Support" />
-  <img src="https://img.shields.io/badge/dependencies-0-27272A?style=flat-square&labelColor=09090B" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/release-v1.0.0-27272A?style=flat-square&labelColor=09090B" alt="v1.0.0" />
+  <img src="https://img.shields.io/badge/skills-10-27272A?style=flat-square&labelColor=09090B" alt="10 skills" />
+  <img src="https://img.shields.io/badge/rules-1%2C010%20across%20142%20topics-27272A?style=flat-square&labelColor=09090B" alt="1,010 rules" />
+  <img src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI%20%C2%B7%20CJK%20%C2%B7%20EU%20%C2%B7%20RTL-27272A?style=flat-square&labelColor=09090B" alt="i18n" />
+  <img src="https://img.shields.io/badge/dependencies-0-27272A?style=flat-square&labelColor=09090B" alt="Zero dependencies" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-27272A?style=flat-square&labelColor=09090B" alt="MIT License" /></a>
 </p>
 
 <p align="center">
-  <a href="#supported-ecosystem">Supported Ecosystem</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#master-command-uxui"><code>/uxui</code> Command</a> ·
-  <a href="#specification-delta--ui-mathematics">UI Mathematics</a> ·
-  <a href="#architecture--module-index">10 Modules</a> ·
-  <a href="#static-ui-scanner">Static Scanner</a> ·
+  <a href="#why-this-exists">Why this exists</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#what-it-catches">What it catches</a> ·
+  <a href="#supported-tools--stacks">Supported tools</a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#whats-inside">10 skills</a> ·
   <a href="#tiếng-việt">Tiếng Việt</a>
 </p>
 
 ---
 
-## Overview
+## Why this exists
 
-Uncalibrated AI-generated interfaces exhibit recurring structural defects: pure `#000000` backgrounds paired with oversaturated neon accents, non-concentric nested border radii, center-aligned multi-line paragraphs, placeholder-only inputs set below `16px` (triggering forced iOS viewport zoom), uncalibrated gray soup, and ambiguous `"Are you sure? [Yes] [No]"` confirmation dialogs.
+Ask a coding agent for a settings page, a checkout flow, or a confirmation modal with no design guidance. The TypeScript compiles, the tests pass, and you still end up fixing the same twenty things by hand at midnight:
 
-**UX/UI Studio** codifies Senior Product Design and Frontend Engineering standards into **10 modular skills** backed by **1.25 MB of structured engineering specifications (`142` topics · `1,010` deterministic rules)** and a zero-dependency static token scanner. A 3-level progressive disclosure architecture keeps idle context overhead under `~3 KB`, loading deep domain specifications only when required.
+- Cards nested inside cards inside cards, with a `24px` inner corner pinched up against a `24px` outer corner.
+- A purple-to-indigo badge floating above a centered four-line paragraph in low-contrast gray.
+- A `14px` input with no label (just a placeholder that vanishes on click) that forces Safari on iOS to zoom the whole page.
+- Nine slightly different shades of gray competing on one screen, and dark mode built by dumping black drop shadows onto `#000000`.
+- A destructive dialog that asks *"Are you sure?"* with `[Yes]` and `[No]` given the exact same visual weight.
+
+Experienced product designers don't fix those by "making it pop." They work from concrete numbers and habits: concentric corner math (`R_outer = R_inner + padding`), one filled primary button per view, left-aligned body copy capped around `65ch`, three deliberate ink weights, dark surfaces that step up in lightness as they come closer to you, and `44pt` hit targets in the thumb zone.
+
+**UX/UI Studio** gives your coding agent that eye. One command (`/uxui`), ten focused skills underneath, `1,010` concrete rules across `142` product design topics, and a zero-dependency static linter that checks your UI files before you open the browser.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/spec-comparison-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/spec-comparison-light.svg" />
+    <img alt="Same prompt without /uxui vs with /uxui" src="./assets/spec-comparison-dark.svg" width="100%" />
+  </picture>
+</p>
+
+Same brief: a confirmation modal for deleting a team workspace. Without guidance, you get nested borders, centered filler text, a tiny unlabeled input, and `[Yes]` / `[No]`. With `/uxui`, the nested box is gone, corners are concentric (`R20` outer, `R10` inner), copy states the real consequence in two left-aligned lines, the input keeps a visible label at `16px` with a `3.1:1` border, and the destructive action names what it actually does (`Delete workspace` vs `Keep workspace`).
 
 ---
 
-## Supported Ecosystem
+## How it works
+
+You don't need to memorize ten skill names. Put `/uxui` in front of what you're already asking your agent to do:
+
+```text
+/uxui build a team billing page with plan switching and invoice history
+/uxui audit src/components
+/uxui redesign src/features/checkout
+/uxui system apps/web
+/uxui copy src/auth
+```
+
+Or skip the slash command altogether. Because each skill has scoped routing triggers, touching a navbar, form, design token file, or empty state automatically pulls in the matching playbook.
+
+| Mode | When to reach for it |
+|---|---|
+| `/uxui <request>` | Building a new screen or component from scratch. Chains UX psychology and state planning, `8pt` grid layout, typography and color tokens, component anatomy, and a 6-point pre-ship check. |
+| `/uxui audit [path]` | Reviewing existing UI. Scores hierarchy, spacing, contrast, and hit targets, then runs `audit_ui_tokens.mjs` on your source files. |
+| `/uxui redesign [target]` | Cleaning up a cluttered screen. Strips redundant card borders, promotes what matters, fixes form flow, and tightens alignment. |
+| `/uxui system [target]` | Setting up `Primitive -> Semantic -> Component` tokens (`Light` + `Dark` surface elevation) and six-state atomic components. |
+| `/uxui copy [target]` | Fixing vague labels, empty states, 404s, permission prompts, and error messages (`what happened + why + next step`) in your target language. |
+
+Narrow targets produce sharper work: `/uxui redesign the pricing cards` will always beat *"redesign my whole app."*
+
+---
+
+## What it catches
+
+Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives your agent hard constraints it can verify:
+
+- **Geometry that lines up optically.** Nested corners follow `R_outer = R_inner + padding`. Spacing runs on `8n px` (`8, 16, 24, 32, 48, 64px`) with `4px` optical steps for tight icon-and-label pairs, keeping internal padding smaller than external gaps so related items stay grouped. Mobile layouts respect `375×812pt` safe zones and the bottom Home Indicator.
+- **All six states, never just the populated screenshot.** Every interactive control accounts for `default`, `hover`, `focus-visible`, `active`, `loading`, and `disabled`. Data views ship with real empty states (`what this space is + why it's empty + one clear action`), skeleton loaders, and recovery paths when requests fail.
+- **Dark mode built on surface luminance.** No pure `#000000` canvas, no neon accents vibrating on OLED, and no heavy black shadows on dark cards. Depth comes from progressive lighter surfaces (`#121212` base -> `#1E1E1E` card -> `#2C2C2C` floating menu) paired with desaturated accents.
+- **Typography that holds up outside English.** Body copy stays left-aligned at `45–75ch` (`1.4–1.6` line-height) with Three-Ink contrast (`#1F2328` / `#59636E` / `#818B98` on light). Line-height and container width leave room for stacked Vietnamese diacritics (`ệ`, `ử`, `ẫ`), `+35%` German/French text expansion, CJK rhythm, and logical CSS properties (`ps-*`, `pe-*`) for RTL.
+- **Deterministic static checks (`audit_ui_tokens.mjs`).** Runs locally in Node with zero dependencies. Flags sub-`16px` mobile inputs, `outline: none` focus traps, pure `#000000` / `#FF0000` fills, centered multi-line paragraphs, and off-grid spacing across React, Vue, Svelte, Astro, HTML/CSS, Flutter, SwiftUI, and Jetpack Compose:
+
+```bash
+npm run audit:ui -- ./src
+```
+
+---
+
+## Supported tools & stacks
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/ecosystem-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/ecosystem-light.svg" />
-    <img alt="Supported AI Coding Agents, Design Software, and Frontend/Mobile Frameworks" src="./assets/ecosystem-dark.svg" width="100%" />
+    <img alt="24 supported AI coding agents, design tools, and UI frameworks" src="./assets/ecosystem-dark.svg" width="100%" />
   </picture>
 </p>
 
-| Layer | Supported Tools & Platforms | Integration Surface |
-|---|---|---|
-| **AI Coding Agents & IDEs** | Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed | Native `plugin.json` bundle, `/uxui` slash orchestrator, `.agents/skills/`, `.claude/skills/`, `.cursor` workspace skills |
-| **Design & Prototyping** | Figma, Framer, Storybook, Penpot | 3-tier `Primitive -> Semantic -> Component` W3C tokens, Auto Layout `8pt` mapping, progressive blur/glow specs, 6-state Storybook QA |
-| **Web Frameworks & Systems** | React, Next.js, Vue.js, Nuxt, Svelte, Astro, Tailwind CSS (`v3`/`v4`), shadcn/ui, Radix UI, Vanilla HTML/CSS | Semantic CSS variables, ARIA accessibility contracts, optical sizing, static token auditing (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.css`) |
-| **Native Mobile** | Flutter, SwiftUI (iOS), Jetpack Compose (Android) | `375×812pt` iOS safe zones, `44×44pt` HIG / `48×48dp` Material hit targets, `.dart` / `.swift` / `.kt` static auditing |
+Works wherever your agent reads `plugin.json` or `SKILL.md` files: **Google Antigravity**, **Claude Code**, **Cursor**, **OpenAI Codex**, **GitHub Copilot**, **VS Code**, **Windsurf**, and **Zed**, generating and auditing UI across **Figma**, **Framer**, **Storybook**, **Penpot**, **React**, **Next.js**, **Vue**, **Nuxt**, **Svelte**, **Astro**, **Tailwind CSS** (`v3` & `v4`), **shadcn/ui**, **Radix UI**, **Flutter**, **SwiftUI**, and **Jetpack Compose**.
 
 ---
 
 ## Installation
 
-### Google Antigravity (App · IDE · CLI)
-
-Install the complete 10-skill plugin directly from GitHub:
+### Google Antigravity
 
 ```bash
 agy plugin install https://github.com/BlackOwl242/uxui-studio
@@ -71,9 +124,9 @@ git clone https://github.com/BlackOwl242/uxui-studio.git
 mkdir -p ~/.claude/skills && cp -r uxui-studio/skills/* ~/.claude/skills/
 ```
 
-### Cursor / OpenAI Codex / VS Code / Windsurf / Zed
+### Cursor, Codex, Copilot, VS Code, Windsurf, Zed
 
-Install into your project workspace (`.agents/skills/`) so any agentic IDE or CLI harness discovers the `SKILL.md` manifests automatically:
+Drop the skills into `.agents/skills/` in your project root (or symlink them globally):
 
 ```bash
 git clone https://github.com/BlackOwl242/uxui-studio.git
@@ -82,108 +135,69 @@ mkdir -p .agents/skills && cp -r uxui-studio/skills/* .agents/skills/
 
 ---
 
-## Master Command: `/uxui`
-
-You do not need to invoke sub-skills individually. Prefix any task with **`/uxui`** (or describe a UI task naturally — autonomous skill matching routes to the relevant modules automatically):
-
-| Command | Execution Pipeline |
-|---|---|
-| **`/uxui <prompt>`** | **End-to-End 4-Phase Orchestration**: Chains UX Psychology & State Matrix -> `4/8/12` Grid & `8pt` Spatial Math -> Typography, Three-Ink & Dark Mode Tokens -> Component Anatomy & 6-Point QA Gate. |
-| **`/uxui audit [path]`** | **Heuristic + Static Codebase Audit**: Evaluates hierarchy, spacing rhythm, contrast, and hit areas while running `audit_ui_tokens.mjs` against your UI directory. |
-| **`/uxui redesign [target]`** | **Structural Before/After Upgrade**: Eliminates nested container clutter, establishes focal hierarchy, upgrades form ergonomics, and calibrates surface tokens. |
-| **`/uxui system [target]`** | **Design System Architecture**: Defines `Primitive -> Semantic -> Component` tokens (`Light` + `Dark` elevation) and 6-state atomic UI components (`Default`, `Hover`, `Focus`, `Active`, `Loading`, `Disabled`). |
-| **`/uxui copy [target]`** | **UX Microcopy Calibration**: Rewrites ambiguous labels, empty states, permissions, 404s, and error messages (`What happened + Why + Next step`) natively in your target locale. |
-
----
-
-## Specification Delta & UI Mathematics
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/spec-comparison-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/spec-comparison-light.svg" />
-    <img alt="Engineering Delta: Uncalibrated Agent Output vs Calibrated with /uxui" src="./assets/spec-comparison-dark.svg" width="100%" />
-  </picture>
-</p>
-
-Every screen generated or audited under `/uxui` enforces quantitative invariants:
-
-1. **Concentric Corner Radius**: `R_outer = R_inner + Padding` *(e.g., `20px` outer container with `10px` padding requires a `10px` inner radius)*.
-2. **Spatial Grid Rhythm**: `Spacing = 8n px` (`8, 16, 24, 32, 48, 64px`) with `4px` optical micro-steps for icon/label pairs, strictly preserving `Internal Padding <= External Margin`.
-3. **Typographic Measure & Rhythm**: Body copy `line-height = 1.4–1.6` (`45–75ch` line length, strictly left-aligned for `>= 3` lines); display headings `line-height = 1.1–1.25`; modular scale ratios `1.200` / `1.250` / `1.333`.
-4. **Control & Segmented Sizing**: `Total Height = Icon Size + 2 × Vertical Padding` across standardized tiers (`24, 28, 32, 40, 48px`).
-5. **Three-Ink & Dark Elevation**: `60% Neutral Canvas + 30% Secondary Surface + 10% Brand Accent`; Light inks `#1F2328` / `#59636E` / `#818B98`; Dark Mode elevation via progressive surface luminance (`0dp #121212` -> `24dp #383838`) rather than heavy drop shadows.
-6. **WCAG Contrast**: `>= 4.5:1` body text (`>= 7:1` AAA), `>= 3.0:1` large text and interactive input/control borders (`#79747E` on `#FFFFFF`).
-7. **Ergonomic Hit Targets**: `>= 44×44pt` (Apple HIG) / `>= 48×48dp` (Material) with `>= 8px` inter-target clearance.
-
----
-
-## Architecture & Module Index
+## What's inside
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg" />
-    <img alt="3-Level Progressive Disclosure Architecture" src="./assets/architecture-dark.svg" width="100%" />
+    <img alt="Progressive disclosure: ~3 KB at startup, 4-6 KB active, 1.25 MB reference vault on demand" src="./assets/architecture-dark.svg" width="100%" />
   </picture>
 </p>
 
-| # | Module | Domain & Enforced Specifications | Reference Manual |
-|---:|---|---|---|
-| 01 | [`uxui`](./skills/uxui/SKILL.md) | **Master Command (`/uxui`) & 4-Phase Router**: End-to-end orchestration and master formula index | `master-cheatsheet-and-index.md` |
-| 02 | [`uxui-laws-and-psychology`](./skills/uxui-laws-and-psychology/SKILL.md) | **14 UX Psychology Laws & Multi-State Matrix**: Fitts, Hick, Jakob, Miller (`7±2`), Proximity, Von Restorff, Peak-End, Tesler, Doherty (`<400ms`) + `Empty / Loading / Error / Success` completeness | `module-01-laws-and-glossary.md` *(15 topics)* |
-| 03 | [`uxui-grid-layout-spacing`](./skills/uxui-grid-layout-spacing/SKILL.md) | **Grids, Spatial Math & Mobile Safe Zones**: `4 / 8 / 12` column grids, `4pt/8pt` rhythm, concentric radii, `375×812pt` iOS redlines, anti-over-containerization, bento layouts & 15 Hero archetypes | `module-02-grids-layouts-spacing.md` *(13 topics)* |
-| 04 | [`uxui-typography-and-color`](./skills/uxui-typography-and-color/SKILL.md) | **Typography, Three-Ink Hierarchy & Dark Mode**: Left-aligned readability, vetted UI typefaces, `i18n` diacritics/CJK/RTL, `60-30-10` color balance & `#121212 -> #383838` Dark Mode elevation | `module-03-typography.md` · `module-04-color-and-dark-mode.md` *(15 topics)* |
-| 05 | [`uxui-components-buttons-cards`](./skills/uxui-components-buttons-cards/SKILL.md) | **Buttons, Touch Targets, Segmented Controls, Icons & Cards**: `S/M/L` button anatomy (`2:1` padding, single filled CTA, 6 states), `44×44pt` Thumb Zone targets, 5-tier Segmented Control & 6 Icon rules | `module-05-core-components.md` *(14 topics)* |
-| 06 | [`uxui-navigation-and-patterns`](./skills/uxui-navigation-and-patterns/SKILL.md) | **Navigation, Search UX & Pattern Selection**: Web Topbar (`<=6–8`), Mega Menu, Collapsible SaaS Sidebar, Mobile Tab Bar (`3–5`), 6-rule Search UX & `Carousel vs Grid` / `Modal vs Sheet` / `Radio vs Dropdown` | `module-06-navigation-search-patterns.md` *(12 topics)* |
-| 07 | [`uxui-forms-states-uxwriting`](./skills/uxui-forms-states-uxwriting/SKILL.md) | **Forms, Inputs, Empty/Loading States & UX Copy**: Single-column forms, `>=16px` input text, `#79747E` borders, `(Optional)` vs `*`, `Context + Direction + Action` empty states, Skeletons & multilingual UX writing | `module-07-forms-and-states.md` · `module-08-ux-writing.md` *(13 topics)* |
-| 08 | [`uxui-clean-polish-qa`](./skills/uxui-clean-polish-qa/SKILL.md) | **Clean UI Rules & 6-Point Pre-Ship QA**: 35 structural `Do vs Don't` teardowns, Squint Test, Gray Count discipline, border vs shadow calibration & static UI token scanner | `module-09-clean-ui-qa-checklist.md` *(35 topics)* |
-| 09 | [`uxui-redesign-figma-systems`](./skills/uxui-redesign-figma-systems/SKILL.md) | **Before/After Redesigns, Design Systems & Figma Effects**: 7 end-to-end redesign teardowns, 3-tier Semantic Token architecture, modern visual styles & Figma Progressive Blur / Glow / Glass recipes | `module-10-redesign-case-studies.md` · `module-11-figma-systems-trends.md` *(17 topics)* |
-| 10 | [`uxui-portfolio-and-resources`](./skills/uxui-portfolio-and-resources/SKILL.md) | **Case Study Architecture & Design Directory**: Outcome-driven Senior UX case study framework, tooling matrices & curated index of 150+ typography, color, icon, 3D, and motion resources | `module-12-portfolio-and-resources.md` *(8 topics)* |
+Dumping a megabyte of design rules into a system prompt wrecks both latency and instruction following. UX/UI Studio splits the knowledge into three layers: `~3 KB` of YAML headers at startup, `4–6 KB` when a skill activates, and `1.25 MB` of deep reference manuals pulled in only for the specific problem in front of your agent.
 
----
-
-## Static UI Scanner
-
-`audit_ui_tokens.mjs` runs with zero external dependencies against `.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.html`, `.css`, `.scss`, `.dart`, `.swift`, and `.kt` source trees:
-
-```bash
-# Audit any file or frontend directory for UX/UI token & ergonomic violations
-npm run audit:ui -- ./src
-
-# Validate plugin.json, all 10 SKILL.md manifests, and reference manual links
-npm run validate
-
-# Sync local changes to your global Antigravity installation (~/.gemini/config/plugins/uxui-studio)
-npm run sync
-```
+| Skill | What your agent learns from it | Reference manual |
+|---|---|---|
+| [`uxui`](./skills/uxui/SKILL.md) | Master `/uxui` router, 4-phase build order, and core UI math cheatsheet | `master-cheatsheet-and-index.md` |
+| [`uxui-laws-and-psychology`](./skills/uxui-laws-and-psychology/SKILL.md) | 14 UX laws (Fitts, Hick, Jakob, Miller `7±2`, Proximity, Von Restorff, Peak-End, Tesler, Doherty `<400ms`) and multi-state planning | `module-01-laws-and-glossary.md` *(15 topics)* |
+| [`uxui-grid-layout-spacing`](./skills/uxui-grid-layout-spacing/SKILL.md) | `4/8/12` column grids, `8pt` spacing, concentric radii, `375×812pt` iOS safe areas, stripping container clutter, bento grids, and 15 hero layouts | `module-02-grids-layouts-spacing.md` *(13 topics)* |
+| [`uxui-typography-and-color`](./skills/uxui-typography-and-color/SKILL.md) | Left-aligned readability, vetted UI fonts, `i18n` diacritic/CJK/RTL rules, Three-Ink hierarchy, `60-30-10` color balance, and `#121212 -> #383838` dark mode | `module-03-typography.md` · `module-04-color-and-dark-mode.md` *(15 topics)* |
+| [`uxui-components-buttons-cards`](./skills/uxui-components-buttons-cards/SKILL.md) | `S/M/L` button anatomy (`2:1` padding, one primary CTA, 6 states), `44×44pt` thumb targets, 5-tier segmented controls, 6 icon laws, and clean card density | `module-05-core-components.md` *(14 topics)* |
+| [`uxui-navigation-and-patterns`](./skills/uxui-navigation-and-patterns/SKILL.md) | Topbars (`<=6–8` items), mega menus, collapsible SaaS sidebars, mobile tab bars (`3–5`), search UX, and choosing between modals, sheets, grids, carousels, radios, and dropdowns | `module-06-navigation-search-patterns.md` *(12 topics)* |
+| [`uxui-forms-states-uxwriting`](./skills/uxui-forms-states-uxwriting/SKILL.md) | Single-column forms, `>=16px` inputs, `#79747E` (`>=3:1`) borders, `(Optional)` vs `*`, empty states, skeletons, optimistic UI, and `Bad -> Good -> Great` UX copy | `module-07-forms-and-states.md` · `module-08-ux-writing.md` *(13 topics)* |
+| [`uxui-clean-polish-qa`](./skills/uxui-clean-polish-qa/SKILL.md) | 35 side-by-side `Do vs Don't` UI fixes, the Squint Test, gray-count discipline, hairline vs shadow calibration, and `audit_ui_tokens.mjs` | `module-09-clean-ui-qa-checklist.md` *(35 topics)* |
+| [`uxui-redesign-figma-systems`](./skills/uxui-redesign-figma-systems/SKILL.md) | 7 full before/after product redesign teardowns, 3-tier W3C design tokens, modern visual directions, and step-by-step Figma progressive blur, glow, and 3D glass recipes | `module-10-redesign-case-studies.md` · `module-11-figma-systems-trends.md` *(17 topics)* |
+| [`uxui-portfolio-and-resources`](./skills/uxui-portfolio-and-resources/SKILL.md) | Outcome-driven senior case study structure, free vs paid design tool matrices, and a curated directory of 150+ typography, color, icon, 3D, and motion sites | `module-12-portfolio-and-resources.md` *(8 topics)* |
 
 ---
 
 ## Tiếng Việt
 
-**UX/UI Studio (`/uxui`)** là bộ kỹ năng Thiết kế Sản phẩm & Kỹ thuật Giao diện chuẩn Senior dành cho các AI Coding Agent (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**), tích hợp quy chuẩn cho **Figma, Framer, Storybook, Penpot** cùng hệ sinh thái **React, Next.js, Vue, Nuxt, Svelte, Astro, Tailwind CSS, shadcn/ui, Radix UI, Flutter, SwiftUI và Jetpack Compose**.
+Nhờ AI dựng giao diện thì nhanh, nhưng gần như lần nào mở trình duyệt lên bạn cũng phải tự ngồi dọn lại một đống lỗi quen mặt: thẻ lồng trong thẻ ba bốn lớp, góc bo trong cấn vào góc bo ngoài, đoạn văn bốn dòng căn giữa lởm chởm, ô nhập `14px` không có nhãn làm Safari trên iPhone tự phóng to màn hình, chữ tiếng Việt như `ể`, `ệ`, `ẫ` bị xén mất dấu vì `line-height` quá khít, hay hộp thoại xoá dữ liệu chỉ hỏi cụt lủn *"Bạn có chắc không? [Có] [Không]"*.
 
-Bộ tiêu chuẩn bao gồm **10 modules chuyên sâu**, **142 chuyên đề (`1.010` quy tắc định lượng · song ngữ Anh–Việt)** và hỗ trợ trọn vẹn đa ngôn ngữ giao diện (`i18n`: chống cắt dấu chồng Tiếng Việt, CJK, giãn nở độ dài chuỗi tiếng Đức/Pháp `+30–50%`, và bố cục RTL).
+Designer cứng tay không sửa những chỗ đó bằng cảm tính. Họ làm theo con số và nguyên tắc rõ ràng: góc bo đồng tâm (`R_ngoài = R_trong + padding`), nhịp khoảng cách `8pt`, mỗi màn hình chỉ giữ một nút chính tô đặc, chữ nội dung căn trái trong khoảng `45–75` ký tự với ba sắc độ chữ tách bạch, vùng chạm tối thiểu `44pt`, và chế độ tối nâng lớp bằng độ sáng bề mặt (`#121212` -> `#1E1E1E` -> `#2C2C2C`) thay vì đổ bóng đen lên nền `#000000`.
 
-### Cài đặt nhanh
+**UX/UI Studio** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ gồm 10 skill, `1.010` quy tắc thực chiến trải trên `142` chủ đề thiết kế (song ngữ Anh - Việt, hỗ trợ sẵn Tiếng Việt, Anh, Nhật/Hàn/Trung, Đức/Pháp và RTL) kèm trình quét mã nguồn tĩnh `audit_ui_tokens.mjs` không cần cài thêm thư viện ngoài. Lúc nghỉ, cả bộ chỉ tốn khoảng `3 KB` ngữ cảnh; bạn làm tới phần nào thì agent mới mở đúng tài liệu của phần đó.
+
+### Cài đặt trên Antigravity
 
 ```bash
 agy plugin install https://github.com/BlackOwl242/uxui-studio
 ```
 
-### Lệnh điều phối trung tâm
+### Cách gọi
 
-Chỉ cần gõ duy nhất **`/uxui`** ở đầu yêu cầu mà không cần gọi lẻ từng module con:
+Bạn không cần nhớ tên từng skill lẻ. Gõ `/uxui` trước yêu cầu (hoặc cứ mô tả bình thường, agent sẽ tự khớp skill phù hợp):
 
-- `/uxui <yêu cầu>` — Điều phối tự động toàn trình 4 giai đoạn (Tâm lý học UX -> Lưới & Toán học không gian `8pt` -> Chữ, Màu & Dark Mode -> Thành phần 6 trạng thái & QA).
-- `/uxui audit [đường_dẫn]` — Kiểm toán giao diện kết hợp trình quét tĩnh `audit_ui_tokens.mjs`.
-- `/uxui redesign [mục_tiêu]` — Tái cấu trúc giao diện `Before -> After` dựa trên phân cấp thị giác và giảm nhiễu khung viền.
-- `/uxui system [mục_tiêu]` — Xây dựng kiến trúc `Primitive -> Semantic -> Component` tokens (`Light` / `Dark`).
-- `/uxui copy [mục_tiêu]` — Chuẩn hóa UX Microcopy, Empty State và thông báo lỗi theo ngôn ngữ đích.
+```text
+/uxui dựng trang thanh toán gói Pro có đổi chu kỳ tháng/năm và lịch sử hoá đơn
+/uxui audit src/components
+/uxui redesign src/features/checkout
+/uxui system apps/web
+/uxui copy src/auth
+```
 
 ---
 
+## Local development
+
+```bash
+npm run validate           # check plugin.json, all 10 SKILL.md headers, and reference links
+npm run audit:ui -- ./src  # run the static UI token scanner on any directory
+npm run sync               # validate and copy into ~/.gemini/config/plugins/uxui-studio
+```
+
 ## License
 
-Released under the [MIT License](./LICENSE).
+[MIT](./LICENSE)

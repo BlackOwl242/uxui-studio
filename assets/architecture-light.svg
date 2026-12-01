@@ -1,38 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 244" width="1200" height="244" fill="none">
-  <rect x="0.5" y="0.5" width="1199" height="243" rx="14" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1"/>
-  <line x1="0.5" y1="52" x2="1199.5" y2="52" stroke="#E4E4E7" stroke-width="1"/>
-  <text x="36" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#09090B">3-Level Progressive Disclosure Architecture</text>
-  <text x="1164" y="33" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#71717A">CONTEXT-EFFICIENT SKILL LOADING</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" width="1200" height="236" fill="none">
+  <rect x="0.5" y="0.5" width="1199" height="235" rx="14" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1"/>
+  <line x1="0.5" y1="50" x2="1199.5" y2="50" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="36" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#09090B">1.25 MB of design depth without eating your context window</text>
+  <text x="1164" y="32" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#71717A">Progressive disclosure</text>
   
       <g>
-        <rect x="36" y="76" width="348" height="136" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
-        <text x="56" y="104" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em" fill="#71717A">STAGE 01</text>
-        <rect x="266" y="89" width="98" height="22" rx="6" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-        <text x="315" y="104" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" fill="#09090B">~3 KB IDLE</text>
-        <text x="56" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#09090B">Metadata Manifests</text>
-        <text x="56" y="165" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">10 lightweight YAML skill headers.</text>
-        <text x="56" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">Zero prompt bloat when inactive.</text>
+        <rect x="36" y="72" width="348" height="134" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+        <text x="56" y="100" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#71717A">01  ·  AT STARTUP</text>
+        <rect x="292" y="85" width="72" height="22" rx="6" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+        <text x="328" y="100" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#09090B">~3 KB</text>
+        <text x="56" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#09090B">Lightweight skill headers</text>
+        <text x="56" y="159" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">Your agent reads 10 tiny YAML</text>
+        <text x="56" y="179" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">manifests. Zero context bloat.</text>
       </g>
-        <line x1="390" y1="144" x2="418" y2="144" stroke="#71717A" stroke-width="1.2"/>
-        <path d="M413 140 L419 144 L413 148" stroke="#71717A" stroke-width="1.2" fill="none"/>
+        <line x1="392" y1="139" x2="416" y2="139" stroke="#71717A" stroke-width="1.2"/>
+        <path d="M411 135 L417 139 L411 143" stroke="#71717A" stroke-width="1.2" fill="none"/>
       <g>
-        <rect x="426" y="76" width="348" height="136" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
-        <text x="446" y="104" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em" fill="#71717A">STAGE 02</text>
-        <rect x="656" y="89" width="98" height="22" rx="6" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-        <text x="705" y="104" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" fill="#09090B">4–6 KB ACTIVE</text>
-        <text x="446" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#09090B">Master /uxui Router</text>
-        <text x="446" y="165" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">4-Phase Senior Playbook:</text>
-        <text x="446" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">Psychology -&gt; 8pt Grid -&gt; Tokens -&gt; QA.</text>
+        <rect x="426" y="72" width="348" height="134" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+        <text x="446" y="100" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#71717A">02  ·  WHEN YOU BUILD UI</text>
+        <rect x="682" y="85" width="72" height="22" rx="6" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+        <text x="718" y="100" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#09090B">4–6 KB</text>
+        <text x="446" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#09090B">/uxui orchestrator</text>
+        <text x="446" y="159" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">Loads only the playbook needed:</text>
+        <text x="446" y="179" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">layout, type, color, forms, or QA.</text>
       </g>
-        <line x1="780" y1="144" x2="808" y2="144" stroke="#71717A" stroke-width="1.2"/>
-        <path d="M803 140 L809 144 L803 148" stroke="#71717A" stroke-width="1.2" fill="none"/>
+        <line x1="782" y1="139" x2="806" y2="139" stroke="#71717A" stroke-width="1.2"/>
+        <path d="M801 135 L807 139 L801 143" stroke="#71717A" stroke-width="1.2" fill="none"/>
       <g>
-        <rect x="816" y="76" width="348" height="136" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
-        <text x="836" y="104" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.06em" fill="#71717A">STAGE 03</text>
-        <rect x="1046" y="89" width="98" height="22" rx="6" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-        <text x="1095" y="104" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" fill="#09090B">1.25 MB VAULT</text>
-        <text x="836" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#09090B">On-Demand Reference &amp; AST QA</text>
-        <text x="836" y="165" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">142 topics · 1,010 rules + Node.js</text>
-        <text x="836" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">audit_ui_tokens.mjs static scanner.</text>
+        <rect x="816" y="72" width="348" height="134" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+        <text x="836" y="100" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#71717A">03  ·  DEEP SPECS &amp; LINTER</text>
+        <rect x="1072" y="85" width="72" height="22" rx="6" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+        <text x="1108" y="100" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#09090B">1.25 MB</text>
+        <text x="836" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.2" fill="#09090B">Reference vault + CLI check</text>
+        <text x="836" y="159" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">142 topics (1,010 rules) on demand,</text>
+        <text x="836" y="179" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#52525B">plus audit_ui_tokens.mjs on your code.</text>
       </g>
 </svg>

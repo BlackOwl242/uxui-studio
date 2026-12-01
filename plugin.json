@@ -1,13 +1,13 @@
 {
   "name": "uxui-studio",
-  "displayName": "UX/UI Studio — Product Design & Frontend Engineering Suite",
+  "displayName": "UX/UI Studio",
   "version": "1.0.0",
-  "description": "End-to-end UX/UI design, frontend architecture, spatial math, typography, color & dark mode systems, component specs, UX writing, Figma effects, and automated UI QA suite.",
+  "description": "Give your coding agent a senior designer's eye: optical spacing math, concentric radii, Three-Ink & dark-mode tokens, 6-state component anatomy, i18n typography, and static UI checks via /uxui.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/uxui Thiết kế hoặc nâng cấp toàn diện màn hình này theo chuẩn Senior UX/UI",
-    "/uxui audit Kiểm tra bố cục, khoảng cách 8pt, màu sắc, độ tương phản và vùng chạm của giao diện này",
-    "/uxui redesign Tái thiết kế luồng biểu mẫu, trạng thái rỗng và thông báo lỗi cho mạch lạc, tối ưu chuyển đổi"
+    "/uxui dựng lại màn hình này cho gọn, rõ phân cấp và chuẩn nhịp 8pt",
+    "/uxui audit kiểm tra khoảng cách, tương phản chữ, vùng chạm 44pt và quét lỗi token",
+    "/uxui redesign bỏ các lớp thẻ thừa, làm lại biểu mẫu, empty state và câu chữ thông báo lỗi"
   ],
   "author": {
     "name": "BlackOwl242",
