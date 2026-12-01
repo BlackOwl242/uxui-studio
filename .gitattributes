@@ -1,3 +1,5 @@
+* text=auto eol=lf
+
 # Ensure GitHub Linguist reports TypeScript as the repository language
 dist/** linguist-generated=true
 skills/**/scripts/*.mjs linguist-generated=true
