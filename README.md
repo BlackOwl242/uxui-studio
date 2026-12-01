@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/BlackOwl242/uxui-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackOwl242/uxui-studio/ci.yml?branch=main&style=flat-square&label=ci&labelColor=09090B" alt="CI Status" /></a>
   <a href="https://blackowl242.github.io/uxui-studio/"><img src="https://img.shields.io/badge/showcase-live%20demo-10B981?style=flat-square&labelColor=09090B" alt="Live Showcase" /></a>
+  <a href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio"><img src="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio/badges/score.svg" alt="BlackOwl242/uxui-studio MCP server" /></a>
   <img src="https://img.shields.io/badge/release-v1.2.0-27272A?style=flat-square&labelColor=09090B" alt="v1.2.0" />
   <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MCP-stdio%20server-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
@@ -174,6 +175,13 @@ Or add to `mcp_config.json` / `.cursor/mcp.json`:
   }
 }
 ```
+
+#### Try & Inspect on Glama
+
+You can also view the **[BlackOwl242/uxui-studio MCP server listing on Glama](https://glama.ai/mcp/servers/BlackOwl242/uxui-studio)** to:
+
+- browse the server's tools (`uxui_audit_live`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
 
