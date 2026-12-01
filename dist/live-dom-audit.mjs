@@ -544,6 +544,7 @@ export async function runLiveDomAudit(
       "--no-first-run",
       "--no-default-browser-check",
       "--allow-file-access-from-files",
+      ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : []),
       `--user-data-dir=${userDataDir}`,
       "--remote-debugging-port=0",
       "about:blank"

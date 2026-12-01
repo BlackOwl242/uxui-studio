@@ -13,8 +13,6 @@ interface StaticRule {
 const SUPPORTED_EXTS = new Set([
   ".tsx",
   ".jsx",
-  ".ts",
-  ".js",
   ".vue",
   ".svelte",
   ".astro",
@@ -111,17 +109,17 @@ export const STATIC_RULES: StaticRule[] = [
   }
 ];
 
-function collectFiles(targetPath: string, acc: string[] = []): string[] {
+function collectFiles(targetPath: string, acc: string[] = [], isRoot = true): string[] {
   const stat = fs.statSync(targetPath);
   if (stat.isFile()) {
-    if (SUPPORTED_EXTS.has(path.extname(targetPath).toLowerCase())) {
+    if (isRoot || SUPPORTED_EXTS.has(path.extname(targetPath).toLowerCase())) {
       acc.push(targetPath);
     }
     return acc;
   }
   for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
     if (IGNORE_DIRS.has(entry.name)) continue;
-    collectFiles(path.join(targetPath, entry.name), acc);
+    collectFiles(path.join(targetPath, entry.name), acc, false);
   }
   return acc;
 }

@@ -14,8 +14,6 @@ import path from "node:path";
 const SUPPORTED_EXTS = new Set([
   ".tsx",
   ".jsx",
-  ".ts",
-  ".js",
   ".vue",
   ".svelte",
   ".astro",
@@ -112,17 +110,17 @@ export const STATIC_RULES               = [
   }
 ];
 
-function collectFiles(targetPath        , acc           = [])           {
+function collectFiles(targetPath        , acc           = [], isRoot = true)           {
   const stat = fs.statSync(targetPath);
   if (stat.isFile()) {
-    if (SUPPORTED_EXTS.has(path.extname(targetPath).toLowerCase())) {
+    if (isRoot || SUPPORTED_EXTS.has(path.extname(targetPath).toLowerCase())) {
       acc.push(targetPath);
     }
     return acc;
   }
   for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
     if (IGNORE_DIRS.has(entry.name)) continue;
-    collectFiles(path.join(targetPath, entry.name), acc);
+    collectFiles(path.join(targetPath, entry.name), acc, false);
   }
   return acc;
 }
