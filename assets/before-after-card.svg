@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0C10"/>
+      <stop offset="100%" stop-color="#12141D"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect width="1200" height="560" rx="24" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="1198" height="558" rx="23" stroke="#262938" stroke-width="2"/>
+
+  <!-- Section Header -->
+  <text x="48" y="50" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#A5B4FC" letter-spacing="1.5">DETERMINISTIC UI TRANSFORMATION  ·  JUNIOR AI DEFAULT VS. /UXUI SENIOR SPEC</text>
+
+  <!-- ================= LEFT PANEL: BEFORE (AMATEUR / DEFAULT AI UI) ================= -->
+  <rect x="48" y="76" width="532" height="444" rx="20" fill="#161821" stroke="#3F2228" stroke-width="1.5"/>
+  <rect x="68" y="96" width="142" height="28" rx="14" fill="#3B1820"/>
+  <text x="139" y="115" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#FCA5A5">✕  BEFORE (GENERIC)</text>
+
+  <!-- Flaw 1: Same border-radius (24px outer + 24px inner = pinched!), pure #000, centered multi-line text, vague Yes/No -->
+  <rect x="88" y="144" width="452" height="332" rx="24" fill="#000000" stroke="#444444" stroke-width="2"/>
+  <!-- Inner banner with mismatched 24px radius & cramped 6px gap -->
+  <rect x="94" y="150" width="440" height="92" rx="24" fill="#222222"/>
+  <text x="314" y="201" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500" fill="#777777">Pinched radius (24px inside 24px) &amp; pure #000000</text>
+
+  <!-- Centered 3-line body paragraph + low contrast placeholder input -->
+  <text x="314" y="272" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">ARE YOU SURE?</text>
+  <text x="314" y="298" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#999999">Deleting this workspace will remove items from</text>
+  <text x="314" y="317" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#999999">the server and you might lose data forever.</text>
+
+  <!-- Placeholder-only 12px input with invisible #E5E5E5 border -->
+  <rect x="118" y="338" width="392" height="36" rx="4" fill="#0A0A0A" stroke="#262626" stroke-width="1"/>
+  <text x="130" y="360" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#555555">Type workspace name (no label, 12px font)</text>
+
+  <!-- Two competing filled buttons with vague "YES" / "NO" -->
+  <rect x="118" y="396" width="188" height="44" rx="22" fill="#FF0000"/>
+  <text x="212" y="423" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">YES</text>
+  <rect x="322" y="396" width="188" height="44" rx="22" fill="#0000FF"/>
+  <text x="416" y="423" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">NO</text>
+
+  <!-- Red Callout Annotations -->
+  <text x="88" y="500" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#F87171">• Pure #000/#FF0000   • Centered copy   • No input label   • Ambiguous YES/NO</text>
+
+  <!-- ================= RIGHT PANEL: AFTER (/UXUI SENIOR ENGINEERING SPEC) ================= -->
+  <rect x="620" y="76" width="532" height="444" rx="20" fill="#161821" stroke="#244235" stroke-width="1.5"/>
+  <rect x="640" y="96" width="168" height="28" rx="14" fill="#133627"/>
+  <text x="724" y="115" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#6EE7B7">✓  AFTER (/UXUI STUDIO)</text>
+  <text x="1130" y="115" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#94A3B8">R_out 24 = R_in 12 + Pad 12</text>
+
+  <!-- Elevated Dark Mode Dialog (#1E202B surface + 1px white/8% hairline + 24px outer radius + 12px padding) -->
+  <rect x="660" y="144" width="452" height="332" rx="24" fill="#1E202B" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+
+  <!-- Concentric inner header card: R_inner = 24 - 12 = 12px -->
+  <rect x="672" y="156" width="428" height="68" rx="12" fill="#272A38"/>
+  <circle cx="704" cy="190" r="16" fill="#EF4444" fill-opacity="0.16"/>
+  <text x="704" y="195" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#F87171">!</text>
+  <text x="732" y="185" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#F1F5F9">Delete "Q4 Design System"?</text>
+  <text x="732" y="206" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#94A3B8">18 components and token history will be permanently removed.</text>
+
+  <!-- Persistent Label ABOVE + 48px height + 1.5px >=3:1 border + 16px input text -->
+  <text x="684" y="252" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#E2E8F0">Confirm workspace name</text>
+  <rect x="684" y="262" width="404" height="48" rx="10" fill="#14161F" stroke="#79747E" stroke-width="1.5"/>
+  <text x="700" y="292" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#F8FAFC">q4-design-system</text>
+  <text x="684" y="328" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#94A3B8">This action cannot be undone after confirmation.</text>
+
+  <!-- Action Bar: Secondary Outline Left, Specific Verb-First Destructive Primary Right (48px touch height) -->
+  <rect x="812" y="404" width="116" height="48" rx="10" fill="#272A38" stroke="#3F445B" stroke-width="1"/>
+  <text x="870" y="433" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#E2E8F0">Cancel</text>
+
+  <rect x="940" y="404" width="148" height="48" rx="10" fill="#DC2626"/>
+  <text x="1014" y="433" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF">Delete workspace</text>
+
+  <!-- Green Callout Annotations -->
+  <text x="660" y="500" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#6EE7B7">• Elevated #1E202B   • Left-aligned   • 48px / 16px Input   • Verb + Object CTA</text>
+</svg>
