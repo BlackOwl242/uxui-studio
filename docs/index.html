@@ -3,344 +3,2191 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UX/UI Studio — Senior Design Eye &amp; Live Chromium Pixel Inspector for Coding Agents</title>
-  <meta name="description" content="10 modular UX/UI skills, 1,010 design rules, 1-line multi-agent installer, MCP server, GitHub Action, and zero-dependency Chromium CDP pixel auditing." />
-  <meta property="og:title" content="UX/UI Studio — Design Craft &amp; Live DOM Pixel Linter" />
-  <meta property="og:description" content="Give Claude Code, Cursor, Codex &amp; Antigravity a senior designer's eye with live Chromium DOM/WCAG redline auditing." />
+  <title>UX/UI Studio · Design System &amp; Live Chromium Pixel Inspector for Coding Agents</title>
+  <meta name="description" content="10 modular UX/UI skills, 1,010 spatial and typographic rules, zero-dependency Chromium CDP pixel auditing, 4-state matrix inspection, and stdio MCP server." />
+  <meta property="og:title" content="UX/UI Studio · Senior Design Eye &amp; Live DOM Pixel Linter" />
+  <meta property="og:description" content="Give Claude Code, Cursor, Codex, and Antigravity a senior designer's eye with live Chromium DOM/WCAG redline auditing." />
   <meta property="og:image" content="https://raw.githubusercontent.com/BlackOwl242/uxui-studio/main/assets/hero-dark.png" />
   <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+
   <style>
+    /* ==========================================================================
+       GEIST x LINEAR x /UXUI SEMANTIC TOKENS
+       Single cool-obsidian neutral ramp, 95% monochrome, surgical CAD accents
+       ========================================================================== */
     :root {
-      --bg-0: #09090B;
-      --bg-1: #111114;
-      --bg-2: #18181C;
-      --line: rgba(255, 255, 255, 0.09);
-      --line-strong: rgba(255, 255, 255, 0.16);
-      --ink-1: #F8FAFC;
-      --ink-2: #CBD5E1;
-      --ink-3: #94A3B8;
-      --emerald: #10B981;
-      --emerald-soft: rgba(16, 185, 129, 0.16);
-      --red-soft: rgba(239, 68, 68, 0.18);
+      --bg-canvas: #08090D;
+      --bg-surface: #0D1017;
+      --bg-elevated: #141822;
+      --grid-line: rgba(148, 163, 184, 0.11);
+      --grid-strong: rgba(148, 163, 184, 0.22);
+      --ink-1: #F4F6FA;
+      --ink-2: #A3ACB9;
+      --ink-3: #8690A0;
+      --cad-blue: #3B82F6;
+      --cad-blue-soft: rgba(59, 130, 246, 0.14);
+      --pass-green: #10B981;
+      --pass-text: #6EE7B7;
+      --pass-soft: rgba(16, 185, 129, 0.14);
+      --defect-red: #EF4444;
+      --defect-text: #FCA5A5;
+      --defect-soft: rgba(239, 68, 68, 0.15);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg-0); color: var(--ink-1); }
-    body {
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      background: radial-gradient(900px 420px at 50% -80px, rgba(16, 185, 129, 0.11), transparent 70%), var(--bg-0);
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-canvas);
       color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 16px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
     }
 
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-
-    header.topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(9, 9, 11, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+    html.lenis, html.lenis body {
+      height: auto;
     }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      background:
+        radial-gradient(960px 420px at 50% 0%, rgba(244, 246, 250, 0.055), transparent 72%),
+        var(--bg-canvas);
+      color: var(--ink-1);
+      min-height: 100dvh;
+      overflow-x: clip;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--cad-blue);
+      outline-offset: 2px;
+    }
+
+    p code, li code, td code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      color: var(--ink-1);
+    }
+
+    /* ==========================================================================
+       STICKY HAIRLINE TOPBAR (Linear / Vercel Architecture)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(8, 9, 13, 0.84);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      clip-path: inset(0);
+      border-bottom: 1px solid var(--grid-line);
+    }
+
     .topbar-inner {
-      min-height: 64px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      max-width: 1200px;
+      min-height: 60px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
+
     .brand {
-      display: inline-flex; align-items: center; gap: 10px;
-      color: var(--ink-1); text-decoration: none; font-weight: 700; font-size: 15px;
-      min-height: 44px;
-    }
-    .brand-mark {
-      width: 28px; height: 28px; border-radius: 8px;
-      background: var(--ink-1); color: var(--bg-0);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 13px;
-    }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .btn-ghost, .btn-primary {
-      min-height: 44px; padding: 0 16px; border-radius: 10px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .btn-ghost {
-      background: var(--bg-1); color: var(--ink-1); border: 1px solid var(--line-strong);
-    }
-    .btn-ghost:hover { background: var(--bg-2); }
-    .btn-primary {
-      background: var(--ink-1); color: var(--bg-0); border: 1px solid var(--ink-1);
-    }
-    .btn-primary:hover { background: #E2E8F0; }
-    a:focus-visible, button:focus-visible {
-      outline: 2px solid var(--emerald); outline-offset: 2px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-1);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
-    .hero { padding: 64px 0 48px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 999px;
-      background: var(--bg-1); border: 1px solid var(--line-strong);
-      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    .brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
     }
-    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
-    h1 {
-      margin-top: 20px;
-      font-size: clamp(32px, 5vw, 54px);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      max-width: 18ch;
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--grid-line);
     }
-    .hero-lead {
-      margin-top: 16px;
-      font-size: clamp(16px, 2vw, 18.5px);
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-item {
+      min-height: 46px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
       color: var(--ink-2);
-      max-width: 62ch;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 6px;
+      transition: color 0.16s ease, background-color 0.16s ease;
+    }
+    .nav-item:hover {
+      color: var(--ink-1);
+      background: rgba(148, 163, 184, 0.07);
     }
 
-    /* Concentric command switcher: outer R=18, pad=6 -> inner R=12 */
-    .cmd-card {
+    /* Single Solid Primary CTA per Viewport (Strict /uxui Rule) */
+    .btn-primary {
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 8px;
+      background: var(--ink-1);
+      color: var(--bg-canvas);
+      border: 1px solid var(--ink-1);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+    .btn-primary:hover {
+      background: #DCE2EC;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.07);
+      color: var(--ink-1);
+      border: 1px solid var(--grid-strong);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(148, 163, 184, 0.13);
+    }
+
+    /* ==========================================================================
+       CONTINUOUS 1200PX GEIST ARCHITECTURAL BLUEPRINT GRID & CROSSHAIRS
+       ========================================================================== */
+    .blueprint-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-left: 1px solid var(--grid-line);
+      border-right: 1px solid var(--grid-line);
+      position: relative;
+    }
+
+    .grid-band {
+      position: relative;
+      border-bottom: 1px solid var(--grid-line);
+    }
+
+    /* Precision 11x11 CAD Crosshairs (+) at Structural Intersections */
+    .crosshair {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(244, 246, 250, 0.34);
+    }
+    .crosshair::before {
+      left: 5px;
+      top: 0;
+      width: 1px;
+      height: 11px;
+    }
+    .crosshair::after {
+      top: 5px;
+      left: 0;
+      width: 11px;
+      height: 1px;
+    }
+    .ch-tl { top: -6px; left: -6px; }
+    .ch-tr { top: -6px; right: -6px; }
+    .ch-bl { bottom: -6px; left: -6px; }
+    .ch-br { bottom: -6px; right: -6px; }
+
+    /* ==========================================================================
+       BAND 1: EDITORIAL MONOCHROME HERO + STUDIO INSPECTOR WINDOW
+       ========================================================================== */
+    .hero-header {
+      padding: 64px 48px 40px;
+    }
+
+    .mono-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .signal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pass-green);
+      display: inline-block;
+    }
+
+    h1.display-h1 {
+      margin-top: 20px;
+      font-size: clamp(34px, 4.5vw, 58px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.036em;
+      color: var(--ink-1);
+      max-width: 19ch;
+    }
+
+    .h1-muted {
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .hero-sub {
+      margin-top: 18px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink-2);
+      max-width: 60ch;
+    }
+
+    /* Sleek 1-Line Terminal Command Bar (Flush Hairline, Zero Nested Box Clutter) */
+    .cli-strip {
+      margin-top: 28px;
+      border: 1px solid var(--grid-strong);
+      border-radius: 10px;
+      background: rgba(13, 16, 23, 0.72);
+      overflow: hidden;
+      max-width: 760px;
+    }
+
+    .cli-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--grid-line);
+      background: rgba(20, 24, 34, 0.45);
+    }
+
+    .cli-tab {
+      flex: 0 0 auto;
+      min-height: 46px;
+      min-width: 46px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .cli-tab:hover {
+      color: var(--ink-1);
+    }
+    .cli-tab[aria-selected="true"] {
+      color: var(--ink-1);
+      background: rgba(148, 163, 184, 0.11);
+      border-color: var(--grid-line);
+    }
+
+    .cli-command-row {
+      padding: 6px 8px 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cli-code-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cli-code-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cli-prompt {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-3);
+      user-select: none;
+    }
+
+    .cli-code {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .cli-copy-btn {
+      flex-shrink: 0;
+      min-height: 46px;
+      min-width: 86px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--grid-strong);
+      background: rgba(148, 163, 184, 0.09);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .cli-copy-btn:hover {
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    /* ==========================================================================
+       STUDIO INSPECTOR STAGE (Real 2400x1720 UI Photography + Figma Dev Rulers)
+       ========================================================================== */
+    .studio-stage-wrap {
+      padding: 0 48px 56px;
+    }
+
+    .studio-window {
+      border: 1px solid var(--grid-strong);
+      border-radius: 14px;
+      background: var(--bg-surface);
+      box-shadow:
+        inset 0 1px 0 rgba(244, 246, 250, 0.08),
+        0 28px 70px -20px rgba(4, 6, 12, 0.78);
+      overflow: hidden;
+    }
+
+    .studio-chrome {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--grid-line);
+      background: rgba(20, 24, 34, 0.65);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .w-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    .mode-segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 0 13px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover {
+      color: var(--ink-1);
+    }
+    .seg-btn[aria-selected="true"] {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--ink-1);
+      border-color: var(--grid-strong);
+    }
+
+    .wipe-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wipe-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 132px;
+      min-height: 46px;
+      font-size: 16px;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    input[type="range"].cad-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+    }
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -7px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      border: 2px solid var(--cad-blue);
+    }
+
+    /* Figma Pixel Ruler Bar */
+    .pixel-ruler {
+      height: 24px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--grid-line);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      user-select: none;
+    }
+
+    .canvas-stage-well {
+      background: #06070A;
+      display: flex;
+      justify-content: center;
+    }
+
+    .curtain-canvas {
+      --split: 48%;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2400 / 1720;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+      transition: max-width 0.35s var(--ease-out);
+    }
+    .curtain-canvas.is-mobile-ratio {
+      max-width: 420px;
+      aspect-ratio: 750 / 1624;
+      border-left: 1px solid var(--grid-line);
+      border-right: 1px solid var(--grid-line);
+    }
+    .curtain-canvas.is-matrix-ratio {
+      aspect-ratio: 3000 / 2070;
+      cursor: default;
+    }
+
+    .curtain-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .curtain-before-clip {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      will-change: clip-path;
+    }
+
+    .curtain-laser {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 1.5px;
+      background: var(--cad-blue);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.75);
+      pointer-events: none;
+    }
+
+    .curtain-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--split);
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(13, 16, 23, 0.92);
+      border: 1.5px solid var(--cad-blue);
+      color: var(--ink-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(4, 6, 12, 0.7);
+      pointer-events: none;
+    }
+
+    .studio-statusbar {
+      padding: 10px 16px;
+      border-top: 1px solid var(--grid-line);
+      background: rgba(13, 16, 23, 0.92);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .status-left { color: var(--defect-text); }
+    .status-right { color: var(--pass-text); }
+
+    /* ==========================================================================
+       BAND 2: 4-COLUMN FLUSH METRIC TELEMETRY + MONOCHROME STACK WALL
+       ========================================================================== */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .metric-cell {
+      padding: 32px 36px;
+      border-right: 1px solid var(--grid-line);
+    }
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-val {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      color: var(--ink-1);
+    }
+
+    .metric-lbl {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .stack-strip {
+      padding: 20px 36px;
+      border-top: 1px solid var(--grid-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .stack-caption {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+    }
+
+    .stack-logos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .stack-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .stack-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-1);
+      opacity: 0.82;
+    }
+
+    /* ==========================================================================
+       BAND 3: GSAP PINNED ARCHITECTURAL CAD SCHEMATIC (#architecture)
+       ========================================================================== */
+    .arch-pin-stage {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .arch-left {
+      padding: 64px 48px;
+      border-right: 1px solid var(--grid-line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section-h2 {
+      font-size: clamp(28px, 3.2vw, 40px);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.032em;
+      color: var(--ink-1);
+    }
+
+    .section-lead {
+      margin-top: 14px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-2);
+      max-width: 52ch;
+    }
+
+    .plane-nav {
       margin-top: 32px;
-      background: var(--bg-1);
-      border: 1px solid var(--line-strong);
-      border-radius: 18px;
-      padding: 8px;
-      max-width: 780px;
-    }
-    .cmd-tabs {
-      display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-    }
-    .cmd-tab {
-      min-height: 44px; padding: 0 14px; border-radius: 10px;
-      border: 1px solid transparent; background: transparent;
-      color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .cmd-tab[aria-selected="true"] {
-      background: var(--bg-2); color: var(--ink-1); border-color: var(--line-strong);
-    }
-    .cmd-row {
-      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
-      background: var(--bg-0); border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .cmd-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13.5px; color: #34D399; overflow-x: auto; white-space: nowrap;
-    }
-    .copy-btn {
-      min-height: 44px; min-width: 84px; padding: 0 14px; border-radius: 9px;
-      border: 1px solid var(--line-strong); background: var(--bg-2);
-      color: var(--ink-1); font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--grid-line);
     }
 
-    section.block { padding: 56px 0; border-top: 1px solid var(--line); }
-    h2 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.2; letter-spacing: -0.02em; }
-    .sub { margin-top: 8px; color: var(--ink-2); max-width: 64ch; font-size: 15.5px; }
-
-    .redline-grid {
-      margin-top: 28px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px;
+    .plane-trigger {
+      width: 100%;
+      text-align: left;
+      padding: 18px 0 18px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--grid-line);
+      border-left: 2px solid transparent;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .frame-card {
-      background: var(--bg-1); border: 1px solid var(--line-strong);
-      border-radius: 20px; padding: 14px;
+    .plane-trigger:hover {
+      color: var(--ink-1);
     }
-    .frame-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px;
-    }
-    .frame-title { font-size: 14px; font-weight: 700; color: var(--ink-1); }
-    .badge-bad, .badge-good {
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
-    .badge-bad { background: var(--red-soft); color: #FCA5A5; }
-    .badge-good { background: var(--emerald-soft); color: #6EE7B7; }
-    .frame-card img {
-      width: 100%; height: auto; display: block; border-radius: 10px;
-      border: 1px solid var(--line);
+    .plane-trigger[aria-selected="true"] {
+      border-left-color: var(--ink-1);
+      color: var(--ink-1);
+      background: linear-gradient(90deg, rgba(244, 246, 250, 0.04), transparent 80%);
     }
 
-    .bento {
-      margin-top: 28px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
+    .plane-trigger-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-right: 8px;
     }
-    .tile {
-      background: var(--bg-1); border: 1px solid var(--line);
-      border-radius: 16px; padding: 20px;
-    }
-    .tile-kicker {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px; color: #34D399; font-weight: 600;
-    }
-    .tile h3 { margin-top: 6px; font-size: 17px; line-height: 1.3; color: var(--ink-1); }
-    .tile p { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
 
-    footer {
-      padding: 40px 0 56px; border-top: 1px solid var(--line);
-      color: var(--ink-3); font-size: 14px;
+    .plane-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
     }
-    .foot-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+
+    .plane-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
     }
-    .foot-row a { color: var(--ink-2); text-decoration: underline; }
+
+    .plane-desc {
+      margin-top: 6px;
+      padding-right: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    /* Right Column: Precision CAD Vector Schematic (<svg>) */
+    .arch-right {
+      padding: 48px;
+      background:
+        radial-gradient(520px 340px at 50% 50%, rgba(59, 130, 246, 0.06), transparent 72%),
+        var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cad-svg-frame {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .cad-group {
+      transition: opacity 0.35s ease;
+    }
+
+    .cad-caption-row {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* ==========================================================================
+       BAND 4: 3-COLUMN FLUSH CAD PHYSICS INSPECTOR (#inspector)
+       Zero Nested Card Soup · Flush 1px Blueprint Columns
+       ========================================================================== */
+    .band-header {
+      padding: 56px 48px 40px;
+      border-bottom: 1px solid var(--grid-line);
+    }
+
+    .lab-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lab-col {
+      padding: 36px;
+      border-right: 1px solid var(--grid-line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .lab-col:last-child {
+      border-right: none;
+    }
+
+    .col-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+    }
+
+    .col-copy {
+      margin-top: 8px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .cad-specimen {
+      height: 188px;
+      border: 1px solid var(--grid-line);
+      border-radius: 8px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .lab-control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .slider-line label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .lab-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--grid-strong);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .lab-btn:hover {
+      background: rgba(148, 163, 184, 0.15);
+    }
+
+    .telemetry-pill {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--pass-soft);
+      color: var(--pass-text);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .telemetry-pill.is-defect {
+      background: var(--defect-soft);
+      color: var(--defect-text);
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    /* Specimen 2: Native Plus Jakarta Sans Vietnamese Leading + CAD Guides */
+    .vn-ruler-box {
+      width: 100%;
+      border-top: 1px dashed rgba(59, 130, 246, 0.55);
+      border-bottom: 1px dashed rgba(59, 130, 246, 0.55);
+      padding: 4px 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.34;
+      color: var(--ink-1);
+      transition: line-height 0.25s ease, border-color 0.25s ease;
+    }
+    .vn-ruler-box.is-clipped {
+      line-height: 0.96;
+      overflow: hidden;
+      border-color: var(--defect-red);
+    }
+
+    .hit-zone-bar {
+      margin-top: 14px;
+      width: 100%;
+      min-height: 46px;
+      border-radius: 6px;
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      background: var(--cad-blue-soft);
+      color: var(--ink-1);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: min-height 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .hit-zone-bar.is-small {
+      min-height: 28px;
+      border-color: var(--defect-red);
+      background: var(--defect-soft);
+      color: var(--defect-text);
+    }
+
+    /* Specimen 3: Backdrop Mesh Scrim */
+    .aurora-swatch {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background:
+        linear-gradient(125deg, #DBEAFE 0%, #93C5FD 38%, #1E293B 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .scrim-sample {
+      width: 100%;
+      padding: 14px;
+      border-radius: 6px;
+      background: rgba(8, 9, 13, 0.88);
+      color: var(--ink-1);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      text-align: center;
+      border: 1px solid rgba(244, 246, 250, 0.16);
+    }
+
+    /* ==========================================================================
+       BAND 5: 10-SKILL SPECIFICATION INDEX & AUTOMATION SPLIT GRID (#skills)
+       ========================================================================== */
+    .spec-split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      border-bottom: 1px solid var(--grid-line);
+    }
+
+    .spec-list {
+      border-right: 1px solid var(--grid-line);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spec-row-btn {
+      min-height: 48px;
+      padding: 0 24px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--grid-line);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .spec-row-btn:last-child {
+      border-bottom: none;
+    }
+    .spec-row-btn:hover {
+      color: var(--ink-1);
+      background: rgba(148, 163, 184, 0.05);
+    }
+    .spec-row-btn[aria-selected="true"] {
+      color: var(--ink-1);
+      background: rgba(148, 163, 184, 0.10);
+    }
+
+    .spec-detail {
+      padding: 44px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--bg-surface);
+    }
+
+    .spec-detail-title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink-1);
+    }
+
+    .spec-detail-body {
+      margin-top: 12px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .spec-rule-list {
+      margin-top: 20px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spec-rule-list li {
+      font-size: 14px;
+      color: var(--ink-1);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .rule-bullet {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cad-blue);
+      flex-shrink: 0;
+    }
+
+    /* Automation 2-Column Flush Row (MCP + GitHub Action / Init) */
+    .automation-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .auto-cell {
+      padding: 44px 48px;
+      border-right: 1px solid var(--grid-line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .auto-cell:last-child {
+      border-right: none;
+    }
+
+    .code-block {
+      padding: 18px 20px;
+      border-radius: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--grid-line);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--ink-2);
+      overflow-x: auto;
+    }
+    .code-hl { color: var(--ink-1); }
+
+    /* ==========================================================================
+       BAND 6: CLOSING BLUEPRINT CELL & FOOTER
+       ========================================================================== */
+    .closing-cell {
+      padding: 72px 48px;
+      background:
+        radial-gradient(640px 280px at 50% 0%, rgba(244, 246, 250, 0.05), transparent 70%),
+        var(--bg-canvas);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .closing-title {
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 600;
+      letter-spacing: -0.032em;
+      line-height: 1.12;
+      max-width: 20ch;
+      color: var(--ink-1);
+    }
+
+    .closing-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-bar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--ink-3);
+    }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .footer-nav a {
+      min-height: 46px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      color: var(--ink-2);
+      text-decoration: none;
+      border-radius: 6px;
+    }
+    .footer-nav a:hover {
+      color: var(--ink-1);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE COLLAPSE (< 1024px & < 768px)
+       ========================================================================== */
+    @media (max-width: 1023px) {
+      .metrics-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-cell:nth-child(2) {
+        border-right: none;
+      }
+      .metric-cell:nth-child(1),
+      .metric-cell:nth-child(2) {
+        border-bottom: 1px solid var(--grid-line);
+      }
+      .arch-pin-stage,
+      .lab-columns,
+      .spec-split,
+      .automation-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .arch-pin-stage {
+        min-height: auto;
+      }
+      .arch-left,
+      .lab-col,
+      .spec-list,
+      .auto-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--grid-line);
+      }
+      .lab-col:last-child,
+      .auto-cell:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .nav-center,
+      .brand-tag,
+      .pixel-ruler {
+        display: none;
+      }
+      .topbar-inner {
+        padding: 0 16px;
+      }
+      .blueprint-shell {
+        border-left: none;
+        border-right: none;
+      }
+      .crosshair {
+        display: none;
+      }
+      .hero-header,
+      .band-header,
+      .arch-left,
+      .arch-right,
+      .spec-detail,
+      .auto-cell,
+      .closing-cell {
+        padding: 40px 20px;
+      }
+      .studio-stage-wrap {
+        padding: 0 16px 40px;
+      }
+      .lab-col {
+        padding: 28px 20px;
+      }
+      .metrics-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .metric-cell {
+        padding: 24px 20px;
+        border-right: none;
+        border-bottom: 1px solid var(--grid-line);
+      }
+      .metric-cell:last-child {
+        border-bottom: none;
+      }
+      .stack-strip {
+        padding: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- STICKY HAIRLINE TOPBAR -->
   <header class="topbar">
-    <div class="wrap topbar-inner">
+    <div class="topbar-inner">
       <a class="brand" href="#top">
-        <span class="brand-mark">U</span>
-        <span>UX/UI Studio <span style="color:var(--ink-3);font-weight:500">v1.3</span></span>
+        <img src="../assets/logo.svg" alt="UX/UI Studio logo" width="24" height="24" />
+        <span>UX/UI Studio</span>
+        <span class="brand-tag">v1.3</span>
       </a>
-      <nav class="nav-actions" aria-label="Primary">
-        <a class="btn-ghost" href="#redline">Live Redline</a>
-        <a class="btn-primary" href="https://github.com/BlackOwl242/uxui-studio">GitHub Repo</a>
+
+      <nav class="nav-center" aria-label="Primary sections">
+        <a class="nav-item" href="#studio">Inspector</a>
+        <a class="nav-item" href="#architecture">Architecture</a>
+        <a class="nav-item" href="#inspector">Physics Lab</a>
+        <a class="nav-item" href="#skills">10 Skills &amp; MCP</a>
       </nav>
+
+      <a class="btn-primary" href="https://github.com/BlackOwl242/uxui-studio">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.52.1.71-.22.71-.5v-1.78c-2.92.64-3.53-1.24-3.53-1.24-.48-1.2-1.16-1.52-1.16-1.52-.95-.65.07-.64.07-.64 1.05.08 1.6 1.08 1.6 1.08.94 1.6 2.45 1.14 3.05.87.1-.68.36-1.14.66-1.4-2.33-.27-4.78-1.17-4.78-5.2 0-1.15.41-2.09 1.08-2.83-.11-.26-.47-1.33.1-2.77 0 0 .88-.28 2.88 1.08a9.9 9.9 0 0 1 5.26 0c2-1.36 2.88-1.08 2.88-1.08.57 1.44.21 2.51.1 2.77.67.74 1.08 1.68 1.08 2.83 0 4.04-2.46 4.93-4.8 5.19.38.33.72.97.72 1.96v2.9c0 .28.19.61.72.5A10.5 10.5 0 0 0 12 1.5Z"/>
+        </svg>
+        <span>Star on GitHub</span>
+      </a>
     </div>
   </header>
 
-  <main id="top" class="wrap">
-    <section class="hero">
-      <div class="pill">
-        <span class="pill-dot"></span>
-        <span>Zero npm dependencies · 10 UX/UI Skills · Chromium CDP + MCP</span>
-      </div>
-      <h1>Give your coding agent a senior designer's eye.</h1>
-      <p class="hero-lead">
-        Stop shipping purple-gradient AI templates with pinched corners, 32px buttons, and unreadable glass text. UX/UI Studio pairs 1,010 concrete spatial and typographic rules with a headless Chromium pixel inspector.
-      </p>
+  <main id="top" class="blueprint-shell">
+    <!-- BAND 1: EDITORIAL MONOCHROME HERO + REAL STUDIO INSPECTOR WINDOW -->
+    <section class="grid-band">
+      <span class="crosshair ch-tl" aria-hidden="true"></span>
+      <span class="crosshair ch-tr" aria-hidden="true"></span>
+      <span class="crosshair ch-bl" aria-hidden="true"></span>
+      <span class="crosshair ch-br" aria-hidden="true"></span>
 
-      <div class="cmd-card">
-        <div class="cmd-tabs" role="tablist" aria-label="Install method">
-          <button type="button" class="cmd-tab" role="tab" aria-selected="true" data-cmd="npx github:BlackOwl242/uxui-studio install --global">1-Line Install</button>
-          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx skills add BlackOwl242/uxui-studio">skills.sh</button>
-          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix">4-State Matrix</button>
-          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio init --preset saas --hooks">Init Tokens</button>
-          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="claude mcp add uxui-studio -- npx -y github:BlackOwl242/uxui-studio mcp">MCP Server</button>
-          <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="uses: BlackOwl242/uxui-studio@v1">GitHub Action</button>
+      <div class="hero-header">
+        <div class="mono-kicker hero-stagger">
+          <span class="signal-dot" aria-hidden="true"></span>
+          <span>Design System · Headless Chromium CDP · MCP Server</span>
         </div>
-        <div class="cmd-row">
-          <code id="active-cmd" class="cmd-code">npx github:BlackOwl242/uxui-studio install --global</code>
-          <button id="copy-btn" type="button" class="copy-btn">Copy</button>
+
+        <h1 class="display-h1 hero-stagger">
+          Give your coding agent<br />
+          <span class="h1-muted">a senior designer's eye.</span>
+        </h1>
+
+        <p class="hero-sub hero-stagger">
+          1,010 spatial, typographic, and WCAG rules paired with a zero-dependency Chromium pixel inspector. Catch low-contrast glass, pinched corners, and 32px targets before code ships.
+        </p>
+
+        <div class="cli-strip hero-stagger">
+          <div class="cli-tabs" role="tablist" aria-label="CLI commands">
+            <button type="button" class="cli-tab" role="tab" aria-selected="true" data-cmd="npx github:BlackOwl242/uxui-studio install --global">Install</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cmd="npx skills add BlackOwl242/uxui-studio">skills.sh</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix">4-State Matrix</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cmd="claude mcp add uxui-studio -- npx -y github:BlackOwl242/uxui-studio mcp">MCP Server</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio init --preset saas --hooks">Init Tokens</button>
+          </div>
+          <div class="cli-command-row">
+            <div class="cli-code-wrap">
+              <span class="cli-prompt">$</span>
+              <code id="cli-code" class="cli-code">npx github:BlackOwl242/uxui-studio install --global</code>
+            </div>
+            <button id="cli-copy" type="button" class="cli-copy-btn">Copy</button>
+          </div>
         </div>
       </div>
 
-      <div style="margin-top:28px">
-        <img src="../assets/terminal-demo.svg" alt="Animated terminal showing live Chromium DOM pixel audit catching 19 UX/UI defects and verifying 0 issues after /uxui repair" style="width:100%;height:auto;display:block;border-radius:18px" />
+      <!-- Interactive Studio Window with Real High-Res Product Screens -->
+      <div id="studio" class="studio-stage-wrap hero-stagger">
+        <div class="studio-window">
+          <div class="studio-chrome">
+            <div class="window-dots" aria-hidden="true">
+              <span class="w-dot"></span>
+              <span class="w-dot"></span>
+              <span class="w-dot"></span>
+            </div>
+
+            <div class="mode-segmented" role="tablist" aria-label="Inspection view">
+              <button type="button" class="seg-btn" role="tab" aria-selected="true" data-view="storefront">Storefront Redesign</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="redline">CDP Redline Pins</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="matrix">4-State Matrix Sheet</button>
+            </div>
+
+            <div id="wipe-control-box" class="wipe-control">
+              <label for="curtain-range" class="wipe-label">Split <span id="wipe-pct">48%</span></label>
+              <input id="curtain-range" class="cad-slider" type="range" min="4" max="96" value="48" />
+            </div>
+          </div>
+
+          <div class="pixel-ruler" aria-hidden="true">
+            <span>0px</span>
+            <span>375px · Mobile</span>
+            <span>768px · Tablet</span>
+            <span>1200px · Grid</span>
+            <span>1440px · Desktop 2x</span>
+          </div>
+
+          <div class="canvas-stage-well">
+            <div id="curtain-canvas" class="curtain-canvas">
+              <img id="img-after" class="curtain-img" src="../assets/with-uxui.png" alt="Calibrated product interface after applying UX/UI Studio spatial, typographic, and hierarchy rules" />
+              <div id="before-clip" class="curtain-before-clip">
+                <img id="img-before" class="curtain-img" src="../assets/without-uxui.png" alt="Default AI-generated storefront with competing purple buttons and pinched nested radii" />
+              </div>
+              <div id="curtain-laser" class="curtain-laser" aria-hidden="true"></div>
+              <div id="curtain-handle" class="curtain-handle" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18l-6-6 6-6" />
+                  <path d="M15 6l6 6-6 6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-statusbar">
+            <span id="status-left" class="status-left">Before: Uncalibrated LLM prompt · competing CTAs &amp; pinched R24 corners</span>
+            <span id="status-right" class="status-right">After /uxui: Tactile light hierarchy · 0 WCAG or geometry defects</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="redline" class="block">
-      <h2>Visual Redline Critique (--annotate)</h2>
-      <p class="sub">
-        Run <code>audit --live --annotate</code> against any local HTML file or running dev server. UX/UI Studio connects directly to Chrome over raw WebSockets, measures real bounding boxes and alpha-composited contrast, and draws numbered redline pins right onto a 2x Retina PNG.
-      </p>
+    <!-- BAND 2: 4-COLUMN FLUSH TELEMETRY + MONOCHROME ECOSYSTEM STRIP -->
+    <section class="grid-band">
+      <span class="crosshair ch-bl" aria-hidden="true"></span>
+      <span class="crosshair ch-br" aria-hidden="true"></span>
 
-      <div class="redline-grid">
-        <article class="frame-card">
-          <div class="frame-head">
-            <span class="frame-title">Before /uxui · Default AI Output</span>
-            <span class="badge-bad">19 DOM defects</span>
-          </div>
-          <img src="../assets/redline-before.png" alt="Mobile checkout screen annotated with 6 numbered redline callout pins showing 1.91:1 low contrast, 1.04 clipped Vietnamese line-height, and 34px inputs" loading="lazy" />
-        </article>
+      <div class="metrics-row">
+        <div class="metric-cell">
+          <div class="metric-val">1,010</div>
+          <div class="metric-lbl">Quantified spatial, typographic, and UX psychology rules across 10 skills.</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">0 deps</div>
+          <div class="metric-lbl">Pure TypeScript CLI, RFC 6455 WebSocket CDP client, and JSON-RPC MCP server.</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">4-State</div>
+          <div class="metric-lbl">Mobile &amp; Desktop across Light &amp; Dark plus real keyboard Tab focus in one pass.</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">p20 Pixel</div>
+          <div class="metric-lbl">Two-frame ink-hide canvas sampling measures true contrast over blur and images.</div>
+        </div>
+      </div>
 
-        <article class="frame-card">
-          <div class="frame-head">
-            <span class="frame-title">After /uxui · Concentric &amp; Calibrated</span>
-            <span class="badge-good">0 issues · WCAG AA Pass</span>
-          </div>
-          <img src="../assets/redline-after.png" alt="Rebuilt mobile checkout screen passing all WCAG AA contrast, concentric border-radius, and 44pt touch target checks" loading="lazy" />
-        </article>
+      <div class="stack-strip">
+        <span class="stack-caption">Works natively across</span>
+        <div class="stack-logos">
+          <span class="stack-item">Antigravity</span>
+          <span class="stack-item">Claude Code</span>
+          <span class="stack-item">Cursor</span>
+          <span class="stack-item">OpenAI Codex</span>
+          <span class="stack-item">Copilot</span>
+          <span class="stack-item">Windsurf</span>
+          <span class="stack-item">Zed</span>
+          <span class="stack-item">React &amp; Next.js</span>
+          <span class="stack-item">Tailwind</span>
+          <span class="stack-item">SwiftUI &amp; Flutter</span>
+        </div>
       </div>
     </section>
 
-    <section class="block">
-      <h2>10 Modular Specialist Skills</h2>
-      <p class="sub">Progressive disclosure keeps your agent's context lean: the master <code>/uxui</code> router loads only the specialist specs needed for the screen you are building.</p>
+    <!-- BAND 3: GSAP PINNED CAD VECTOR SCHEMATIC (#architecture) -->
+    <section id="architecture" class="grid-band">
+      <span class="crosshair ch-bl" aria-hidden="true"></span>
+      <span class="crosshair ch-br" aria-hidden="true"></span>
 
-      <div class="bento">
-        <article class="tile">
-          <div class="tile-kicker">01 · /uxui</div>
-          <h3>Master Orchestrator</h3>
-          <p>Routes greenfield builds, redesigns, and pixel audits across all specialist modules and tactile craft rules.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">02 · Psychology</div>
-          <h3>14 UX Laws</h3>
-          <p>Fitts, Hick, Jakob, Miller, Doherty, Von Restorff, and multi-state flow architecture.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">03 · Spatial Math</div>
-          <h3>Grids &amp; Concentric Radii</h3>
-          <p>4/8/12-column responsive layouts, 4pt/8pt rhythm, and R_outer = R_inner + padding geometry.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">04 · Color &amp; Type</div>
-          <h3>Three-Ink &amp; Multilingual Type</h3>
-          <p>HSB-calibrated tokens, #121212-#383838 dark elevation, and Vietnamese/CJK stacked-mark line-height protection.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">05 · Ergonomics</div>
-          <h3>Buttons, Cards &amp; 44pt Zones</h3>
-          <p>6 interactive states, thumb-zone placement, segmented controls, and optical icon sizing.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">06 · Architecture</div>
-          <h3>Navigation &amp; Patterns</h3>
-          <p>SaaS sidebars, mobile bottom bars, command search, and modal vs bottom-sheet decision matrices.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">07 · Conversion</div>
-          <h3>Forms, States &amp; Microcopy</h3>
-          <p>16px zero-zoom mobile inputs, persistent labels, optimistic skeletons, and actionable error copy.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">08 · Systems</div>
-          <h3>Tokens &amp; Glass Bleed Prevention</h3>
-          <p>3-tier semantic tokens, Bento grids, and clip-path backdrop-filter corner-bleed protection.</p>
-        </article>
-        <article class="tile">
-          <div class="tile-kicker">09 · Automated Gate</div>
-          <h3>6-Point QA + Live CDP Inspector</h3>
-          <p>Static SARIF 2.1.0 linter, headless Chromium DOM pixel inspector, MCP server, and GitHub Action.</p>
-        </article>
+      <div id="arch-pin" class="arch-pin-stage">
+        <div class="arch-left">
+          <div class="mono-kicker">Verification Pipeline</div>
+          <h2 class="section-h2" style="margin-top: 12px;">Engineered like a compiler, not a style checklist.</h2>
+          <p class="section-lead">
+            Static regex misses transparent glass over bright photos. UX/UI Studio drives a real headless Chromium layout engine to measure every rendered pixel.
+          </p>
+
+          <div class="plane-nav" role="tablist" aria-label="Pipeline stages">
+            <button type="button" class="plane-trigger" role="tab" aria-selected="true" data-stage="0">
+              <div class="plane-trigger-top">
+                <span class="plane-name">Progressive Context Router</span>
+                <span class="plane-meta">SKILL.md tree</span>
+              </div>
+              <p class="plane-desc">
+                The <code>/uxui</code> router loads only the specialist modules needed for the active component so agent token budgets stay lean.
+              </p>
+            </button>
+
+            <button type="button" class="plane-trigger" role="tab" aria-selected="false" data-stage="1">
+              <div class="plane-trigger-top">
+                <span class="plane-name">Ink-Hide Canvas p20 Sampling</span>
+                <span class="plane-meta">Raw CDP WebSocket</span>
+              </div>
+              <p class="plane-desc">
+                Temporarily sets text ink transparent across two animation frames, captures the raw backdrop, and computes 20th-percentile WCAG contrast.
+              </p>
+            </button>
+
+            <button type="button" class="plane-trigger" role="tab" aria-selected="false" data-stage="2">
+              <div class="plane-trigger-top">
+                <span class="plane-name">4-State Matrix &amp; SARIF Gate</span>
+                <span class="plane-meta">MCP + CI Action</span>
+              </div>
+              <p class="plane-desc">
+                Sweeps 375px and 1440px in Light and Dark modes, dispatches real Tab keystrokes, and outputs annotated Retina PNGs or SARIF 2.1.0 logs.
+              </p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Precision CAD Vector Schematic (<svg>) -->
+        <div class="arch-right">
+          <svg class="cad-svg-frame" viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAD architectural schematic of UX/UI Studio three-stage pipeline">
+            <!-- Subtle Blueprint Grid Background -->
+            <defs>
+              <pattern id="cadGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.06)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect x="1" y="1" width="638" height="438" rx="8" fill="#08090D" stroke="rgba(148,163,184,0.16)" />
+            <rect x="1" y="1" width="638" height="438" rx="8" fill="url(#cadGrid)" />
+
+            <!-- Stage 0: Progressive Router Schematic -->
+            <g id="cad-stage-0" class="cad-group" opacity="1">
+              <rect x="40" y="38" width="164" height="54" rx="6" fill="#0E1118" stroke="#3B82F6" stroke-width="1.2" />
+              <text x="56" y="61" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="12" font-weight="600">/uxui router</text>
+              <text x="56" y="79" fill="#8690A0" font-family="Geist Mono, monospace" font-size="10.5">intent classifier</text>
+
+              <path d="M 204 65 L 256 65 M 232 65 L 232 115 L 256 115" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3 3" />
+
+              <rect x="256" y="38" width="168" height="34" rx="5" fill="#0E1118" stroke="rgba(244,246,250,0.22)" />
+              <text x="270" y="59" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="11">grid-layout-spacing</text>
+
+              <rect x="256" y="84" width="168" height="34" rx="5" fill="#0E1118" stroke="rgba(244,246,250,0.22)" />
+              <text x="270" y="105" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="11">typography-and-color</text>
+
+              <rect x="448" y="38" width="152" height="80" rx="6" fill="#0E1118" stroke="rgba(148,163,184,0.18)" />
+              <text x="464" y="62" fill="#A3ACB9" font-family="Geist Mono, monospace" font-size="10.5">R_out = R_in + P</text>
+              <text x="464" y="82" fill="#A3ACB9" font-family="Geist Mono, monospace" font-size="10.5">Three-Ink HSB</text>
+              <text x="464" y="102" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10.5">Context: 2.8k tok</text>
+            </g>
+
+            <!-- Stage 1: Ink-Hide 5x3 Canvas Pixel Reticle -->
+            <g id="cad-stage-1" class="cad-group" opacity="0.42">
+              <rect x="40" y="152" width="560" height="124" rx="6" fill="#0D1017" stroke="rgba(148,163,184,0.20)" />
+              <text x="58" y="178" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="11.5" font-weight="600">CDP Runtime · Two-Pass Ink-Hide Canvas Sampler (5x3 p20)</text>
+              <text x="454" y="178" fill="#3B82F6" font-family="Geist Mono, monospace" font-size="10.5">double rAF flush</text>
+
+              <!-- 5x3 Reticle Boxes -->
+              <g stroke="rgba(59,130,246,0.45)" fill="rgba(59,130,246,0.06)">
+                <rect x="58" y="194" width="64" height="28" rx="3" />
+                <rect x="130" y="194" width="64" height="28" rx="3" />
+                <rect x="202" y="194" width="64" height="28" rx="3" stroke="#10B981" fill="rgba(16,185,129,0.12)" />
+                <rect x="274" y="194" width="64" height="28" rx="3" />
+                <rect x="346" y="194" width="64" height="28" rx="3" />
+                <rect x="58" y="230" width="64" height="28" rx="3" />
+                <rect x="130" y="230" width="64" height="28" rx="3" stroke="#10B981" fill="rgba(16,185,129,0.12)" />
+                <rect x="202" y="230" width="64" height="28" rx="3" />
+                <rect x="274" y="230" width="64" height="28" rx="3" />
+                <rect x="346" y="230" width="64" height="28" rx="3" />
+              </g>
+              <g fill="#A3ACB9" font-family="Geist Mono, monospace" font-size="10">
+                <text x="77" y="212">15.9</text>
+                <text x="149" y="212">15.2</text>
+                <text x="221" y="212" fill="#6EE7B7">14.4</text>
+                <text x="293" y="212">15.6</text>
+                <text x="365" y="212">16.1</text>
+                <text x="77" y="248">15.4</text>
+                <text x="149" y="248" fill="#6EE7B7">14.2</text>
+                <text x="221" y="248">14.9</text>
+                <text x="293" y="248">15.5</text>
+                <text x="365" y="248">15.8</text>
+              </g>
+
+              <!-- Dimension Callout Right -->
+              <line x1="432" y1="208" x2="580" y2="208" stroke="rgba(148,163,184,0.25)" />
+              <text x="432" y="201" fill="#8690A0" font-family="Geist Mono, monospace" font-size="10">p20 contrast</text>
+              <text x="432" y="232" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="16" font-weight="600">14.4 : 1</text>
+              <text x="432" y="252" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10.5">WCAG AA &gt;= 4.5:1 PASS</text>
+            </g>
+
+            <!-- Stage 2: 4-State Matrix & Tab Verification -->
+            <g id="cad-stage-2" class="cad-group" opacity="0.42">
+              <rect x="40" y="304" width="560" height="98" rx="6" fill="#0D1017" stroke="rgba(148,163,184,0.20)" />
+              <text x="58" y="329" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="11.5" font-weight="600">Matrix Gate · Single-Session Viewport x Theme + Tab Focus</text>
+
+              <rect x="58" y="344" width="122" height="42" rx="4" fill="#08090D" stroke="rgba(16,185,129,0.40)" />
+              <text x="70" y="362" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="10.5">375x812 Light</text>
+              <text x="70" y="377" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10">0 issues</text>
+
+              <rect x="192" y="344" width="122" height="42" rx="4" fill="#08090D" stroke="rgba(16,185,129,0.40)" />
+              <text x="204" y="362" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="10.5">375x812 Dark</text>
+              <text x="204" y="377" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10">0 issues</text>
+
+              <rect x="326" y="344" width="122" height="42" rx="4" fill="#08090D" stroke="rgba(16,185,129,0.40)" />
+              <text x="338" y="362" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="10.5">1440 Light</text>
+              <text x="338" y="377" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10">0 issues</text>
+
+              <rect x="460" y="344" width="122" height="42" rx="4" fill="#08090D" stroke="rgba(16,185,129,0.40)" />
+              <text x="472" y="362" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="10.5">1440 Dark</text>
+              <text x="472" y="377" fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10">Tab Focus OK</text>
+            </g>
+          </svg>
+
+          <div class="cad-caption-row">
+            <span id="cad-stage-status">Active Plane: 01 · Progressive Skill Router</span>
+            <span>RFC 6455 · SARIF 2.1.0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 4: 3-COLUMN FLUSH CAD PHYSICS INSPECTOR (#inspector) -->
+    <section id="inspector" class="grid-band">
+      <span class="crosshair ch-bl" aria-hidden="true"></span>
+      <span class="crosshair ch-br" aria-hidden="true"></span>
+
+      <div class="band-header">
+        <div class="mono-kicker">Interactive Diagnostics</div>
+        <h2 class="section-h2" style="margin-top: 12px;">Optical geometry you can verify by hand.</h2>
+        <p class="section-lead">
+          Adjust the parameters below to trigger the exact DOM geometry and contrast diagnostics our headless inspector runs on every build.
+        </p>
+      </div>
+
+      <div class="lab-columns">
+        <!-- Column 1: SVG CAD Concentric Radii -->
+        <div class="lab-col">
+          <div>
+            <h3 class="col-title">Concentric Corner Radius</h3>
+            <p class="col-copy">Nested containers look pinched when inner and outer radii match. Shared curvature centers require <code>R_in = R_out - P</code>.</p>
+          </div>
+
+          <div class="cad-specimen">
+            <svg width="220" height="132" viewBox="0 0 220 132" fill="none" aria-label="Live concentric corner CAD diagram">
+              <rect id="svg-outer-rect" x="22" y="12" width="176" height="108" rx="24" fill="#0E1118" stroke="#3B82F6" stroke-width="1.5" />
+              <rect id="svg-inner-rect" x="32" y="22" width="156" height="88" rx="14" fill="#141822" stroke="rgba(244,246,250,0.45)" stroke-width="1.2" stroke-dasharray="4 3" />
+              <text id="svg-conc-label" x="110" y="70" text-anchor="middle" fill="#F4F6FA" font-family="Geist Mono, monospace" font-size="11.5">R24 - P10 = R14</text>
+            </svg>
+          </div>
+
+          <div class="lab-control-stack">
+            <div class="slider-line">
+              <label for="in-rout">R_outer: <span id="lbl-rout">24</span>px</label>
+              <input id="in-rout" class="cad-slider" type="range" min="16" max="36" value="24" />
+            </div>
+            <div class="slider-line">
+              <label for="in-pad">Padding: <span id="lbl-pad">10</span>px</label>
+              <input id="in-pad" class="cad-slider" type="range" min="6" max="18" value="10" />
+            </div>
+            <button type="button" id="btn-pinch" class="lab-btn">Simulate Pinched Corner (R_in = R_out)</button>
+            <div id="pill-conc" class="telemetry-pill">PASS · Concentric curvature locked</div>
+          </div>
+        </div>
+
+        <!-- Column 2: Multilingual Diacritic Zone & 44pt Ergonomics -->
+        <div class="lab-col">
+          <div>
+            <h3 class="col-title">Diacritic Leading &amp; 44pt Zones</h3>
+            <p class="col-copy">Tight 1.0x display leading clips stacked Vietnamese marks, and sub-44pt buttons spike mobile tap errors.</p>
+          </div>
+
+          <div class="cad-specimen">
+            <div id="vn-box" class="vn-ruler-box">
+              Nâng cấp không gian làm việc
+            </div>
+            <div id="hit-bar" class="hit-zone-bar">
+              Touch Target · 46px (&gt;= 44pt)
+            </div>
+          </div>
+
+          <div class="lab-control-stack">
+            <button type="button" id="btn-vn-bug" class="lab-btn">Simulate 0.96 Leading &amp; 28px Target</button>
+            <div id="pill-vn" class="telemetry-pill">PASS · 1.34 leading &amp; 46px hit box</div>
+          </div>
+        </div>
+
+        <!-- Column 3: True Pixel Scrim Contrast -->
+        <div class="lab-col">
+          <div>
+            <h3 class="col-title">Backdrop Pixel Contrast</h3>
+            <p class="col-copy"><code>getComputedStyle</code> sees transparent backgrounds over bright imagery. Ink-hide canvas sampling catches low-scrim failure.</p>
+          </div>
+
+          <div class="cad-specimen" style="padding: 12px;">
+            <div class="aurora-swatch">
+              <div id="scrim-box" class="scrim-sample">
+                Scrim Alpha 88% · Readable
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-control-stack">
+            <div class="slider-line">
+              <label for="in-scrim">Scrim Alpha: <span id="lbl-scrim">88</span>%</label>
+              <input id="in-scrim" class="cad-slider" type="range" min="12" max="94" value="88" />
+            </div>
+            <div id="pill-scrim" class="telemetry-pill">PASS · p20 contrast 13.6:1 (&gt;= 4.5:1)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 5: 10-SKILL SPECIFICATION TABLE + MCP / CI SPLIT (#skills) -->
+    <section id="skills" class="grid-band">
+      <span class="crosshair ch-bl" aria-hidden="true"></span>
+      <span class="crosshair ch-br" aria-hidden="true"></span>
+
+      <div class="band-header">
+        <div class="mono-kicker">Modular Architecture</div>
+        <h2 class="section-h2" style="margin-top: 12px;">10 specialist skills, stdio MCP, and CI gates.</h2>
+        <p class="section-lead">
+          Inspect each specification module below or wire the zero-dependency MCP server and GitHub Action directly into your workflow.
+        </p>
+      </div>
+
+      <div class="spec-split">
+        <div class="spec-list" role="tablist" aria-label="UX/UI Studio modules">
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="true" data-mod="0">
+            <span>/uxui</span><span>Orchestrator</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="1">
+            <span>uxui-laws-and-psychology</span><span>14 UX Laws</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="2">
+            <span>uxui-grid-layout-spacing</span><span>4pt / 8pt Math</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="3">
+            <span>uxui-typography-and-color</span><span>Three-Ink &amp; i18n</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="4">
+            <span>uxui-components-buttons-cards</span><span>6 States &amp; 44pt</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="5">
+            <span>uxui-navigation-and-patterns</span><span>IA &amp; Flows</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="6">
+            <span>uxui-forms-states-uxwriting</span><span>Forms &amp; Copy</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="7">
+            <span>uxui-redesign-figma-systems</span><span>Tokens &amp; Blur</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="8">
+            <span>uxui-clean-polish-qa</span><span>CDP Pixel Gate</span>
+          </button>
+          <button type="button" class="spec-row-btn" role="tab" aria-selected="false" data-mod="9">
+            <span>uxui-portfolio-and-resources</span><span>Case Studies</span>
+          </button>
+        </div>
+
+        <div class="spec-detail">
+          <div>
+            <div class="mono-kicker" id="mod-kicker">MASTER COMMAND ROUTER</div>
+            <h3 class="spec-detail-title" id="mod-title" style="margin-top: 10px;">/uxui · End-to-End Product Design Orchestrator</h3>
+            <p class="spec-detail-body" id="mod-body">
+              Inspects the active UI surface and chains only the matching specialist specs across spatial grids, Three-Ink color ramps, component ergonomics, and headless browser pixel verification.
+            </p>
+            <ul class="spec-rule-list" id="mod-rules">
+              <li><span class="rule-bullet">01</span><span>Eliminates nested card-inside-card clutter in favor of 4pt/8pt spatial grouping.</span></li>
+              <li><span class="rule-bullet">02</span><span>Enforces 1 filled primary CTA per viewport and concentric nested corner radii.</span></li>
+              <li><span class="rule-bullet">03</span><span>Runs 6-Point Pre-Handoff QA Gate across Light, Dark, Mobile, and Keyboard Tab states.</span></li>
+            </ul>
+          </div>
+
+          <pre class="code-block"><code id="mod-cmd"><span class="code-hl">/uxui</span> redesign checkout-sheet.tsx and verify 0 defects with audit --matrix</code></pre>
+        </div>
+      </div>
+
+      <div class="automation-split">
+        <div class="auto-cell">
+          <div>
+            <h3 class="col-title">Zero-Dependency stdio MCP Server</h3>
+            <p class="col-copy">
+              Exposes <code>audit_uxui</code>, <code>init_design_contract</code>, <code>list_uxui_skills</code>, and <code>get_uxui_skill</code> over Content-Length and newline JSON-RPC.
+            </p>
+          </div>
+          <pre class="code-block"><code>{
+  <span class="code-hl">"mcpServers"</span>: {
+    <span class="code-hl">"uxui-studio"</span>: {
+      "command": "npx",
+      "args": ["-y", "github:BlackOwl242/uxui-studio", "mcp"]
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="auto-cell">
+          <div>
+            <h3 class="col-title">GitHub Action SARIF Gate &amp; Token Init</h3>
+            <p class="col-copy">
+              Scaffold calibrated CSS variables + <code>DESIGN.md</code> with <code>init --preset saas --hooks</code>, and block UI regressions in pull requests.
+            </p>
+          </div>
+          <pre class="code-block"><code>- <span class="code-hl">uses: BlackOwl242/uxui-studio@v1</span>
+  with:
+    target: ./src
+    sarif-output: uxui-results.sarif
+    fail-on-warn: "true"</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 6: MINIMALIST CLOSING BLUEPRINT CELL -->
+    <section class="grid-band">
+      <div class="closing-cell">
+        <h2 class="closing-title">Design precision, enforced in CI and every agent turn.</h2>
+        <div class="closing-btns">
+          <a class="btn-ghost" href="https://github.com/BlackOwl242/uxui-studio/releases">Release v1.3.0</a>
+          <a class="btn-ghost" href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio">Glama MCP Directory</a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap foot-row">
-      <span>MIT License · Built by <a href="https://github.com/BlackOwl242">BlackOwl242</a></span>
-      <span>Works with Google Antigravity, Claude Code, Cursor, OpenAI Codex, Copilot, Windsurf &amp; Zed</span>
-    </div>
+  <footer class="footer-bar">
+    <span>MIT License · Built by BlackOwl242 · Zero external runtime dependencies</span>
+    <nav class="footer-nav" aria-label="Footer links">
+      <a href="https://github.com/BlackOwl242/uxui-studio">GitHub</a>
+      <a href="https://github.com/BlackOwl242/uxui-studio/pkgs/npm/uxui-studio">Packages</a>
+      <a href="https://skills.sh">skills.sh</a>
+      <a href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio">Glama</a>
+    </nav>
   </footer>
 
+  <!-- GSAP 3.12 + ScrollTrigger + Lenis Smooth Wheel Inertia -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+
   <script>
-    const tabs = Array.from(document.querySelectorAll(".cmd-tab"));
-    const codeEl = document.getElementById("active-cmd");
-    const copyBtn = document.getElementById("copy-btn");
+    (function () {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
-        tab.setAttribute("aria-selected", "true");
-        codeEl.textContent = tab.getAttribute("data-cmd") || "";
-        copyBtn.textContent = "Copy";
+      /* 1. CLI Command Bar */
+      const cliTabs = Array.from(document.querySelectorAll(".cli-tab"));
+      const cliCode = document.getElementById("cli-code");
+      const cliCopy = document.getElementById("cli-copy");
+
+      cliTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          cliTabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+          cliCode.textContent = tab.getAttribute("data-cmd") || "";
+          cliCopy.textContent = "Copy";
+        });
       });
-    });
 
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(codeEl.textContent || "");
-        copyBtn.textContent = "Copied";
-        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
-      } catch {
-        copyBtn.textContent = "Select text";
+      cliCopy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(cliCode.textContent || "");
+          cliCopy.textContent = "Copied";
+          setTimeout(() => { cliCopy.textContent = "Copy"; }, 1500);
+        } catch {
+          cliCopy.textContent = "Ready";
+        }
+      });
+
+      /* 2. Studio Inspector Window (Split-Curtain + 3 Real Retina Datasets) */
+      const canvas = document.getElementById("curtain-canvas");
+      const range = document.getElementById("curtain-range");
+      const wipePct = document.getElementById("wipe-pct");
+      const wipeBox = document.getElementById("wipe-control-box");
+      const beforeClip = document.getElementById("before-clip");
+      const laser = document.getElementById("curtain-laser");
+      const handle = document.getElementById("curtain-handle");
+      const imgBefore = document.getElementById("img-before");
+      const imgAfter = document.getElementById("img-after");
+      const statusLeft = document.getElementById("status-left");
+      const statusRight = document.getElementById("status-right");
+      const segBtns = Array.from(document.querySelectorAll(".seg-btn"));
+      let activeView = "storefront";
+
+      function setSplit(val) {
+        const pct = Math.max(4, Math.min(96, Math.round(val)));
+        canvas.style.setProperty("--split", pct + "%");
+        range.value = String(pct);
+        wipePct.textContent = pct + "%";
       }
-    });
+
+      range.addEventListener("input", () => setSplit(Number(range.value)));
+
+      let dragging = false;
+      function pointerToSplit(clientX) {
+        if (activeView === "matrix") return;
+        const r = canvas.getBoundingClientRect();
+        setSplit(((clientX - r.left) / Math.max(1, r.width)) * 100);
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (activeView === "matrix") return;
+        dragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        pointerToSplit(e.clientX);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (dragging) pointerToSplit(e.clientX);
+      });
+      canvas.addEventListener("pointerup", () => { dragging = false; });
+      canvas.addEventListener("pointercancel", () => { dragging = false; });
+
+      segBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          segBtns.forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          activeView = btn.getAttribute("data-view") || "storefront";
+
+          canvas.classList.remove("is-mobile-ratio", "is-matrix-ratio");
+          const isMatrix = activeView === "matrix";
+          beforeClip.style.display = isMatrix ? "none" : "block";
+          laser.style.display = isMatrix ? "none" : "block";
+          handle.style.display = isMatrix ? "none" : "flex";
+          wipeBox.style.visibility = isMatrix ? "hidden" : "visible";
+
+          if (activeView === "redline") {
+            canvas.classList.add("is-mobile-ratio");
+            imgBefore.src = "../assets/redline-before.png";
+            imgAfter.src = "../assets/redline-after.png";
+            statusLeft.textContent = "Before: --annotate caught 19 DOM defects (1.91:1 contrast, 34px inputs)";
+            statusRight.textContent = "After /uxui: 0 issues · WCAG AA, Vietnamese leading & 44pt verified";
+            setSplit(50);
+          } else if (activeView === "matrix") {
+            canvas.classList.add("is-matrix-ratio");
+            imgAfter.src = "../assets/matrix-showcase.png";
+            statusLeft.textContent = "Single-session sweep: Mobile (375x812) + Desktop (1440x900)";
+            statusRight.textContent = "4/4 States Clean · Light + Dark + Keyboard Tab Focus OK";
+          } else {
+            imgBefore.src = "../assets/without-uxui.png";
+            imgAfter.src = "../assets/with-uxui.png";
+            statusLeft.textContent = "Before: Uncalibrated LLM prompt · competing CTAs & pinched R24 corners";
+            statusRight.textContent = "After /uxui: Tactile light hierarchy · 0 WCAG or geometry defects";
+            setSplit(48);
+          }
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        });
+      });
+
+      /* 3. CAD Pipeline Stage Switcher */
+      const planeTriggers = Array.from(document.querySelectorAll(".plane-trigger"));
+      const cadGroups = [
+        document.getElementById("cad-stage-0"),
+        document.getElementById("cad-stage-1"),
+        document.getElementById("cad-stage-2")
+      ];
+      const cadStatus = document.getElementById("cad-stage-status");
+      const stageTitles = [
+        "Active Plane: 01 · Progressive Skill Router",
+        "Active Plane: 02 · Ink-Hide 5x3 Canvas Pixel Sampler",
+        "Active Plane: 03 · 4-State Matrix & SARIF Gate"
+      ];
+
+      function setPipelineStage(idx) {
+        planeTriggers.forEach((btn, i) => {
+          btn.setAttribute("aria-selected", i === idx ? "true" : "false");
+        });
+        cadGroups.forEach((g, i) => {
+          if (g) g.setAttribute("opacity", i === idx ? "1" : "0.32");
+        });
+        if (cadStatus) cadStatus.textContent = stageTitles[idx] || stageTitles[0];
+      }
+
+      planeTriggers.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setPipelineStage(Number(btn.getAttribute("data-stage") || "0"));
+        });
+      });
+
+      /* 4. Interactive CAD Physics Diagnostics */
+      const inRout = document.getElementById("in-rout");
+      const inPad = document.getElementById("in-pad");
+      const lblRout = document.getElementById("lbl-rout");
+      const lblPad = document.getElementById("lbl-pad");
+      const svgOuter = document.getElementById("svg-outer-rect");
+      const svgInner = document.getElementById("svg-inner-rect");
+      const svgLabel = document.getElementById("svg-conc-label");
+      const btnPinch = document.getElementById("btn-pinch");
+      const pillConc = document.getElementById("pill-conc");
+      let pinched = false;
+
+      function syncConcentric() {
+        const rOut = Number(inRout.value);
+        const pad = Number(inPad.value);
+        const rIn = pinched ? rOut : Math.max(2, rOut - pad);
+        lblRout.textContent = String(rOut);
+        lblPad.textContent = String(pad);
+
+        svgOuter.setAttribute("rx", String(rOut));
+        svgOuter.setAttribute("stroke", pinched ? "#EF4444" : "#3B82F6");
+        svgInner.setAttribute("x", String(22 + pad));
+        svgInner.setAttribute("y", String(12 + pad));
+        svgInner.setAttribute("width", String(176 - pad * 2));
+        svgInner.setAttribute("height", String(108 - pad * 2));
+        svgInner.setAttribute("rx", String(rIn));
+        svgLabel.textContent = pinched
+          ? "Pinched: R" + rIn + " inside R" + rOut
+          : "R" + rOut + " - P" + pad + " = R" + rIn;
+
+        pillConc.classList.toggle("is-defect", pinched);
+        pillConc.textContent = pinched
+          ? "INFO · NON_CONCENTRIC_RADIUS (R" + rIn + " >= R" + rOut + ")"
+          : "PASS · Concentric curvature locked";
+        btnPinch.textContent = pinched
+          ? "Restore Concentric Formula (R_out - P)"
+          : "Simulate Pinched Corner (R_in = R_out)";
+      }
+      inRout.addEventListener("input", syncConcentric);
+      inPad.addEventListener("input", syncConcentric);
+      btnPinch.addEventListener("click", () => {
+        pinched = !pinched;
+        syncConcentric();
+      });
+
+      const btnVnBug = document.getElementById("btn-vn-bug");
+      const vnBox = document.getElementById("vn-box");
+      const hitBar = document.getElementById("hit-bar");
+      const pillVn = document.getElementById("pill-vn");
+      let vnDefect = false;
+
+      btnVnBug.addEventListener("click", () => {
+        vnDefect = !vnDefect;
+        vnBox.classList.toggle("is-clipped", vnDefect);
+        hitBar.classList.toggle("is-small", vnDefect);
+        pillVn.classList.toggle("is-defect", vnDefect);
+        if (vnDefect) {
+          hitBar.textContent = "Cramped Target · 28px (< 44pt)";
+          pillVn.textContent = "WARN · DIACRITIC_CLIP + TOUCH_TARGET_TOO_SMALL";
+          btnVnBug.textContent = "Restore 1.34 Leading & 46px Hit Zone";
+        } else {
+          hitBar.textContent = "Touch Target · 46px (>= 44pt)";
+          pillVn.textContent = "PASS · 1.34 leading & 46px hit box";
+          btnVnBug.textContent = "Simulate 0.96 Leading & 28px Target";
+        }
+      });
+
+      const inScrim = document.getElementById("in-scrim");
+      const lblScrim = document.getElementById("lbl-scrim");
+      const scrimBox = document.getElementById("scrim-box");
+      const pillScrim = document.getElementById("pill-scrim");
+
+      inScrim.addEventListener("input", () => {
+        const a = Number(inScrim.value);
+        lblScrim.textContent = String(a);
+        scrimBox.style.backgroundColor = "rgba(8, 9, 13, " + (a / 100).toFixed(2) + ")";
+        const ratio = (1.35 + (a / 100) * 13.9).toFixed(1);
+        const fail = Number(ratio) < 4.5;
+        scrimBox.textContent = "Scrim Alpha " + a + "% · " + ratio + ":1";
+        pillScrim.classList.toggle("is-defect", fail);
+        pillScrim.textContent = fail
+          ? "ERROR · TRUE_PIXEL_CONTRAST p20 " + ratio + ":1 (< 4.5:1)"
+          : "PASS · p20 contrast " + ratio + ":1 (>= 4.5:1)";
+      });
+
+      /* 5. 10-Skill Interactive Specification Explorer */
+      const modules = [
+        {
+          kicker: "MASTER COMMAND ROUTER",
+          title: "/uxui · End-to-End Product Design Orchestrator",
+          body: "Inspects the active UI surface and chains only the matching specialist specs across spatial grids, Three-Ink color ramps, component ergonomics, and headless browser pixel verification.",
+          rules: [
+            "Eliminates nested card-inside-card clutter in favor of 4pt/8pt spatial grouping.",
+            "Enforces 1 filled primary CTA per viewport and concentric nested corner radii.",
+            "Runs 6-Point Pre-Handoff QA Gate across Light, Dark, Mobile, and Keyboard Tab states."
+          ],
+          cmd: "/uxui redesign checkout-sheet.tsx and verify 0 defects with audit --matrix"
+        },
+        {
+          kicker: "COGNITIVE ARCHITECTURE",
+          title: "uxui-laws-and-psychology · 14 Foundational UX Laws",
+          body: "Applies Fitts, Hick, Jakob, Miller, Proximity, Von Restorff, Peak-End, and Doherty Threshold alongside complete 5-state screen planning before styling begins.",
+          rules: [
+            "Designs Empty, Loading, Populated, Error, and Success states up front.",
+            "Caps visible ungrouped choices to prevent Hick's Law decision paralysis.",
+            "Isolates primary actions via Von Restorff tonal contrast rather than size bloat."
+          ],
+          cmd: "/uxui apply Hick and Proximity laws to simplify onboarding-flow.tsx"
+        },
+        {
+          kicker: "SPATIAL MATHEMATICS",
+          title: "uxui-grid-layout-spacing · 4/8/12 Grids & Concentric Math",
+          body: "Locks deterministic 4-col mobile, 8-col tablet, and 12-col desktop grids with strict 4pt/8pt spacing tokens and single-axis left alignment rails.",
+          rules: [
+            "Formula: R_inner = max(0, R_outer - Padding) on all nested containers.",
+            "Internal card padding must never exceed external section separation.",
+            "Respects 375x812pt mobile margins (16px) and bottom Home Indicator safe zones."
+          ],
+          cmd: "/uxui align dashboard-grid.tsx to 8pt rhythm and concentric radii"
+        },
+        {
+          kicker: "OPTICAL & MULTILINGUAL",
+          title: "uxui-typography-and-color · Three-Ink & Dark Luminance",
+          body: "Replaces pure black and gray soup with one cohesive Three-Ink neutral ramp, HSB-calibrated semantic accents, and full Vietnamese/CJK glyph resilience.",
+          rules: [
+            "Caps views at 4 font sizes and 2-3 weights with left-aligned body copy.",
+            "Requires Vietnamese glyph coverage and >= 1.22 heading line-height.",
+            "Communicates Dark Mode elevation via progressive lighter surfaces (#0D1017 -> #1C2230)."
+          ],
+          cmd: "/uxui calibrate dark-mode tokens and Vietnamese typography in globals.css"
+        },
+        {
+          kicker: "TACTILE ERGONOMICS",
+          title: "uxui-components-buttons-cards · Buttons, Cards & Icons",
+          body: "Defines exact pixel anatomy, 2:1 padding ratios, 44x44pt invisible hit-area expansion, segmented controls, and single-stroke-weight iconography.",
+          rules: [
+            "Implements all 6 interactive states: Default, Hover, Active, Focus, Loading, Disabled.",
+            "Limits cards to 3-4 scannable data points with 1px hairlines over muddy shadows.",
+            "Bans vague button labels ('OK', 'Yes', 'Submit') in favor of verb + object microcopy."
+          ],
+          cmd: "/uxui audit button and card anatomy across components/ui/"
+        },
+        {
+          kicker: "INFORMATION ARCHITECTURE",
+          title: "uxui-navigation-and-patterns · Topbars, Sidebars & Sheets",
+          body: "Provides objective decision matrices between Modals vs Bottom Sheets, Grids vs Carousels, Pagination vs Infinite Scroll, and Dropdowns vs Segmented Pills.",
+          rules: [
+            "Replaces <select> dropdowns (<= 5 options) with 1-tap segmented pills or cards.",
+            "Structures command search with instant recents, keyboard nav, and constructive empty states.",
+            "Keeps mobile bottom navigation bars to 3-5 labeled destinations."
+          ],
+          cmd: "/uxui refactor mobile filter modal into an ergonomic bottom sheet"
+        },
+        {
+          kicker: "CONVERSION & MICROCOPY",
+          title: "uxui-forms-states-uxwriting · Zero-Zoom Forms & UX Writing",
+          body: "Streamlines checkout and auth flows with persistent labels above inputs, >= 16px mobile font sizes to prevent iOS Safari auto-zoom, and recovery-focused errors.",
+          rules: [
+            "Single-column form layout with explicit label-to-input proximity (4-8px).",
+            "Rewrites robotic error codes into What happened + Why + How to fix.",
+            "Uses skeleton shimmer (< 3s) and optimistic micro-state transitions."
+          ],
+          cmd: "/uxui copy rewrite auth and billing validation messages"
+        },
+        {
+          kicker: "DESIGN SYSTEMS & GLASS",
+          title: "uxui-redesign-figma-systems · Semantic Tokens & Clipped Blur",
+          body: "Structures 3-tier Primitive -> Semantic -> Component tokens and prevents Chromium/WebKit backdrop-filter corner bleed via inset clip-path geometry.",
+          rules: [
+            "Isolates frosted blur layers with clip-path: inset(0 round R) to stop corner artifacts.",
+            "Strips .00 whole-dollar noise and replaces dropdown variants with visual swatches.",
+            "Maps Figma Variables cleanly to CSS custom properties and Tailwind tokens."
+          ],
+          cmd: "npx github:BlackOwl242/uxui-studio init --preset editorial --hooks"
+        },
+        {
+          kicker: "AUTOMATED PIXEL GATE",
+          title: "uxui-clean-polish-qa · Static SARIF & Live Chromium CDP",
+          body: "Combines a fast static source scanner with a headless Chrome DevTools Protocol inspector that measures real bounding boxes, alpha contrast, and focus rings.",
+          rules: [
+            "Detects WCAG_LOW_CONTRAST, TRUE_PIXEL_CONTRAST, GRAY_SOUP, and ALIGNMENT_DRIFT.",
+            "Renders 2x Retina numbered Redline PNGs (--annotate) and 4-State Quad-Grids (--matrix).",
+            "Exports SARIF 2.1.0 reports for automated GitHub Actions PR annotations."
+          ],
+          cmd: "npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix"
+        },
+        {
+          kicker: "PRODUCT STORYTELLING",
+          title: "uxui-portfolio-and-resources · Outcome-Driven Case Studies",
+          body: "Structures senior engineering and design case studies that lead with measurable impact, real trade-offs, and interactive prototypes instead of sticky-note theater.",
+          rules: [
+            "Leads with business/UX metrics and one-line problem framing.",
+            "Documents explicit v1 engineering trade-offs and next-iteration validation plans.",
+            "Curates 150+ vetted typography, color, motion, and design system references."
+          ],
+          cmd: "/uxui structure interactive product case study with trade-off metrics"
+        }
+      ];
+
+      const modBtns = Array.from(document.querySelectorAll(".spec-row-btn"));
+      const modKicker = document.getElementById("mod-kicker");
+      const modTitle = document.getElementById("mod-title");
+      const modBody = document.getElementById("mod-body");
+      const modRules = document.getElementById("mod-rules");
+      const modCmd = document.getElementById("mod-cmd");
+
+      modBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          modBtns.forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          const m = modules[Number(btn.getAttribute("data-mod") || "0")];
+          if (!m) return;
+          modKicker.textContent = m.kicker;
+          modTitle.textContent = m.title;
+          modBody.textContent = m.body;
+          modRules.innerHTML = m.rules
+            .map((r, idx) => '<li><span class="rule-bullet">0' + (idx + 1) + "</span><span>" + r + "</span></li>")
+            .join("");
+          modCmd.textContent = m.cmd;
+        });
+      });
+
+      /* 6. Lenis Smooth Inertia + GSAP ScrollTrigger Pinned CAD Pipeline */
+      window.addEventListener("load", () => {
+        if (reducedMotion || typeof window.gsap === "undefined") return;
+        const gsap = window.gsap;
+        const ScrollTrigger = window.ScrollTrigger;
+        if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+        if (typeof window.Lenis !== "undefined" && ScrollTrigger) {
+          const lenis = new window.Lenis({ lerp: 0.105, smoothWheel: true });
+          lenis.on("scroll", ScrollTrigger.update);
+          gsap.ticker.add((t) => lenis.raf(t * 1000));
+          gsap.ticker.lagSmoothing(0);
+        }
+
+        gsap.from(".hero-stagger", {
+          y: 16,
+          duration: 0.65,
+          stagger: 0.06,
+          ease: "power3.out",
+          clearProps: "transform"
+        });
+
+        if (!ScrollTrigger) return;
+
+        const mm = gsap.matchMedia();
+        mm.add("(min-width: 1024px)", () => {
+          ScrollTrigger.create({
+            trigger: "#arch-pin",
+            start: "top top+=60",
+            end: "+=170%",
+            pin: true,
+            scrub: 0.5,
+            onUpdate: (self) => {
+              const p = self.progress;
+              if (p < 0.34) setPipelineStage(0);
+              else if (p < 0.68) setPipelineStage(1);
+              else setPipelineStage(2);
+            }
+          });
+        });
+      });
+    })();
   </script>
 </body>
 </html>
