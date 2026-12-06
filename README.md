@@ -10,10 +10,10 @@
   <a href="https://github.com/BlackOwl242/uxui-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackOwl242/uxui-studio/ci.yml?branch=main&style=flat-square&label=ci&labelColor=09090B" alt="CI Status" /></a>
   <a href="https://blackowl242.github.io/uxui-studio/"><img src="https://img.shields.io/badge/showcase-live%20demo-10B981?style=flat-square&labelColor=09090B" alt="Live Showcase" /></a>
   <a href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio"><img src="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio/badges/score.svg" alt="BlackOwl242/uxui-studio MCP server" /></a>
-  <img src="https://img.shields.io/badge/release-v1.3.0-27272A?style=flat-square&labelColor=09090B" alt="v1.3.0" />
+  <img src="https://img.shields.io/badge/release-v2.0.0-27272A?style=flat-square&labelColor=09090B" alt="v2.0.0" />
   <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/MCP-stdio%20server-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
-  <img src="https://img.shields.io/badge/skills-10-27272A?style=flat-square&labelColor=09090B" alt="10 skills" />
+  <img src="https://img.shields.io/badge/MCP-7%20stdio%20tools-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/skills-11-27272A?style=flat-square&labelColor=09090B" alt="11 skills" />
   <img src="https://img.shields.io/badge/rules-1%2C010%20across%20142%20topics-27272A?style=flat-square&labelColor=09090B" alt="1,010 rules" />
   <img src="https://img.shields.io/badge/dependencies-0-27272A?style=flat-square&labelColor=09090B" alt="Zero dependencies" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-27272A?style=flat-square&labelColor=09090B" alt="MIT License" /></a>
@@ -25,7 +25,7 @@
   <a href="#what-it-catches">Live Redline</a> ·
   <a href="#installation">Install &amp; MCP</a> ·
   <a href="#github-action">GitHub Action</a> ·
-  <a href="#whats-inside">10 skills</a> ·
+  <a href="#whats-inside">11 skills</a> ·
   <a href="#tiếng-việt">Tiếng Việt</a>
 </p>
 
@@ -90,9 +90,10 @@ Most prompt snippets stop at *"use clean modern styling."* UX/UI Studio gives yo
 - **Static + Live Browser DOM auditing (zero npm dependencies).** Static source scans catch bad hex values, missing `focus-visible` rings, `100vh` mobile traps, and sub-`16px` inputs across React, Vue, Svelte, Astro, CSS, Flutter, SwiftUI, and Compose. Point the same CLI at a running dev server (`localhost:3000`) and it attaches to your local Chrome or Edge over DevTools Protocol to measure real rendered pixels: `44×44pt` hit boxes, computed WCAG 2.1 contrast ratios, pinched nested border radii, unlabeled inputs, horizontal overflow, and cramped Vietnamese diacritic line-heights:
 
 ```bash
-npx github:BlackOwl242/uxui-studio init --preset saas --hooks                  # scaffold uxui-tokens.css, DESIGN.md & Stop hook
-npx github:BlackOwl242/uxui-studio audit ./src                                 # static source scan
-npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --annotate      # live DOM audit + 2x Retina redline PNG
+npx github:BlackOwl242/uxui-studio recommend "fintech checkout dark"           # BM25: deal 3 calibrated Material Systems + Reflex Gates
+npx github:BlackOwl242/uxui-studio init --preset linear-obsidian --hooks       # scaffold uxui-tokens.css (with color-scheme), DESIGN.md & Stop hook
+npx github:BlackOwl242/uxui-studio audit ./src                                 # 20-rule static Anti-Slop, Dark-Leak & Motion Craft scan
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full          # live interactive CDP: AI tells, dark leaks, button shift, 320px drift, 4x CPU lag, Slow 3G
 npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix        # 4-state Light/Dark x Mobile/Desktop Quad-Grid PNG
 npx github:BlackOwl242/uxui-studio audit ./src --sarif > ui.sarif              # GitHub Actions code scanning
 ```
@@ -166,7 +167,7 @@ npx skills add BlackOwl242/uxui-studio
 
 ### Zero-Dependency MCP Server (`uxui-studio mcp`)
 
-Expose `uxui_audit_live`, `uxui_audit_static`, `uxui_list_skills`, and `uxui_read_skill` directly to any MCP-compatible agent over `stdio` so it inspects its own live `localhost` renders automatically after editing CSS:
+Expose 7 MCP tools (`uxui_recommend_system`, `uxui_init_contract`, `uxui_audit_live`, `uxui_audit_matrix`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) directly to any MCP-compatible agent over `stdio` so it selects a calibrated Material System first and verifies its own live `localhost` renders automatically until every counter hits `0`:
 
 ```bash
 # Claude Code
@@ -190,7 +191,7 @@ Or add to `mcp_config.json` / `.cursor/mcp.json`:
 
 You can also view the **[BlackOwl242/uxui-studio MCP server listing on Glama](https://glama.ai/mcp/servers/BlackOwl242/uxui-studio)** to:
 
-- browse the server's tools (`uxui_audit_live`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) and check its quality score
+- browse all 7 server tools (`uxui_recommend_system`, `uxui_init_contract`, `uxui_audit_live`, `uxui_audit_matrix`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) and check its quality score
 - test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
@@ -227,7 +228,8 @@ Dumping a megabyte of design rules into a system prompt wrecks both latency and 
 
 | Skill | What your agent learns from it | Reference manual |
 |---|---|---|
-| [`uxui`](./skills/uxui/SKILL.md) | Master `/uxui` router, 4-phase build order, and core UI math cheatsheet | `master-cheatsheet-and-index.md` |
+| [`uxui`](./skills/uxui/SKILL.md) | Master `/uxui` router, 5-phase anti-slop workflow, BM25 Material lock, and core UI math cheatsheet | `master-cheatsheet-and-index.md` |
+| [`uxui-motion-and-craft`](./skills/uxui-motion-and-craft/SKILL.md) | Motion engineering (`ease-out`, `<300ms`, zero animation on shortcuts, pure CSS `linear()` springs, zero button click shift) and `/uxui break` stress testing | `motion-and-interaction-craft.md` |
 | [`uxui-laws-and-psychology`](./skills/uxui-laws-and-psychology/SKILL.md) | 14 UX laws (Fitts, Hick, Jakob, Miller `7±2`, Proximity, Von Restorff, Peak-End, Tesler, Doherty `<400ms`) and multi-state planning | `module-01-laws-and-glossary.md` *(15 topics)* |
 | [`uxui-grid-layout-spacing`](./skills/uxui-grid-layout-spacing/SKILL.md) | `4/8/12` column grids, `8pt` spacing, concentric radii, `375×812pt` iOS safe areas, stripping container clutter, bento grids, and 15 hero layouts | `module-02-grids-layouts-spacing.md` *(13 topics)* |
 | [`uxui-typography-and-color`](./skills/uxui-typography-and-color/SKILL.md) | Left-aligned readability, vetted UI fonts, `i18n` diacritic/CJK/RTL rules, Three-Ink hierarchy, `60-30-10` color balance, and `#121212 -> #383838` dark mode | `module-03-typography.md` · `module-04-color-and-dark-mode.md` *(15 topics)* |
@@ -246,7 +248,7 @@ Nhờ AI dựng giao diện thì nhanh, nhưng gần như lần nào mở trình
 
 Designer cứng tay không sửa những chỗ đó bằng cảm tính. Họ làm theo con số và nguyên tắc rõ ràng: góc bo đồng tâm (`R_ngoài = R_trong + padding`), nhịp khoảng cách `8pt`, mỗi màn hình chỉ giữ một nút chính tô đặc, chữ nội dung căn trái trong khoảng `45–75` ký tự với ba sắc độ chữ tách bạch, vùng chạm tối thiểu `44pt`, và chế độ tối nâng lớp bằng độ sáng bề mặt (`#121212` -> `#1E1E1E` -> `#2C2C2C`) thay vì đổ bóng đen lên nền `#000000`.
 
-**UX/UI Studio** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ viết bằng TypeScript thuần không phụ thuộc thư viện ngoài, gồm 10 skill, `1.010` quy tắc thực chiến trải trên `142` chủ đề thiết kế (song ngữ Anh - Việt, hỗ trợ sẵn Tiếng Việt, Anh, Nhật/Hàn/Trung, Đức/Pháp và RTL), đi kèm trình kiểm tra 2 tầng: quét mã nguồn tĩnh và mở thẳng trình duyệt ẩn đo pixel thật trên `localhost` (đo hộp chạm `44×44pt`, tính độ tương phản WCAG thực tế, bắt góc bo lệch tâm và phát hiện cắt dấu tiếng Việt).
+**UX/UI Studio v2.0** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ viết bằng TypeScript thuần không phụ thuộc thư viện ngoài, gồm **11 skill** (bổ sung `uxui-motion-and-craft` & `/uxui break`), bộ tìm kiếm **BM25 Design Intelligence** trên **16 hệ chất liệu không AI slop**, **20 cổng phản xạ quét tĩnh** và trình kiểm định tương tác thực tế trên Chrome CDP (`--full` & `--matrix`: đo AI tells, rò nền trắng dark mode, nút giật ngang khi click, tràn ngang `320px`, bóp `4× CPU` bắt lag, giả lập `Slow 3G` bắt FOUC và đo tương phản pixel thật trên kính mờ/ảnh).
 
 ### Cài đặt 1 dòng cho mọi công cụ
 
@@ -279,7 +281,7 @@ Bạn không cần nhớ tên từng skill lẻ. Gõ `/uxui` trước yêu cầu
 
 ```bash
 npm run build                                    # compile src/*.ts -> dist/*.mjs (zero dependencies)
-npm run validate                                 # check plugin.json, 10 SKILL.md headers, and links
+npm run validate                                 # check plugin.json, 11 SKILL.md headers, and links
 npm run doctor                                   # inspect detected agents and local headless browser
 npm run audit:ui -- ./src                        # static source scan
 npm run audit:ui -- http://localhost:3000        # live Chromium CDP pixel & WCAG contrast audit

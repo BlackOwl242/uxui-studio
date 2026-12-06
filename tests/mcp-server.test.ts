@@ -55,10 +55,12 @@ test("MCP server handles newline-delimited JSON-RPC, exposes 5 tools, and blocks
     .map((l) => JSON.parse(l));
 
   assert.equal(lines.length, 4);
-  assert.equal(lines[0].result.serverInfo.version, "1.3.0");
+  assert.equal(lines[0].result.serverInfo.version, "2.0.0");
 
   const toolNames = lines[1].result.tools.map((t: { name: string }) => t.name);
   assert.deepEqual(toolNames, [
+    "uxui_recommend_system",
+    "uxui_init_contract",
     "uxui_audit_live",
     "uxui_audit_matrix",
     "uxui_audit_static",
@@ -70,7 +72,7 @@ test("MCP server handles newline-delimited JSON-RPC, exposes 5 tools, and blocks
     name: string;
     description: string;
   }>;
-  assert.equal(skills.length, 10);
+  assert.equal(skills.length, 11);
   assert.ok(skills.every((s) => s.description.length > 20));
 
   // Path traversal attempt must return isError: true

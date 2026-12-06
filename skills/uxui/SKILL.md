@@ -1,79 +1,88 @@
 ---
 name: uxui
 description: >-
-  Master UX/UI command (/uxui) and end-to-end Senior Product Design & Frontend Engineering orchestrator. Automatically routes and chains all specialist UX/UI modules across UX psychology laws, 4/8/12 grids, 4pt/8pt spacing, concentric radii, typography, Three-Ink & Dark Mode color systems, buttons/cards/icons, navigation & UI patterns, forms/empty/loading states, UX writing, Figma effects, design systems, and 6-point QA polish. Also triggered explicitly by /uxui.
+  Master UX/UI command (/uxui) and end-to-end Senior Product Design & Frontend Engineering orchestrator. Combines BM25 Design Intelligence (16 calibrated Material Systems), Anti-Slop Reflex Gates, 3-Direction exploration, Emil Kowalski motion craft, and live interactive Chromium CDP auditing (AI tells, dark leaks, button shift, 320px mobile drift, 4x CPU lag, Slow-3G flash, 4-state matrix). Also triggered explicitly by /uxui.
 ---
 
-# `/uxui` — Master UX/UI Orchestrator & Command Router
+# `/uxui` — Master UX/UI Orchestrator & Anti-Slop Design Engine
 
 ## Overview
-Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio skill suite. Users never need to invoke individual sub-skills manually: whenever `/uxui` is invoked (or any broad UI/UX design, frontend build, redesign, or review task begins), inspect the task surface and **automatically load the matching specialist skill(s)** from the routing table below before designing or editing code.
+Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio v2.0 suite. Every UI build, redesign, or audit follows a strict **anti-slop, browser-verified engineering loop**: lock a domain-matched Material System first, enforce Reflex Gates and motion craft while building, and verify **`0` defects** in headless Chrome CDP before ever claiming done.
 
 ---
 
-## Sub-Command Shortcuts (Optional)
+## Sub-Command Shortcuts
 
-- **`/uxui` (with any design/build prompt)**: Full 4-Phase Senior Orchestration — automatically chains the relevant specialist skills below.
-- **`/uxui audit [target]`**: Load `../uxui-clean-polish-qa/SKILL.md` + run static source checks (`audit <dir>`) AND/OR live headless browser pixel checks (`audit <http://localhost:port>` or `audit <file.html> --live`) to measure real `44pt` touch boxes, WCAG contrast ratios, concentric radii, and overflow.
-- **`/uxui redesign [target]`**: Load `../uxui-redesign-figma-systems/SKILL.md` + `../uxui-clean-polish-qa/SKILL.md` to execute a structural `Before -> After` transformation.
-- **`/uxui system [target]`**: Load `../uxui-redesign-figma-systems/SKILL.md` + `../uxui-typography-and-color/SKILL.md` + `../uxui-components-buttons-cards/SKILL.md` to architect Semantic Design Tokens and core components.
-- **`/uxui copy [target]`**: Load `../uxui-forms-states-uxwriting/SKILL.md` to rewrite labels, buttons, empty states, dialogs, and error messages (`Bad -> Good -> Great`).
+- **`/uxui <brief>`**: Full 5-Phase Anti-Slop Orchestration (BM25 Material Lock -> Architecture -> Craft -> Live Interactive CDP Verification -> `0`-defect receipt).
+- **`/uxui recommend <industry / vibe>`**: Run `uxui-studio recommend "<query>"` (or MCP `uxui_recommend_system`) to deal **3 distinct Material/Theme directions** + 5 Form Questions + Macrostructure plan before writing UI code.
+- **`/uxui audit [target]`**: Run static Anti-Slop Reflex scan + live interactive Chromium CDP audit (`--full` or `--matrix`) covering WCAG/pixel contrast, AI tells, dark-mode leaks, button click shifts, 320px mobile overflow, 4x CPU lag, and Slow 3G hydration flashes.
+- **`/uxui fix-ai-tells` / `/uxui fix-dark-leaks` / `/uxui fix-buttons` / `/uxui fix-mobile` / `/uxui fix-lag` / `/uxui fix-3g`**: Focused repair loop (`measure -> fix -> re-measure until counter hits 0`).
+- **`/uxui redesign [target]`**: Structural `Before -> After` transformation eliminating AI-slop defaults and nested card soup.
+- **`/uxui break [target]`**: Load `../uxui-motion-and-craft/SKILL.md` and stress-test the UI against extreme strings, 320px width, dark mode, slow 3G, and empty/overflow edge cases.
+- **`/uxui system [target]`**: Scaffold calibrated light/dark tokens (`uxui-tokens.css` with `color-scheme`) and `DESIGN.md` via `uxui-studio init --preset <material-id> --hooks`.
+- **`/uxui copy [target]`**: Load `../uxui-forms-states-uxwriting/SKILL.md` to rewrite robotic labels, AI buzzwords, empty states, and errors (`Bad -> Good -> Great`).
 
 ---
 
 ## Automatic Specialist Routing Table
 
-Read the `SKILL.md` (and on-demand `references/*.md` when deep specs or examples are needed) for every domain touched by the user's request:
-
 | Surface / Design Domain | Specialist Skill to Load | Deep Specification Manual (`references/`) |
 |---|---|---|
-| UX psychology, 14 UX laws, multi-state thinking, UI component taxonomy | `../uxui-laws-and-psychology/SKILL.md` | `module-01-laws-and-glossary.md` |
-| Responsive 4/8/12 grids, `4pt/8pt` spacing, iOS/Mobile pixel specs, containers, image layouts, Hero sections | `../uxui-grid-layout-spacing/SKILL.md` | `module-02-grids-layouts-spacing.md` |
-| Font pairing, Modular Type Scale, left-alignment, Three-Ink text colors, `60-30-10` palettes, Dark Mode elevation | `../uxui-typography-and-color/SKILL.md` | `module-03-typography.md` · `module-04-color-and-dark-mode.md` |
-| Button anatomy/sizes/states, `44×44pt` touch targets, Segmented Controls, Icon consistency, UI Cards | `../uxui-components-buttons-cards/SKILL.md` | `module-05-core-components.md` |
-| Topbars, Mega Menus, SaaS Sidebars, Bottom Tab Bars, Search UX, Pattern choices (Modal vs Sheet, Grid vs Carousel, Dropdown vs Radio) | `../uxui-navigation-and-patterns/SKILL.md` | `module-06-navigation-search-patterns.md` |
-| Single-column Forms, Input Field specs, Settings screens, Empty States, Loading Skeletons, UX Writing (`Bad -> Good -> Great`) | `../uxui-forms-states-uxwriting/SKILL.md` | `module-07-forms-and-states.md` · `module-08-ux-writing.md` |
-| Clean UI polish, Do's & Don'ts, Squint Test, pre-handoff QA audit, automated codebase token scanner | `../uxui-clean-polish-qa/SKILL.md` | `module-09-clean-ui-qa-checklist.md` |
-| Full `Before vs After` screen redesigns, Figma blur/glow/3D glass recipes, Design Systems, 2026 UI styles | `../uxui-redesign-figma-systems/SKILL.md` | `module-10-redesign-case-studies.md` · `module-11-figma-systems-trends.md` |
-| Senior UX/UI Portfolio, outcome-driven Case Studies, Free vs Paid tool stacks, 150+ resource websites | `../uxui-portfolio-and-resources/SKILL.md` | `module-12-portfolio-and-resources.md` |
+| UX psychology, 14 UX laws, multi-state thinking, component taxonomy | `../uxui-laws-and-psychology/SKILL.md` | `module-01-laws-and-glossary.md` |
+| Responsive 4/8/12 grids, `4pt/8pt` spacing, mobile redlines, anti-over-containerization | `../uxui-grid-layout-spacing/SKILL.md` | `module-02-grids-layouts-spacing.md` |
+| Single-family typography, Three-Ink hierarchy, `60-30-10`, Dark Mode luminance, VI/CJK i18n | `../uxui-typography-and-color/SKILL.md` | `module-03-typography.md` · `module-04-color-and-dark-mode.md` |
+| Buttons, `44×44pt` touch targets, Segmented Controls, Icon consistency, Cards | `../uxui-components-buttons-cards/SKILL.md` | `module-05-core-components.md` |
+| Topbars, Sidebars, Bottom Navs, Search UX, Pattern matrices (Modal vs Sheet) | `../uxui-navigation-and-patterns/SKILL.md` | `module-06-navigation-search-patterns.md` |
+| Forms, `>= 16px` zero-zoom inputs, Empty/Loading states, UX Writing | `../uxui-forms-states-uxwriting/SKILL.md` | `module-07-forms-and-states.md` · `module-08-ux-writing.md` |
+| **Motion craft, `ease-out`, `< 300ms`, CSS `linear()` springs, zero button shift, `/uxui break`** | `../uxui-motion-and-craft/SKILL.md` | `motion-and-interaction-craft.md` |
+| Clean UI polish, Anti-Slop Reflex Gates, 6-Point QA, Interactive CDP Audit | `../uxui-clean-polish-qa/SKILL.md` | `module-09-clean-ui-qa-checklist.md` |
+| Full `Before -> After` redesigns, Figma effects, Design Systems, Clipped Glass | `../uxui-redesign-figma-systems/SKILL.md` | `module-10-redesign-case-studies.md` · `module-11-figma-systems-trends.md` |
+| Outcome-driven Case Studies, Portfolio structure, 150+ vetted resources | `../uxui-portfolio-and-resources/SKILL.md` | `module-12-portfolio-and-resources.md` |
 
-For consolidated cross-domain mathematical formulas and master specification matrices, load [master-cheatsheet-and-index.md](./references/master-cheatsheet-and-index.md).
+Consolidated cross-domain formulas: [master-cheatsheet-and-index.md](./references/master-cheatsheet-and-index.md).
 
 ---
 
-## Mandatory 4-Phase Senior Execution Workflow
+## Mandatory 5-Phase Anti-Slop Execution Workflow
 
-### Phase 1: State Matrix & Pattern Architecture (Before Styling)
-1. **Design Every State**: Enumerate `Empty` (`Context + Direction + Primary CTA`), `Loading` (`Skeleton <3s`, `Progress % >3s`, `Optimistic UI` for micro-taps), `Populated` (tested with realistic messy data, never `Lorem ipsum`), `Error` (`What happened + Why + Recovery CTA`), and `Success`.
-2. **Select the Right Structural Pattern**:
-   - `<= 5` mutually exclusive options -> **Radio / Cards / Segmented Control** (never hide behind a Dropdown).
-   - Compare items simultaneously -> **Grid**; sequential discovery -> **Carousel** (with `15–20%` next-card peek).
-   - Blocking destructive decision -> **Modal**; contextual mobile multi-option menu -> **Bottom Sheet**.
+### Phase 0: Lock Aesthetic Material & 3-Direction Brief (BEFORE Writing Code!)
+Never let default LLM weights generate generic dark-purple SaaS templates:
+1. Run `uxui-studio recommend "<product + industry + vibe>"` (or MCP `uxui_recommend_system`) to retrieve **3 calibrated Material Systems** from the 16-system BM25 catalog.
+2. Answer the **5 Form Questions**: (1) Narrative Role, (2) Viewing Distance/Device, (3) Visual Temperature, (4) Content Capacity, (5) Structural Motif.
+3. For new pages/apps, commit to **1 Material System** (or present the 3 distinct directions for user sign-off when greenfield direction is open) and lock tokens in `DESIGN.md` + `uxui-tokens.css` (always including `color-scheme: light dark` / `color-scheme: dark`).
 
-### Phase 2: Spatial Math, Grid & Hierarchy
-1. Lock responsive grids (`Mobile: 4-col, 16px margin, 16px gutter` · `Tablet: 8-col, 32px margin, 24px gutter` · `Desktop: 12-col, auto margin, 24px gutter`).
-2. Enforce strict **`4pt / 8pt` spacing tokens** (`4, 8, 12, 16, 24, 32, 48, 64px`) and **Internal Padding <= External Margin**.
-3. Enforce **Concentric Corner Radius** on nested elements: `R_outer = R_inner + Padding` (`24px = 16px + 8px`).
-4. Eliminate over-containerization — group with proximity and whitespace before reaching for borders or nested boxes.
+### Phase 1: Anti-Slop Reflex Gates (Zero-Tolerance Bans)
+Reject and rewrite immediately if your draft contains ANY of these AI tells:
+1. **Copy Slop**: `"Elevate your workflow"`, `"Revolutionize"`, `"Seamless AI collaboration"`, `"Supercharge"`, `"Unlock the power"`, `"Next-generation platform"`. Write concrete, grounded product facts.
+2. **Gradient & Glow Slop**: Purple/indigo `bg-clip-text` headlines or floating decorative `blur-3xl rounded-full` neon orbs.
+3. **Card-Grid Monotony**: Repeating `3-equal-column` icon + bold title + 2-line description feature boxes. Vary macrostructure per section (live interactive app window, flush 1px blueprint grid, specification split-table, asymmetric media plate, single-column focused flow).
+4. **Eyebrow & Font Chaos**: Gluing an `ALL CAPS` pill/eyebrow above every heading (cap eyebrows at `<= ceil(sections / 3)`), coloring a single word in a headline arbitrarily, or mixing multiple UI fonts/monospace pills inside prose. Commit to **ONE unified UI typeface** (with full Vietnamese/Latin glyphs: `Inter`, `Plus Jakarta Sans`, `Be Vietnam Pro`, `Public Sans`) and reserve monospace strictly for literal code blocks.
+5. **Fake `<div>` / `<rect>` Programmer Art**: Never draw crude boxes to fake product screenshots or charts. Render realistic, complete UI chrome in the exact same typography or real high-resolution photography with `clip-path: inset(0 round R)` progressive linear blur.
 
-### Phase 3: Typography, Color, Materiality & Visual Craft
-1. Limit to **1–2 expressive typefaces** (e.g. `Plus Jakarta Sans`, `Inter Tight`, `Geist`, `Bricolage Grotesque`) and **2–3 weights** (`400, 500, 600–700`), body line-height `1.4–1.6`, left-aligned multi-line text, and `Title Case` / `Sentence case` (never multi-word `ALL CAPS`).
-2. **Match Surface Palette to Product Soul (Avoid Default Hacker-Black Wireframes)**:
-   - Consumer, e-commerce, travel, booking, health, and editorial apps default to **airy tactile light surfaces**: crisp `#FFFFFF` cards over a soft `#F5F6F8` / `#F6F5F2` canvas with whisper-soft diffused elevation (`0 12px 32px -8px rgba(15,23,42,0.07), 0 2px 6px rgba(15,23,42,0.03)`) and borderless soft-fill pills (`#F2F4F7`) instead of harsh `1px` wireframe borders around every element.
-   - Dark Mode interfaces (media players, pro studios, sleek fintech) use **progressive surface luminance** (`#121318` -> `#1A1C23` -> `#242731`), subtle `inset 0 1px 0 rgba(255,255,255,0.08)` top specular rims, and frosted `backdrop-filter: blur(20px)` overlays — never pure `#000000` or flat dead gray boxes.
-3. **Real Photography & Seamless Progressive Blur (Ban Crude SVG Fake Art)**:
-   - **Never** draw crude geometric `<svg>` rectangles/circles to fake product, portrait, food, or architectural photography. Use real, high-resolution, cohesively graded photography (`object-fit: cover`), studio product cutouts on `#F5F5F7` tiles, or pure typographic/data compositions when no imagery applies.
-   - Let hero/card photography bleed edge-to-edge inside concentric rounded frames (`24–32px`). When placing text over imagery, apply **seamless progressive linear blur** (`backdrop-filter: blur(24px)` masked with `linear-gradient(to top, black 45%, transparent)`) + smooth dark gradient scrim, with translucent frosted glass icon pills (`<`, `♡`, `Share`, `★ 4.9`).
-   - **Prevent Browser `backdrop-filter` Corner Bleed**: In Blink/WebKit, `backdrop-filter` + `mask-image` inside `overflow: hidden; border-radius: R` bleeds square corner artifacts. Always isolate the inner clipped container with `clip-path: inset(0 round <R>)` (keeping `box-shadow` on an outer wrapper) and size bottom-corner buttons concentrically (`R_button = R_card - padding`, never a `999px` pill jammed into a `24–28px` corner).
-4. **Component & Conversion Polish**:
-   - Enforce **1 Filled Primary CTA per viewport**, `>= 44×44px` tap targets, and verb-first microcopy (`Save changes`, `Buy Now` — never `OK` / `Yes` / `No`).
-   - Replace `<select>` dropdowns (`<= 6–8` options) with **visual color swatches** (with outer focus/active ring) and **1-tap pill chips**.
-   - Strip `.00` noise on whole prices (`$1,199` not `$1,199.00`), place sale price first (`$55` ~~`$79`~~ + `30% off` pill), collapse 5 yellow stars into `★ 4.8 (1,204)`, and break dense spec paragraphs into scannable 3–4 column metric strips.
+### Phase 2: Spatial Math, State Matrix & Anti-Over-Containerization
+1. Design all **5 states** upfront (`Empty`, `Loading`, `Populated`, `Error`, `Success`).
+2. Enforce `4pt / 8pt` spacing, `R_inner = max(0, R_outer - Padding)`, `padding >= internal gap`, and single-axis left alignment.
+3. **Space, Not Nested Boxes**: Strip outer wrapper borders whenever `24–32px` whitespace or a single `1px` structural hairline separates groups cleanly.
+4. Enforce **1 Filled Primary CTA per viewport**, `>= 44×44px` tap targets, and `>= 16px` mobile inputs with persistent top labels.
 
-### Phase 4: 6-Point Pre-Handoff Verification Gate
-1. **Squint Test**: Unmistakable #1 focal CTA and clear visual groups at 50% blur.
-2. **Single-Axis Alignment**: Clean vertical left alignment rail (or `inline-start` logical rail in RTL) across headings, cards, inputs, and actions.
-3. **Concentric Corners & Rhythm**: Zero pinched corners, zero arbitrary pixel spacing.
-4. **Contrast & Dark Mode**: Body text `>= 4.5:1`, input borders `>= 3.0:1`, dark elevation via lighter overlays.
-5. **Icon & State Completeness**: Single icon family/stroke, all 6 interactive states (`Default, Hover, Active, Focus, Loading, Disabled`).
-6. **Multilingual (`i18n`) & Multi-Stack Check**: Verify UI copy matches the user's target language naturally (VI, EN, JA, KO, ZH, DE, FR, ES, AR...), handles `+35%` text expansion without button/tab clipping, prevents Vietnamese/diacritic line-height clipping, and maps tokens cleanly to the active tech stack (`React/TSX`, `Vue`, `Svelte`, `HTML/CSS`, `Tailwind`, `Flutter/Dart`, `SwiftUI`, `Jetpack Compose`, or `Figma`). For web/mobile codebases, run `node ../uxui-clean-polish-qa/scripts/audit_ui_tokens.mjs <target-path>`.
+### Phase 3: Interaction Physics & Motion Craft
+Load `../uxui-motion-and-craft/SKILL.md`:
+1. Entrances use `ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) in `120–260ms`; **zero** `ease-in` entrances, **zero** `transition-all`, **zero** animations on keyboard shortcuts or high-frequency loops.
+2. Lock button widths across `Idle -> Loading -> Done` states (`0px` horizontal sibling shift).
+3. Replace trivial Framer Motion `whileHover`/`whileTap` imports with `0 KB` CSS `linear()` springs; wrap hover styles in `@media (hover: hover)`.
+
+### Phase 4: Closed-Loop Live Browser Verification (`Measure -> Fix -> Re-Measure -> 0`)
+**NEVER claim a UI task is finished on prompt guesswork alone.** Run the real static + headless Chromium CDP inspector and loop fixes until every counter hits `0`:
+
+```bash
+# 1. Static Anti-Slop + Token + Motion scan (20 rules)
+npx github:BlackOwl242/uxui-studio audit ./src
+
+# 2. Full Live Interactive Chrome CDP Audit (WCAG + Pixel Contrast + AI Tells + Dark Leaks + Button Shift + 320px Mobile Drift + 4x CPU Lag + Slow 3G)
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full --annotate uxui-redline.png
+
+# 3. 4-State Retina Matrix Proof Sheet (Mobile/Desktop x Light/Dark + Keyboard Tab)
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix uxui-matrix.png
+```
+
+Report a crisp **`Before -> After` Verification Receipt** showing every defect category brought to `0`.

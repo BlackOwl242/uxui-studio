@@ -5,6 +5,15 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  buildAuditReceipt,
+  runAiTellsDomPass,
+  runButtonShiftPass,
+  runCpuLagPass,
+  runDarkLeaksDomPass,
+  runMobileDriftPass,
+  runSlow3gFlashPass
+} from "./live-interactive-checks.ts";
 import type {
   AuditFinding,
   AuditReport,
@@ -1397,6 +1406,71 @@ export async function runLiveDomAudit(
       checkKeyboardFocus
     );
 
+    const extraFindings: AuditFinding[] = [];
+    const tagExtra = (
+      list: Array<Omit<AuditFinding, "source" | "location">>,
+      vpName = viewport.name,
+      t: ThemeMode = theme
+    ): void => {
+      for (const item of list) {
+        extraFindings.push({
+          ...item,
+          source: "live-dom",
+          location: rawTarget,
+          theme: t,
+          viewportName: vpName
+        });
+      }
+    };
+
+    if (opts.fullChecks || opts.checkAiTells) {
+      tagExtra(await runAiTellsDomPass(client));
+    }
+    if (opts.fullChecks || opts.checkDarkLeaks) {
+      if (theme !== "dark") {
+        await client.send("Emulation.setEmulatedMedia", {
+          features: [{ name: "prefers-color-scheme", value: "dark" }]
+        });
+        await client.send("Runtime.evaluate", {
+          expression: buildThemeSwitchScript("dark"),
+          returnByValue: true
+        });
+        await new Promise((r) => setTimeout(r, 120));
+        tagExtra(await runDarkLeaksDomPass(client, "dark"), viewport.name, "dark");
+        await client.send("Emulation.setEmulatedMedia", {
+          features: [{ name: "prefers-color-scheme", value: theme }]
+        });
+        await client.send("Runtime.evaluate", {
+          expression: buildThemeSwitchScript(theme),
+          returnByValue: true
+        });
+        await new Promise((r) => setTimeout(r, 100));
+      } else {
+        tagExtra(await runDarkLeaksDomPass(client, "dark"), viewport.name, "dark");
+      }
+    }
+    if (opts.fullChecks || opts.checkButtons) {
+      tagExtra(await runButtonShiftPass(client));
+    }
+    if (opts.fullChecks || opts.checkMobile) {
+      tagExtra(await runMobileDriftPass(client), "mobile-320x667", theme);
+      await client.send("Emulation.setDeviceMetricsOverride", {
+        width: viewport.width,
+        height: viewport.height,
+        deviceScaleFactor: 2,
+        mobile: viewportMode === "mobile"
+      });
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    if (opts.fullChecks || opts.checkLag) {
+      tagExtra(await runCpuLagPass(client));
+    }
+    if (opts.fullChecks || opts.checkSlow3g) {
+      tagExtra(await runSlow3gFlashPass(client, targetUrl, theme));
+    }
+
+    const allFindings = [...findings, ...extraFindings];
+
     let savedScreenshot: string | undefined;
     if (opts.screenshotPath) {
       const absShot = path.resolve(cwd, opts.screenshotPath);
@@ -1415,7 +1489,7 @@ export async function runLiveDomAudit(
       const absAnn = path.resolve(cwd, opts.annotatePath);
       fs.mkdirSync(path.dirname(absAnn), { recursive: true });
       await client.send("Runtime.evaluate", {
-        expression: buildRedlineOverlayScript(findings, viewport, elementCount, theme),
+        expression: buildRedlineOverlayScript(allFindings, viewport, elementCount, theme),
         returnByValue: true
       });
       await new Promise((r) => setTimeout(r, 90));
@@ -1435,9 +1509,10 @@ export async function runLiveDomAudit(
       theme,
       scannedCount: elementCount,
       durationMs: Date.now() - started,
+      receipt: buildAuditReceipt(allFindings),
       ...(savedScreenshot ? { screenshotPath: savedScreenshot } : {}),
       ...(savedAnnotated ? { annotatedPath: savedAnnotated } : {}),
-      findings
+      findings: allFindings
     };
   });
 }
@@ -1620,6 +1695,64 @@ export async function runMatrixAudit(
         checkFocus
       );
 
+      if (opts.fullChecks || opts.checkAiTells) {
+        if (spec.cell === "desktop-light") {
+          const extra = await runAiTellsDomPass(client);
+          for (const item of extra) {
+            findings.push({
+              ...item,
+              source: "live-dom",
+              location: rawTarget,
+              theme: spec.theme,
+              viewportName: spec.viewport.name
+            });
+          }
+        }
+      }
+      if ((opts.fullChecks || opts.checkDarkLeaks) && spec.cell === "desktop-dark") {
+        const extra = await runDarkLeaksDomPass(client, "dark");
+        for (const item of extra) {
+          findings.push({
+            ...item,
+            source: "live-dom",
+            location: rawTarget,
+            theme: "dark",
+            viewportName: spec.viewport.name
+          });
+        }
+      }
+      if ((opts.fullChecks || opts.checkButtons) && spec.cell === "desktop-light") {
+        const extra = await runButtonShiftPass(client);
+        for (const item of extra) {
+          findings.push({
+            ...item,
+            source: "live-dom",
+            location: rawTarget,
+            theme: spec.theme,
+            viewportName: spec.viewport.name
+          });
+        }
+      }
+      if ((opts.fullChecks || opts.checkMobile) && spec.cell === "mobile-light") {
+        const extra = await runMobileDriftPass(client);
+        for (const item of extra) {
+          findings.push({
+            ...item,
+            source: "live-dom",
+            location: rawTarget,
+            theme: spec.theme,
+            viewportName: "mobile-320x667"
+          });
+        }
+        await client.send("Emulation.setDeviceMetricsOverride", {
+          width: spec.viewport.width,
+          height: spec.viewport.height,
+          deviceScaleFactor: 2,
+          mobile: spec.isMobile
+        });
+        await new Promise((r) => setTimeout(r, 80));
+      }
+
       cells.push({
         cell: spec.cell,
         viewport: spec.viewport,
@@ -1693,6 +1826,7 @@ export async function runMatrixAudit(
       totalFindings: allFindings.length,
       errorCount: allFindings.filter((f) => f.severity === "ERROR").length,
       warnCount: allFindings.filter((f) => f.severity === "WARN").length,
+      receipt: buildAuditReceipt(allFindings),
       ...(savedQuad ? { quadImagePath: savedQuad } : {}),
       cells
     };

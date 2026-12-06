@@ -1,148 +1,24 @@
 // Generated from src/init.ts — do not edit directly.
 import fs from "node:fs";
 import path from "node:path";
-                                             
+import { getMaterialById, MATERIAL_SYSTEMS } from "./design-intelligence.mjs";
+                                                             
 
-                      
-                
-               
-                      
-                   
-                   
-                   
-                   
-                   
-                    
-                    
-                    
-                      
-                        
-                  
-                  
-                  
-                  
-                   
-                   
-                   
-                     
-                       
-                     
-                  
- 
-
-const PRESETS                                 = {
-  saas: {
-    title: "Precision B2B SaaS",
-    vibe: "Crisp neutral hierarchy, high information density, calm slate ink, tactile 1px borders.",
-    fontDisplay: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
-    fontBody: "'Inter', system-ui, -apple-system, sans-serif",
-    fontMono: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
-    lightBg0: "#F8FAFC",
-    lightBg1: "#FFFFFF",
-    lightBg2: "#F1F5F9",
-    lightInk1: "#0F172A",
-    lightInk2: "#475569",
-    lightInk3: "#64748B",
-    lightAccent: "#0F172A",
-    lightAccentFg: "#FFFFFF",
-    darkBg0: "#121215",
-    darkBg1: "#18181D",
-    darkBg2: "#222229",
-    darkBg3: "#2C2C35",
-    darkInk1: "#F8FAFC",
-    darkInk2: "#CBD5E1",
-    darkInk3: "#94A3B8",
-    darkAccent: "#34D399",
-    darkAccentFg: "#09090B",
-    radiusCard: "16px",
-    padCard: "20px"
-  },
-  editorial: {
-    title: "Editorial & Studio",
-    vibe: "High typographic contrast, warm paper surfaces, restrained ink accents, gallery breathing room.",
-    fontDisplay: "'Instrument Serif', 'Playfair Display', Georgia, serif",
-    fontBody: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
-    fontMono: "'JetBrains Mono', ui-monospace, monospace",
-    lightBg0: "#FAF8F5",
-    lightBg1: "#FFFFFF",
-    lightBg2: "#F3EFEA",
-    lightInk1: "#1C1917",
-    lightInk2: "#57534E",
-    lightInk3: "#78716C",
-    lightAccent: "#1C1917",
-    lightAccentFg: "#FAF8F5",
-    darkBg0: "#141312",
-    darkBg1: "#1C1A18",
-    darkBg2: "#262320",
-    darkBg3: "#302C28",
-    darkInk1: "#F5F5F4",
-    darkInk2: "#D6D3D1",
-    darkInk3: "#A8A29E",
-    darkAccent: "#F5F5F4",
-    darkAccentFg: "#141312",
-    radiusCard: "20px",
-    padCard: "24px"
-  },
-  minimal: {
-    title: "Monochrome Minimal",
-    vibe: "Zero decorative chrome, flat hairline bento geometry, strict Three-Ink zinc scale.",
-    fontDisplay: "'Geist', 'Inter', system-ui, sans-serif",
-    fontBody: "'Geist', 'Inter', system-ui, sans-serif",
-    fontMono: "'Geist Mono', ui-monospace, monospace",
-    lightBg0: "#FAFAFA",
-    lightBg1: "#FFFFFF",
-    lightBg2: "#F4F4F5",
-    lightInk1: "#18181B",
-    lightInk2: "#52525B",
-    lightInk3: "#71717A",
-    lightAccent: "#18181B",
-    lightAccentFg: "#FFFFFF",
-    darkBg0: "#121212",
-    darkBg1: "#1A1A1A",
-    darkBg2: "#242424",
-    darkBg3: "#2E2E2E",
-    darkInk1: "#FAFAFA",
-    darkInk2: "#D4D4D8",
-    darkInk3: "#A1A1AA",
-    darkAccent: "#FAFAFA",
-    darkAccentFg: "#121212",
-    radiusCard: "12px",
-    padCard: "16px"
-  },
-  warm: {
-    title: "Warm Consumer Craft",
-    vibe: "Approachable tactile surfaces, organic radii, terracotta accent, generous mobile touch zones.",
-    fontDisplay: "'Plus Jakarta Sans', system-ui, sans-serif",
-    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-    fontMono: "'JetBrains Mono', ui-monospace, monospace",
-    lightBg0: "#FDFBF7",
-    lightBg1: "#FFFFFF",
-    lightBg2: "#F5F0E6",
-    lightInk1: "#1F1D1A",
-    lightInk2: "#5C564E",
-    lightInk3: "#7A7267",
-    lightAccent: "#C2410C",
-    lightAccentFg: "#FFFFFF",
-    darkBg0: "#141210",
-    darkBg1: "#1D1A17",
-    darkBg2: "#27231F",
-    darkBg3: "#332E29",
-    darkInk1: "#FAF7F2",
-    darkInk2: "#D6CFC7",
-    darkInk3: "#A69E94",
-    darkAccent: "#FB923C",
-    darkAccentFg: "#141210",
-    radiusCard: "24px",
-    padCard: "20px"
-  }
-};
+const VALID_PRESETS = new Set        ([
+  "saas",
+  "editorial",
+  "minimal",
+  "warm",
+  ...MATERIAL_SYSTEMS.map((m) => m.id)
+]);
 
 export function parsePreset(raw         )             {
   const v = (raw || "saas").trim().toLowerCase();
-  if (v === "saas" || v === "editorial" || v === "minimal" || v === "warm") {
-    return v;
+  if (VALID_PRESETS.has(v)) {
+    return v              ;
   }
-  throw new Error(`Unknown preset "${raw}". Available presets: saas, editorial, minimal, warm`);
+  const available = Array.from(VALID_PRESETS).join(", ");
+  throw new Error(`Unknown preset "${raw}". Available presets: ${available}`);
 }
 
                                      
@@ -157,14 +33,17 @@ export function parsePreset(raw         )             {
                      
                          
                          
+                         
  
 
-function buildTokensCss(presetName            , spec            )         {
-  return `/* Generated by UX/UI Studio (preset: ${presetName} — ${spec.title}) */
-/* Three-Ink Hierarchy + Progressive Dark Surface Elevation + Concentric Radii */
+function buildTokensCss(presetName            , spec                )         {
+  return `/* Generated by UX/UI Studio v2.0 (preset: ${presetName} -> ${spec.name}) */
+/* Three-Ink Hierarchy + Progressive Dark Surface Elevation + Concentric Radii + color-scheme */
 
 :root {
-  /* Typography */
+  color-scheme: light;
+
+  /* Typography (Unified family with full Vietnamese + Latin glyph coverage) */
   --font-display: ${spec.fontDisplay};
   --font-sans: ${spec.fontBody};
   --font-mono: ${spec.fontMono};
@@ -203,6 +82,10 @@ function buildTokensCss(presetName            , spec            )         {
   --radius-control: 10px;
   --radius-pill: 9999px;
 
+  /* Motion Craft (Emil Kowalski sub-300ms ease-out + pure CSS linear spring) */
+  --ease-ui: ${spec.motionSpec.curve};
+  --duration-micro: ${spec.motionSpec.microMs};
+
   /* Ergonomic Hit Target & Ambient Elevation */
   --hit-min: 44px;
   --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.03);
@@ -210,6 +93,7 @@ function buildTokensCss(presetName            , spec            )         {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg-canvas: ${spec.darkBg0};
     --bg-surface-1: ${spec.darkBg1};
     --bg-surface-2: ${spec.darkBg2};
@@ -227,6 +111,7 @@ function buildTokensCss(presetName            , spec            )         {
 
 .dark,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: ${spec.darkBg0};
   --bg-surface-1: ${spec.darkBg1};
   --bg-surface-2: ${spec.darkBg2};
@@ -251,38 +136,53 @@ function buildTokensCss(presetName            , spec            )         {
   min-height: var(--hit-min);
   font-size: 16px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
 `;
 }
 
-function buildDesignMd(presetName            , spec            , tokensRelPath        )         {
-  return `# Design System Contract (${spec.title})
+function buildDesignMd(presetName            , spec                , tokensRelPath        )         {
+  return `# Design System Contract (${spec.name})
 
 > Read this file before creating or modifying any UI screen or component in this repository.
-> Generated by \`uxui-studio init --preset ${presetName}\`. Tokens live in \`${tokensRelPath}\`.
+> Generated by \`uxui-studio init --preset ${presetName}\` (Material System: \`${spec.id}\`). Tokens live in \`${tokensRelPath}\`.
 
-## 1. Visual Direction
-- **Preset**: \`${presetName}\` (${spec.title})
+## 1. Visual Direction & Macrostructure
+- **Material System**: \`${spec.id}\` (${spec.name} · ${spec.surfaceMode})
 - **Character**: ${spec.vibe}
 - **Single Focal Point**: Keep **1 filled primary CTA** per viewport. Demote secondary actions to subtle surface, outline, or ghost buttons.
+- **Recommended Macrostructures (Anti-Card-Monotony)**:
+${spec.macrostructures.map((m) => `  - ${m}`).join("\n")}
 
-## 2. Typography & Multilingual Safety
+## 2. Anti-Slop Reflex Gates (Zero-Tolerance Bans)
+${spec.bannedSlop.map((b) => `- Ban: ${b}`).join("\n")}
+- Ban AI marketing filler copy (\`Elevate your workflow\`, \`Seamless\`, \`Revolutionize\`, \`Unlock the power\`).
+- Cap uppercase eyebrow labels to \`<= ceil(sections / 3)\` and keep monospace strictly inside code blocks.
+
+## 3. Typography & Multilingual Safety
 - **Display**: \`${spec.fontDisplay}\` (\`line-height >= 1.22\` to protect stacked Vietnamese/diacritic marks like \`ấ, ệ, ổ, ử\`)
 - **Body**: \`${spec.fontBody}\` (left-aligned, \`45-75ch\` measure, \`line-height: 1.5-1.6\`)
-- **Monospace / Tabular Metrics**: \`${spec.fontMono}\` with \`font-variant-numeric: tabular-nums\` on prices, counts, and timestamps.
+- **Monospace / Code**: \`${spec.fontMono}\` (code blocks only; use \`font-variant-numeric: tabular-nums\` on UI numbers)
 
-## 3. Calibrated Color & Dark Mode Elevation
+## 4. Calibrated Color & Dark Mode Leak Prevention
 - **Light Surfaces**: Canvas \`${spec.lightBg0}\`, Card \`${spec.lightBg1}\`, Subtle Fill \`${spec.lightBg2}\`
-- **Light Three-Ink**: Primary \`${spec.lightInk1}\`, Secondary \`${spec.lightInk2}\`, Muted \`${spec.lightInk3}\` (all strictly from one neutral temperature family — never mix random grays)
-- **Dark Surfaces (Luminance Elevation, never pure \`#000000\`)**: Base \`${spec.darkBg0}\` -> Card \`${spec.darkBg1}\` -> Raised \`${spec.darkBg2}\` -> Floating \`${spec.darkBg3}\` paired with \`1px solid rgba(255,255,255,0.09)\` hairlines instead of black drop-shadows.
+- **Light Three-Ink**: Primary \`${spec.lightInk1}\`, Secondary \`${spec.lightInk2}\`, Muted \`${spec.lightInk3}\` (single neutral temperature family)
+- **Dark Surfaces (Luminance Elevation, never pure \`#000000\`)**: Base \`${spec.darkBg0}\` -> Card \`${spec.darkBg1}\` -> Raised \`${spec.darkBg2}\` -> Floating \`${spec.darkBg3}\` with \`color-scheme: dark\` and \`1px solid rgba(255,255,255,0.09)\` hairlines.
 
-## 4. Spatial Rhythm & Ergonomics
-- **Grid & Spacing**: Multiples of \`8px\` (\`4px\` optical step for tight icon-label pairs). Outer card \`padding\` (\`${spec.padCard}\`) must stay \`>=\` internal item \`gap\`.
-- **Concentric Radii**: Outer card \`${spec.radiusCard}\` -> nested banners/inputs \`max(6px, R_outer - padding)\`. When applying \`backdrop-filter: blur()\`, add \`clip-path: inset(0 round R)\` on the inner glass layer to prevent Blink corner bleed.
-- **Touch & Forms**: Every interactive target is \`>= 44x44px\`, every mobile \`<input>\` uses \`font-size >= 16px\` with a persistent top-aligned \`<label>\`, and all 6 states (\`default, hover, focus-visible, active, loading, disabled\`) are handled.
+## 5. Spatial Rhythm, Ergonomics & Motion Craft
+- **Grid & Spacing**: Multiples of \`8px\` (\`4px\` optical step). Outer card \`padding\` (\`${spec.padCard}\`) must stay \`>=\` internal item \`gap\`.
+- **Concentric Radii**: Outer card \`${spec.radiusCard}\` -> nested banners/inputs \`max(6px, R_outer - padding)\`. Clip \`backdrop-filter\` with \`clip-path: inset(0 round R)\`.
+- **Motion Craft**: Curve \`${spec.motionSpec.curve}\`, duration \`${spec.motionSpec.microMs}\`, zero \`ease-in\` entrances, zero \`transition: all\`, zero button width shift across Idle/Loading/Done states. ${spec.motionSpec.highFrequencyPolicy}
 
-## 5. Verification Command
+## 6. Verification Commands (Loop Until All Counters = 0)
 \`\`\`bash
 npx github:BlackOwl242/uxui-studio audit ./src
+npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full --annotate uxui-redline.png
 npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix uxui-matrix.png
 \`\`\`
 `;
@@ -291,7 +191,10 @@ npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix uxui-mat
 export function initProject(opts                     = {})                    {
   const cwd = opts.cwd ?? process.cwd();
   const preset = opts.preset ?? "saas";
-  const spec = PRESETS[preset];
+  const spec = getMaterialById(preset);
+  if (!spec) {
+    throw new Error(`Material specification not found for preset "${preset}".`);
+  }
 
   const defaultTokensRel = fs.existsSync(path.join(cwd, "src"))
     ? "src/styles/uxui-tokens.css"
@@ -352,5 +255,5 @@ export function initProject(opts                     = {})                    {
     }
   }
 
-  return { preset, writtenFiles, skippedFiles };
+  return { preset, materialId: spec.id, writtenFiles, skippedFiles };
 }

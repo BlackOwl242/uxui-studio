@@ -3,6 +3,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  formatRecommendationMarkdown,
+  recommendDesignSystem
+} from "./design-intelligence.mjs";
 import { runStopHookCli } from "./hook-guard.mjs";
 import { initProject, parsePreset } from "./init.mjs";
 import {
@@ -19,19 +23,24 @@ import {
 } from "./live-dom-audit.mjs";
 import { runMcpServer } from "./mcp-server.mjs";
 import { runStaticAudit, toSarifLog } from "./static-audit.mjs";
-                                                                            
+                                                                                          
 import { validateSuite } from "./validate.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const VERSION = "2.0.0";
 
 function printHelp()       {
-  console.log(`UX/UI Studio CLI (v1.3.0) — Design craft, tokens & live UI pixel auditing for coding agents
+  console.log(`UX/UI Studio CLI (v${VERSION}) · Anti-Slop Design Intelligence & Live Interactive CDP Auditing
 
 Usage:
   npx github:BlackOwl242/uxui-studio <command> [options]
 
 Commands:
-  install                 Install the 10-skill suite into your project or globally
+  recommend <query>       BM25 Design Intelligence: deal 3 calibrated Material Systems + Reflex Gates (alias: search)
+    --top <n>             Number of visual directions to return (default: 3)
+    --json                Emit machine-readable JSON recommendation
+
+  install                 Install the 11-skill suite into your project or globally
     --global, -g          Install globally into detected coding agents
     --project, -p         Install into current project (.agents/skills, .claude, .cursor)
     --agents <list>       Comma-separated: antigravity,claude,cursor,codex,copilot,windsurf,zed
@@ -39,16 +48,23 @@ Commands:
 
   uninstall               Remove UX/UI Studio skills (--global or --project)
 
-  init                    Scaffold calibrated uxui-tokens.css & DESIGN.md into your project
-    --preset <name>       saas (default) | editorial | minimal | warm
+  init                    Scaffold calibrated uxui-tokens.css (with color-scheme) & DESIGN.md
+    --preset <name>       saas | editorial | minimal | warm | or any of 16 Material IDs (e.g. linear-obsidian, fintech-crisp)
     --out <path>          Custom output path for generated CSS tokens
     --hooks               Also create .agents/hooks.json Auto-Guard Stop hook
     --force               Overwrite existing uxui-tokens.css / DESIGN.md
 
-  audit [target]          Audit UI source files OR a live rendered page via headless browser
-    <dir-or-file>         Static scan (.tsx, .jsx, .vue, .svelte, .astro, .css, .dart, .swift, .kt)
+  audit [target]          Audit UI source files OR a live rendered page via headless Chrome CDP
+    <dir-or-file>         Static scan (20 rules: tokens, AI tells, dark leaks, motion craft, accessibility)
     <http://url>          Live DOM & WCAG pixel audit (true image/glass contrast, 44pt, radii, Tab focus)
     --live                Render a local .html file in headless Chrome/Edge for live DOM inspection
+    --full                Run ALL interactive browser checkers (AI tells, dark leaks, button click shift, 320px drift, 4x CPU lag, Slow 3G)
+    --check-ai-tells      Live DOM check for AI copy clichés, gradient text, eyebrow spam, 3-card monotony, font chaos
+    --check-dark-leaks    Live dark-mode check for missing color-scheme, bright surface leaks, and invisible dark SVGs
+    --check-buttons       Click live buttons via CDP mouse events and measure width/sibling layout shifts
+    --check-mobile        Shrink viewport to 320px and detect sideways pixel drift / overflow
+    --check-lag           Profile scroll & CSS animations under 4x Chrome CDP CPU throttling
+    --check-3g            Reload under Slow 3G network emulation to detect FOUC white flashes & CLS shifts
     --viewport <mode>     mobile (375x812, default) | desktop (1440x900)
     --theme <mode>        light (default) | dark (emulates prefers-color-scheme + .dark)
     --matrix [out.png]    Run 4-state matrix (Mobile/Desktop x Light/Dark) + Quad-Grid Redline PNG
@@ -57,11 +73,19 @@ Commands:
     --json                Emit machine-readable JSON report
     --sarif               Emit SARIF 2.1.0 log for GitHub Actions code scanning
 
-  mcp                     Start the zero-dependency Model Context Protocol (MCP) server over stdio
+  mcp                     Start the zero-dependency Model Context Protocol (MCP) server (7 tools over stdio)
   doctor                  Check detected AI agents, local browser for live DOM audits, and suite integrity
-  validate                Validate plugin.json, hooks.json, all 10 SKILL.md manifests, and links
+  validate                Validate plugin.json, hooks.json, all SKILL.md manifests, and links
   sync                    Validate and sync into local Google Antigravity (~/.gemini/config/plugins/uxui-studio)
 `);
+}
+
+function formatReceiptLine(receipt              )         {
+  return (
+    `  Receipt    : AI Tells ${receipt.aiTells} | Dark Leaks ${receipt.darkLeaks} | ` +
+    `Button Shifts ${receipt.buttonShifts} | Mobile Drift ${receipt.mobileDriftPx}px | ` +
+    `4x Lag ${receipt.lagIssues} | Slow-3G ${receipt.slow3gIssues} | WCAG/Geom ${receipt.wcagAndGeometry}`
+  );
 }
 
 function formatHumanReport(report             )       {
@@ -74,6 +98,9 @@ function formatHumanReport(report             )       {
   console.log(
     `[uxui-studio] ${modeLabel} · ${report.scannedCount} ${unit} inspected in ${report.durationMs}ms`
   );
+  if (report.receipt) {
+    console.log(formatReceiptLine(report.receipt));
+  }
   if (report.screenshotPath) {
     console.log(`  Screenshot : ${report.screenshotPath}`);
   }
@@ -106,6 +133,9 @@ function formatMatrixReport(report                   )       {
   console.log(
     `[uxui-studio] 4-State Matrix Audit · completed in ${report.durationMs}ms`
   );
+  if (report.receipt) {
+    console.log(formatReceiptLine(report.receipt));
+  }
   if (report.quadImagePath) {
     console.log(`  Quad-Grid PNG: ${report.quadImagePath}`);
   }
@@ -141,7 +171,30 @@ export async function runCli(argv          )                  {
   }
 
   if (cmd === "--version" || cmd === "-v") {
-    console.log("1.3.0");
+    console.log(VERSION);
+    return 0;
+  }
+
+  if (cmd === "recommend" || cmd === "search") {
+    let outJson = false;
+    let topK = 3;
+    const queryParts           = [];
+
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+      if (a === "--json") outJson = true;
+      else if (a === "--top" && args[i + 1]) topK = Number(args[++i]) || 3;
+      else if (a.startsWith("--top=")) topK = Number(a.slice("--top=".length)) || 3;
+      else if (!a.startsWith("-")) queryParts.push(a);
+    }
+
+    const query = queryParts.join(" ").trim() || "saas dashboard";
+    const rec = recommendDesignSystem(query, topK);
+    if (outJson) {
+      console.log(JSON.stringify(rec, null, 2));
+    } else {
+      console.log(formatRecommendationMarkdown(rec));
+    }
     return 0;
   }
 
@@ -177,7 +230,7 @@ export async function runCli(argv          )                  {
       force
     });
 
-    console.log(`[uxui-studio] Initialized '${res.preset}' design contract:`);
+    console.log(`[uxui-studio] Initialized '${res.preset}' (${res.materialId}) design contract:`);
     for (const w of res.writtenFiles) console.log(`  + Created ${w}`);
     for (const s of res.skippedFiles) {
       console.log(`  = Skipped existing ${s} (pass --force to overwrite)`);
@@ -220,10 +273,10 @@ export async function runCli(argv          )                  {
     const detected = detectGlobalAgents();
     const browser = findLocalBrowser();
     console.log("UX/UI Studio Environment Check");
-    console.log(`  CLI version      : 1.3.0`);
+    console.log(`  CLI version      : ${VERSION}`);
     console.log(`  Node runtime     : ${process.version}`);
     console.log(
-      `  Skill manifests  : ${res.errors.length === 0 ? `${res.skillCount}/10 valid` : `${res.errors.length} error(s)`}`
+      `  Skill manifests  : ${res.errors.length === 0 ? `${res.skillCount} valid` : `${res.errors.length} error(s)`}`
     );
     console.log(
       `  Detected agents  : ${detected.length > 0 ? detected.join(", ") : "none in home dir (use --project)"}`
@@ -256,7 +309,7 @@ export async function runCli(argv          )                  {
     });
 
     console.log(
-      `${dryRun ? "[dry-run] Would install" : "Installed"} UX/UI Studio (${scope} scope):`
+      `${dryRun ? "[dry-run] Would install" : "Installed"} UX/UI Studio v${VERSION} (${scope} scope):`
     );
     for (const t of targets) {
       console.log(`  - ${t.label} (${t.mode}) -> ${t.destination}`);
@@ -292,13 +345,41 @@ export async function runCli(argv          )                  {
     let screenshotPath                    ;
     let matrixMode = false;
     let matrixQuadPath                    ;
+    let fullChecks = false;
+    let checkAiTells = false;
+    let checkDarkLeaks = false;
+    let checkButtons = false;
+    let checkMobile = false;
+    let checkLag = false;
+    let checkSlow3g = false;
 
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
       if (a === "--live") forceLive = true;
       else if (a === "--json") outJson = true;
       else if (a === "--sarif") outSarif = true;
-      else if (a === "--matrix") {
+      else if (a === "--full") {
+        fullChecks = true;
+        forceLive = true;
+      } else if (a === "--check-ai-tells") {
+        checkAiTells = true;
+        forceLive = true;
+      } else if (a === "--check-dark-leaks") {
+        checkDarkLeaks = true;
+        forceLive = true;
+      } else if (a === "--check-buttons") {
+        checkButtons = true;
+        forceLive = true;
+      } else if (a === "--check-mobile") {
+        checkMobile = true;
+        forceLive = true;
+      } else if (a === "--check-lag") {
+        checkLag = true;
+        forceLive = true;
+      } else if (a === "--check-3g") {
+        checkSlow3g = true;
+        forceLive = true;
+      } else if (a === "--matrix") {
         matrixMode = true;
         forceLive = true;
         const next = args[i + 1];
@@ -351,7 +432,14 @@ export async function runCli(argv          )                  {
     if (matrixMode) {
       const mReport = await runMatrixAudit(target, {
         cwd: process.cwd(),
-        quadImagePath: annotatePath ?? matrixQuadPath
+        quadImagePath: annotatePath ?? matrixQuadPath,
+        fullChecks,
+        checkAiTells,
+        checkDarkLeaks,
+        checkButtons,
+        checkMobile,
+        checkLag,
+        checkSlow3g
       });
       if (outSarif) {
         const synthetic              = {
@@ -383,7 +471,14 @@ export async function runCli(argv          )                  {
           theme,
           cwd: process.cwd(),
           annotatePath,
-          screenshotPath
+          screenshotPath,
+          fullChecks,
+          checkAiTells,
+          checkDarkLeaks,
+          checkButtons,
+          checkMobile,
+          checkLag,
+          checkSlow3g
         })
       : runStaticAudit(target, process.cwd());
 

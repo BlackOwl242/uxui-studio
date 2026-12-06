@@ -1,18 +1,18 @@
 {
   "name": "uxui-studio",
   "displayName": "UX/UI Studio",
-  "version": "1.3.0",
-  "description": "Give your coding agent a senior designer's eye: optical spacing math, concentric radii, Three-Ink & dark-mode tokens, 6-state component anatomy, live Chromium DOM/WCAG redline auditing, and MCP tools via /uxui.",
+  "version": "2.0.0",
+  "description": "Anti-slop UI/UX Design Intelligence (16 BM25 Material Systems, 11 skills, Motion Craft) & live interactive Chromium CDP auditing (AI tells, dark leaks, button click shifts, 320px mobile drift, 4x CPU lag, Slow 3G, 4-state matrix, 7 MCP tools) via /uxui.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/uxui dựng lại màn hình này cho gọn, rõ phân cấp và chuẩn nhịp 8pt",
-    "/uxui audit kiểm tra khoảng cách, tương phản chữ, vùng chạm 44pt và quét lỗi token",
-    "/uxui redesign bỏ các lớp thẻ thừa, làm lại biểu mẫu, empty state và câu chữ thông báo lỗi"
+    "/uxui recommend gợi ý 3 hướng thẩm mỹ không AI slop cho app SaaS / Fintech / E-commerce của tôi",
+    "/uxui audit --full kiểm tra AI tells, rò trắng dark mode, nút giật ngang khi click, tràn mobile 320px và lag 4x CPU",
+    "/uxui redesign xóa hết AI slop, áp chuẩn motion ease-out < 300ms, đồng nhất 1 font chữ và kiểm định về 0 lỗi"
   ],
   "author": {
     "name": "BlackOwl242",
     "url": "https://github.com/BlackOwl242"
   },
-  "homepage": "https://github.com/BlackOwl242/uxui-studio",
+  "homepage": "https://blackowl242.github.io/uxui-studio",
   "repository": "https://github.com/BlackOwl242/uxui-studio"
 }

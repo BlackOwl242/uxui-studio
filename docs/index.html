@@ -51,6 +51,7 @@
     }
 
     html {
+      color-scheme: dark;
       background-color: var(--bg-0);
       color: var(--ink-1);
       font-family: var(--font-ui);
@@ -331,7 +332,7 @@
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
     }
     .cmd-tab:hover { color: var(--ink-1); }
     .cmd-tab[aria-selected="true"] {
@@ -455,7 +456,7 @@
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
     }
     .mode-pill:hover { color: var(--ink-1); }
     .mode-pill[aria-selected="true"] {
@@ -501,7 +502,7 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--pass-ink);
-      transition: all 0.25s ease;
+      transition: color 220ms ease-out, background-color 220ms ease-out, border-color 220ms ease-out;
     }
     .audit-summary-banner.is-defect {
       background: var(--err-soft);
@@ -597,7 +598,7 @@
         inset 0 1px 0 rgba(244, 246, 250, 0.08),
         0 24px 48px -16px rgba(4, 7, 15, 0.72);
       position: relative;
-      transition: all 0.35s var(--ease-out);
+      transition: background-color 260ms var(--ease-out), border-color 260ms var(--ease-out), border-radius 260ms var(--ease-out), padding 260ms var(--ease-out);
     }
 
     /* AI Slop Broken State */
@@ -718,7 +719,7 @@
       font-size: 14px;
       color: var(--ink-1);
       position: relative;
-      transition: all 0.3s ease;
+      transition: color 240ms ease-out, background-color 240ms ease-out, border-color 240ms ease-out;
     }
     .checkout-specimen.is-slop .spec-mock-input {
       min-height: 31px;
@@ -1052,7 +1053,7 @@
       background: var(--bg-2);
       border: 1.5px solid var(--accent-blue);
       position: relative;
-      transition: all 0.3s var(--ease-out);
+      transition: border-color 240ms var(--ease-out), border-radius 240ms var(--ease-out);
     }
     .figma-outer-node.is-pinched {
       border-color: var(--err-red);
@@ -1192,7 +1193,7 @@
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
     }
     .preset-pill:hover { color: var(--ink-1); }
     .preset-pill[aria-selected="true"] {
@@ -1220,7 +1221,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      transition: all 0.3s ease;
+      transition: color 240ms ease-out, background-color 240ms ease-out, border-color 240ms ease-out;
     }
 
     .wb-top {
@@ -1404,7 +1405,7 @@
       justify-content: space-between;
       text-align: left;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
     }
     .skill-nav-btn:last-child { border-bottom: none; }
     .skill-nav-btn:hover {
@@ -1563,14 +1564,14 @@
       <a class="brand-link" href="#top">
         <img src="../assets/logo.svg" alt="UX/UI Studio mark" width="24" height="24" />
         <span>UX/UI Studio</span>
-        <span class="version-chip">v1.3</span>
+        <span class="version-chip">v2.0</span>
       </a>
 
       <nav class="nav-links" aria-label="Main navigation">
         <a class="nav-link" href="#inspector-demo">Live Inspector</a>
         <a class="nav-link" href="#engines">Pixel Engine</a>
         <a class="nav-link" href="#workbench">Token Workbench</a>
-        <a class="nav-link" href="#skills">10 Skills &amp; MCP</a>
+        <a class="nav-link" href="#skills">11 Skills &amp; MCP</a>
       </nav>
 
       <a class="btn-solid" href="https://github.com/BlackOwl242/uxui-studio">
@@ -1588,7 +1589,7 @@
       <div class="container">
         <div class="eyebrow-badge hero-reveal">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>10 Specialist Skills · Headless Chromium CDP · Zero Dependencies</span>
+          <span>11 Skills · 16 BM25 Material Systems · Interactive Chromium CDP</span>
         </div>
 
         <h1 class="h1-display hero-reveal">
@@ -1603,10 +1604,10 @@
         <div class="cmd-dock hero-reveal">
           <div class="cmd-tabs" role="tablist" aria-label="CLI installation modes">
             <button type="button" class="cmd-tab" role="tab" aria-selected="true" data-cmd="npx github:BlackOwl242/uxui-studio install --global">1-Line Install</button>
-            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx skills add BlackOwl242/uxui-studio">skills.sh</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio recommend &quot;fintech checkout dark&quot;">BM25 Recommend</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full">Full CDP Audit</button>
             <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix">4-State Matrix</button>
             <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="claude mcp add uxui-studio -- npx -y github:BlackOwl242/uxui-studio mcp">MCP Server</button>
-            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio init --preset saas --hooks">Init Tokens</button>
           </div>
           <div class="cmd-line">
             <div class="cmd-scroll">
@@ -1983,7 +1984,7 @@
     <section id="skills" class="section-block scroll-reveal">
       <div class="container">
         <div class="eyebrow-badge">Progressive Disclosure</div>
-        <h2 class="h2-section" style="margin-top: 14px;">10 specialist skills, stdio MCP, and CI gates.</h2>
+        <h2 class="h2-section" style="margin-top: 14px;">11 specialist skills, 7 MCP tools, and CI gates.</h2>
         <p class="lead-copy">
           The master router loads only the module required for the screen you are building, keeping context windows fast and focused.
         </p>
@@ -2019,6 +2020,9 @@
             </button>
             <button type="button" class="skill-nav-btn" role="tab" aria-selected="false" data-skill="9">
               <span>Case Studies &amp; Curated Directory</span><span>Portfolio</span>
+            </button>
+            <button type="button" class="skill-nav-btn" role="tab" aria-selected="false" data-skill="10">
+              <span>Motion Craft &amp; Stress Test</span><span>ease-out</span>
             </button>
           </div>
 
@@ -2085,7 +2089,7 @@
             </p>
           </div>
           <div class="closing-actions">
-            <a class="btn-subtle" href="https://github.com/BlackOwl242/uxui-studio/releases">View v1.3.0 Release</a>
+            <a class="btn-subtle" href="https://github.com/BlackOwl242/uxui-studio/releases">View v2.0.0 Release</a>
             <a class="btn-subtle" href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio">Glama MCP Directory</a>
           </div>
         </div>
@@ -2407,6 +2411,16 @@
             "Provides curated reference stacks across typography, icons, and motion."
           ],
           prompt: "/uxui structure interactive design-engineering case study"
+        },
+        {
+          title: "Motion Craft, Interaction Physics & /uxui break",
+          desc: "Enforces ease-out entrances (< 300ms), zero animation on high-frequency shortcuts, pure CSS linear() springs instead of Framer Motion overhead, zero button layout shift, and extreme-data stress testing.",
+          checks: [
+            "Bans ease-in entrances, >= 600ms micro-transitions, and transition: all layout thrashing.", // uxui-ignore
+            "Locks button widths across Idle/Loading/Done states so adjacent buttons shift 0px.",
+            "Profiles 4x CPU throttle lag, 320px sideways drift, dark leaks, and Slow-3G FOUC flashes."
+          ],
+          prompt: "npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full"
         }
       ];
 
