@@ -211,6 +211,16 @@ export interface BrandCatalogEntry {
   keywords: string[];
 }
 
+export interface BrandCategorySummary {
+  id: string;
+  name: string;
+  aliases: string[];
+  count: number;
+  darkCount: number;
+  lightCount: number;
+  sampleBrands: Array<{ slug: string; name: string; primary: string; surfaceMode: string }>;
+}
+
 export interface BrandCatalog {
   source: string;
   sourceUrl: string;

@@ -6,10 +6,15 @@ import { fileURLToPath } from "node:url";
 import {
   compileBrandTokensCss,
   fetchUpstreamBrandDesignMd,
+  formatBrandCategoriesMarkdown,
   formatBrandListMarkdown,
   formatBrandSearchMarkdown,
+  formatCategoryPickerMarkdown,
+  installBrandSkills,
+  listBrandCategories,
   listBrandSystems,
   readBrandDesignMd,
+  resolveBrandCategory,
   searchBrandSystems
 } from "./brand-systems.mjs";
 import {
@@ -36,7 +41,7 @@ import { runStaticAudit, toSarifLog } from "./static-audit.mjs";
 import { validateSuite } from "./validate.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 
 function printHelp()       {
   console.log(`UX/UI Studio CLI (v${VERSION}) · Anti-Slop Design Intelligence, 134 Brand DESIGN.md Systems & Live CDP Auditing
@@ -50,12 +55,15 @@ Commands:
     --json                Emit machine-readable JSON recommendation
 
   brands <subcommand>     Explore & apply 134 real-world DESIGN.md brand systems (VoltAgent/awesome-design-md, offline-first)
+    categories            List all 11 brand categories (ai, devtools, backend, saas, design, fintech, ecommerce, media, enterprise, automotive, retro)
+    category <name>       List all brands inside a category for interactive selection (supports English & Vietnamese aliases)
     list                  List all 134 brands (--category <name>, --mode dark|light, --json)
     search <query>        BM25 search across all 134 brands (--top <n>, --category <name>, --mode dark|light, --json)
     show <slug>           Print a brand's full DESIGN.md (--tokens for compiled CSS, --remote for latest upstream, --json)
     use <slug>            Scaffold brand DESIGN.md + calibrated uxui-tokens.css (--out <path>, --hooks, --force)
+    install-skill <slugs> Generate standalone uxui-brand-<slug>/SKILL.md skill(s) into project (--project, default) or --global
 
-  install                 Install the 11-skill suite into your project or globally
+  install                 Install the 12-skill suite into your project or globally
     --global, -g          Install globally into detected coding agents
     --project, -p         Install into current project (.agents/skills, .claude, .cursor)
     --agents <list>       Comma-separated: antigravity,claude,cursor,codex,copilot,windsurf,zed
@@ -89,7 +97,7 @@ Commands:
     --json                Emit machine-readable JSON report
     --sarif               Emit SARIF 2.1.0 log for GitHub Actions code scanning
 
-  mcp                     Start the zero-dependency Model Context Protocol (MCP) server (10 tools over stdio)
+  mcp                     Start the zero-dependency Model Context Protocol (MCP) server (11 tools over stdio)
   doctor                  Check detected AI agents, local browser for live DOM audits, 134-brand catalog, and suite integrity
   validate                Validate plugin.json, hooks.json, 134-brand archive, all SKILL.md manifests, and links
   sync                    Validate and sync into local Google Antigravity (~/.gemini/config/plugins/uxui-studio)
@@ -215,12 +223,15 @@ export async function runCli(argv          )                  {
   }
 
   if (cmd === "brands" || cmd === "brand" || cmd === "design-md") {
-    const sub = args.shift() || "list";
+    const sub = args.shift() || "categories";
     let outJson = false;
     let outTokens = false;
     let useRemote = false;
     let withHooks = false;
     let force = false;
+    let dryRun = false;
+    let scope                       = "project";
+    let agentsRaw                    ;
     let topK = 8;
     let category                    ;
     let surfaceMode                                          ;
@@ -234,6 +245,11 @@ export async function runCli(argv          )                  {
       else if (a === "--remote") useRemote = true;
       else if (a === "--hooks") withHooks = true;
       else if (a === "--force" || a === "-f") force = true;
+      else if (a === "--dry-run") dryRun = true;
+      else if (a === "--global" || a === "-g") scope = "global";
+      else if (a === "--project" || a === "-p") scope = "project";
+      else if (a === "--agents" && args[i + 1]) agentsRaw = args[++i];
+      else if (a.startsWith("--agents=")) agentsRaw = a.slice("--agents=".length);
       else if (a === "--top" && args[i + 1]) topK = Number(args[++i]) || 8;
       else if (a.startsWith("--top=")) topK = Number(a.slice("--top=".length)) || 8;
       else if (a === "--category" && args[i + 1]) category = args[++i];
@@ -247,6 +263,65 @@ export async function runCli(argv          )                  {
       } else if (a === "--out" && args[i + 1]) tokensOut = args[++i];
       else if (a.startsWith("--out=")) tokensOut = a.slice("--out=".length);
       else if (!a.startsWith("-")) positional.push(a);
+    }
+
+    if (sub === "categories" || sub === "cats") {
+      const cats = listBrandCategories();
+      if (outJson) {
+        console.log(JSON.stringify({ count: cats.length, categories: cats }, null, 2));
+      } else {
+        console.log(formatBrandCategoriesMarkdown());
+      }
+      return 0;
+    }
+
+    if (sub === "category" || sub === "cat") {
+      const catQuery = positional.join(" ").trim() || category || "";
+      if (!catQuery) {
+        console.log(formatBrandCategoriesMarkdown());
+        return 0;
+      }
+      const def = resolveBrandCategory(catQuery);
+      if (!def) {
+        const available = listBrandCategories()
+          .map((c) => c.id)
+          .join(", ");
+        throw new Error(`Unknown brand category "${catQuery}". Available categories: ${available}`);
+      }
+      const brands = listBrandSystems({ category: def.id, surfaceMode });
+      if (outJson) {
+        console.log(JSON.stringify({ category: def, count: brands.length, brands }, null, 2));
+      } else {
+        console.log(formatCategoryPickerMarkdown(def, brands));
+      }
+      return 0;
+    }
+
+    if (sub === "install-skill" || sub === "export-skill") {
+      if (positional.length === 0) {
+        throw new Error(
+          "Usage: uxui-studio brands install-skill <slug1> [slug2...] [--project | --global] [--agents <list>]"
+        );
+      }
+      const installed = installBrandSkills(positional, {
+        scope,
+        cwd: process.cwd(),
+        agents: parseAgentList(agentsRaw),
+        dryRun
+      });
+      if (outJson) {
+        console.log(JSON.stringify({ scope, dryRun, installed }, null, 2));
+      } else {
+        console.log(
+          `${dryRun ? "[dry-run] Would generate" : "Generated"} ${installed.length} standalone brand skill(s) (${scope} scope):`
+        );
+        for (const item of installed) {
+          for (const p of item.writtenPaths) {
+            console.log(`  + /${item.skillName} (${item.brandName}) -> ${p}`);
+          }
+        }
+      }
+      return 0;
     }
 
     if (sub === "list") {
@@ -321,8 +396,19 @@ export async function runCli(argv          )                  {
       return 0;
     }
 
-    // Convenience: `uxui-studio brands <query>` treats unrecognized subcommand as search
+    // Smart auto-detection: if user types a category name (e.g. `brands fintech` or `brands "ô tô"`), present all products in that category to pick!
     const fallbackQuery = [sub, ...positional].join(" ").trim();
+    const matchedCat = resolveBrandCategory(fallbackQuery);
+    if (matchedCat) {
+      const brands = listBrandSystems({ category: matchedCat.id, surfaceMode });
+      if (outJson) {
+        console.log(JSON.stringify({ category: matchedCat, count: brands.length, brands }, null, 2));
+      } else {
+        console.log(formatCategoryPickerMarkdown(matchedCat, brands));
+      }
+      return 0;
+    }
+
     const matches = searchBrandSystems(fallbackQuery, { topK, category, surfaceMode });
     if (outJson) {
       console.log(JSON.stringify({ query: fallbackQuery, matches }, null, 2));

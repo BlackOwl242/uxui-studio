@@ -1,10 +1,13 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import type {
+  AgentId,
   BrandCatalog,
   BrandCatalogEntry,
+  BrandCategorySummary,
   RankedBrandMatch
 } from "./types.ts";
 
@@ -73,6 +76,116 @@ export function resolveBrandSystem(slugOrAlias: string): BrandCatalogEntry | und
   );
 }
 
+export interface BrandCategoryDef {
+  id: string;
+  name: string;
+  aliases: string[];
+}
+
+export const BRAND_CATEGORY_DEFS: BrandCategoryDef[] = [
+  {
+    id: "ai",
+    name: "AI & LLM Platforms",
+    aliases: ["ai", "llm", "ai-llm", "chatbot", "agent", "tri tue nhan tao", "ai platforms"]
+  },
+  {
+    id: "devtools",
+    name: "Developer Tools & IDEs",
+    aliases: ["devtools", "dev", "ide", "developer", "developer tools", "code", "lap trinh", "cong cu lap trinh"]
+  },
+  {
+    id: "backend",
+    name: "Backend, Database & DevOps",
+    aliases: ["backend", "database", "db", "devops", "cloud", "infra", "data", "analytics", "co so du lieu", "du lieu"]
+  },
+  {
+    id: "saas",
+    name: "Productivity & SaaS",
+    aliases: ["saas", "productivity", "workspace", "docs", "nang suat", "van phong", "quan ly cong viec"]
+  },
+  {
+    id: "design",
+    name: "Design & Creative Tools",
+    aliases: ["design", "creative", "agency", "thiet ke", "sang tao", "do hoa"]
+  },
+  {
+    id: "fintech",
+    name: "Fintech & Crypto",
+    aliases: ["fintech", "finance", "crypto", "banking", "bank", "payment", "payments", "tai chinh", "thanh toan", "ngan hang", "vi dien tu"]
+  },
+  {
+    id: "ecommerce",
+    name: "E-commerce & Retail",
+    aliases: ["ecommerce", "e-commerce", "retail", "shop", "store", "storefront", "thuong mai", "thuong mai dien tu", "ban le", "thoi trang"]
+  },
+  {
+    id: "media",
+    name: "Media & Consumer Tech",
+    aliases: ["media", "consumer", "consumer tech", "hardware", "music", "news", "social", "entertainment", "giai tri", "tin tuc", "cong nghe", "am nhac"]
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise & Consulting",
+    aliases: ["enterprise", "consulting", "b2b", "corporate", "doanh nghiep", "tu van"]
+  },
+  {
+    id: "automotive",
+    name: "Automotive",
+    aliases: ["automotive", "auto", "car", "cars", "ev", "xe", "xe hoi", "o to", "oto"]
+  },
+  {
+    id: "retro",
+    name: "Retro Web · DESIGN.md Nostalgia",
+    aliases: ["retro", "vintage", "90s", "y2k", "nostalgia", "retro web", "co dien"]
+  }
+];
+
+function stripAccents(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export function resolveBrandCategory(rawInput: string): BrandCategoryDef | undefined {
+  const norm = stripAccents(rawInput);
+  if (!norm) return undefined;
+  const compact = norm.replace(/\s+/g, "");
+  return BRAND_CATEGORY_DEFS.find((def) => {
+    if (def.id === norm || def.id === compact) return true;
+    const defNameNorm = stripAccents(def.name);
+    if (defNameNorm === norm || defNameNorm.includes(norm)) return true;
+    return def.aliases.some((a) => {
+      const an = stripAccents(a);
+      return an === norm || an.replace(/\s+/g, "") === compact;
+    });
+  });
+}
+
+export function listBrandCategories(): BrandCategorySummary[] {
+  const catalog = loadBrandCatalog();
+  return BRAND_CATEGORY_DEFS.map((def) => {
+    const items = catalog.brands.filter((b) => b.category === def.name);
+    return {
+      id: def.id,
+      name: def.name,
+      aliases: def.aliases,
+      count: items.length,
+      darkCount: items.filter((b) => b.surfaceMode === "dark-first").length,
+      lightCount: items.filter((b) => b.surfaceMode === "light-first").length,
+      sampleBrands: items.slice(0, 5).map((b) => ({
+        slug: b.slug,
+        name: b.name,
+        primary: b.tokens.primary,
+        surfaceMode: b.surfaceMode
+      }))
+    };
+  });
+}
+
 export interface BrandFilterOptions {
   category?: string;
   surfaceMode?: "dark-first" | "light-first";
@@ -80,11 +193,16 @@ export interface BrandFilterOptions {
 
 export function listBrandSystems(opts: BrandFilterOptions = {}): BrandCatalogEntry[] {
   const catalog = loadBrandCatalog();
+  const resolvedCat = opts.category ? resolveBrandCategory(opts.category) : undefined;
   return catalog.brands.filter((b) => {
     if (opts.surfaceMode && b.surfaceMode !== opts.surfaceMode) return false;
     if (opts.category) {
-      const needle = opts.category.trim().toLowerCase();
-      if (!b.category.toLowerCase().includes(needle)) return false;
+      if (resolvedCat) {
+        if (b.category !== resolvedCat.name) return false;
+      } else {
+        const needle = stripAccents(opts.category);
+        if (!stripAccents(b.category).includes(needle)) return false;
+      }
     }
     return true;
   });
@@ -593,6 +711,178 @@ export function formatBrandListMarkdown(
   lines.push(`  npx github:BlackOwl242/uxui-studio brands use <slug> --hooks`);
   lines.push(`  npx github:BlackOwl242/uxui-studio brands show <slug>`);
   return lines.join("\n");
+}
+
+export function formatBrandCategoriesMarkdown(): string {
+  const cats = listBrandCategories();
+  const total = cats.reduce((s, c) => s + c.count, 0);
+  const lines: string[] = [];
+  lines.push(`# UX/UI Studio · 11 Brand DESIGN.md Categories (${total} systems)`);
+  lines.push("");
+  lines.push("| # | Category ID | Category Name | Brands | Dark / Light | Featured Brands |");
+  lines.push("|---|---|---|---|---|---|");
+  cats.forEach((c, idx) => {
+    const featured = c.sampleBrands.map((b) => b.name).join(", ");
+    lines.push(
+      `| ${idx + 1} | \`${c.id}\` | ${c.name} | ${c.count} | ${c.darkCount}D / ${c.lightCount}L | ${featured} |`
+    );
+  });
+  lines.push("");
+  lines.push("Explore all brands inside any category to pick one:");
+  lines.push("  npx github:BlackOwl242/uxui-studio brands category fintech");
+  lines.push("  npx github:BlackOwl242/uxui-studio brands category ai");
+  return lines.join("\n");
+}
+
+export function formatCategoryPickerMarkdown(
+  def: BrandCategoryDef,
+  brands: BrandCatalogEntry[]
+): string {
+  const lines: string[] = [];
+  lines.push(`# ${def.name} (\`${def.id}\`) · ${brands.length} Brand DESIGN.md Systems`);
+  lines.push("");
+  lines.push("Select a brand below to inspect or apply into your project:");
+  lines.push("");
+  lines.push("| # | Brand | Slug | Mode | Canvas / Primary | Display Font | Aesthetic Character |");
+  lines.push("|---|---|---|---|---|---|---|");
+  brands.forEach((b, idx) => {
+    const shortSummary = b.summary.length > 96 ? b.summary.slice(0, 93) + "..." : b.summary;
+    lines.push(
+      `| ${idx + 1} | **${b.name}** | \`${b.slug}\` | \`${b.surfaceMode}\` | \`${b.tokens.canvas}\` / \`${b.tokens.primary}\` | ${b.tokens.fontDisplay} | ${shortSummary} |`
+    );
+  });
+  lines.push("");
+  lines.push("Next step (replace `<slug>` with your chosen brand above):");
+  lines.push("  npx github:BlackOwl242/uxui-studio brands use <slug> --hooks");
+  lines.push("  npx github:BlackOwl242/uxui-studio brands install-skill <slug> --project");
+  return lines.join("\n");
+}
+
+export function safeBrandSkillName(slug: string): string {
+  return `uxui-brand-${slug.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+}
+
+export function generateBrandSkillMarkdown(brand: BrandCatalogEntry): string {
+  const skillName = safeBrandSkillName(brand.slug);
+  const swatches = brand.tokens.palette
+    .slice(0, 6)
+    .map((p) => `- \`${p.name}\`: \`${p.hex}\``)
+    .join("\n");
+
+  return `---
+name: ${skillName}
+description: >-
+  Apply the ${brand.name} (${brand.category}) visual design system (${brand.surfaceMode}, canvas ${brand.tokens.canvas}, primary ${brand.tokens.primary}, font ${brand.tokens.fontDisplay}) from VoltAgent/awesome-design-md paired with UX/UI Studio Anti-Slop Reflex Gates and live Chromium CDP verification.
+---
+
+# \`/${skillName}\` — ${brand.name} Brand Design System
+
+> Source: [VoltAgent/awesome-design-md](${brand.upstreamUrl}) (MIT License) · Category: **${brand.category}** · Polarity: \`${brand.surfaceMode}\`
+
+## Aesthetic Summary
+${brand.summary}
+
+## Core Tokens Snapshot
+- **Canvas**: \`${brand.tokens.canvas}\` | **Surface 1**: \`${brand.tokens.surface1}\` | **Surface 2**: \`${brand.tokens.surface2}\`
+- **Ink**: \`${brand.tokens.ink}\` | **Muted Ink**: \`${brand.tokens.inkMuted}\` | **Hairline**: \`${brand.tokens.hairline}\`
+- **Primary**: \`${brand.tokens.primary}\` | **On Primary**: \`${brand.tokens.onPrimary}\`
+- **Typography**: Display \`${brand.tokens.fontDisplay}\` · Body \`${brand.tokens.fontBody}\` · Mono \`${brand.tokens.fontMono}\` (always pair with Vietnamese/Latin-safe fallback \`'Inter', 'Plus Jakarta Sans', system-ui, sans-serif\`)
+- **Geometry**: Card Radius \`${brand.tokens.radiusCard}\` · Control Radius \`${brand.tokens.radiusControl}\` · Card Padding \`${brand.tokens.spaceCard}\`
+
+### Brand Swatches
+${swatches}
+
+## Execution Workflow
+1. **Load full brand grammar** (all 9 sections & component recipes) via MCP \`uxui_get_brand_design_md({ brand: "${brand.slug}", includeTokensCss: true })\` or CLI \`npx github:BlackOwl242/uxui-studio brands show ${brand.slug}\`.
+2. **Scaffold contract & calibrated Light/Dark CSS tokens** into the workspace:
+   \`\`\`bash
+   npx github:BlackOwl242/uxui-studio brands use ${brand.slug} --hooks
+   \`\`\`
+3. **Apply UX/UI Studio Anti-Slop & Motion Guardrails**: enforce WCAG AA >= 4.5:1 contrast, \`>= 44x44px\` touch targets, \`>= 16px\` mobile inputs, \`line-height >= 1.22\` for Vietnamese/accented headings, \`ease-out\` \`< 300ms\` motion, and \`0px\` button click width shift.
+4. **Verify \`0\` issues in headless Chrome CDP** before finishing:
+   \`\`\`bash
+   npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full
+   \`\`\`
+`;
+}
+
+export interface InstallBrandSkillOptions {
+  scope: "project" | "global";
+  cwd: string;
+  agents?: AgentId[];
+  dryRun?: boolean;
+}
+
+export interface InstalledBrandSkillResult {
+  slug: string;
+  brandName: string;
+  skillName: string;
+  writtenPaths: string[];
+}
+
+export function installBrandSkills(
+  slugs: string[],
+  opts: InstallBrandSkillOptions
+): InstalledBrandSkillResult[] {
+  const home = os.homedir();
+  const roots = new Set<string>();
+
+  if (opts.scope === "global") {
+    const agents = opts.agents && opts.agents.length > 0 ? opts.agents : (["codex"] as AgentId[]);
+    for (const a of agents) {
+      if (a === "antigravity") {
+        roots.add(path.join(home, ".gemini", "config", "skills"));
+      } else if (a === "claude") {
+        roots.add(path.join(home, ".claude", "skills"));
+      } else if (a === "cursor") {
+        roots.add(path.join(home, ".cursor", "skills"));
+      } else if (a === "windsurf") {
+        roots.add(path.join(home, ".codeium", "windsurf", "skills"));
+      } else {
+        roots.add(path.join(home, ".agents", "skills"));
+      }
+    }
+  } else {
+    const agents =
+      opts.agents && opts.agents.length > 0
+        ? opts.agents
+        : (() => {
+            const list: AgentId[] = ["codex"];
+            if (fs.existsSync(path.join(opts.cwd, ".claude"))) list.push("claude");
+            if (fs.existsSync(path.join(opts.cwd, ".cursor"))) list.push("cursor");
+            return list;
+          })();
+    for (const a of agents) {
+      if (a === "claude") roots.add(path.join(opts.cwd, ".claude", "skills"));
+      else if (a === "cursor") roots.add(path.join(opts.cwd, ".cursor", "skills"));
+      else roots.add(path.join(opts.cwd, ".agents", "skills"));
+    }
+  }
+
+  const results: InstalledBrandSkillResult[] = [];
+  for (const rawSlug of slugs) {
+    const { brand } = readBrandDesignMd(rawSlug);
+    const skillName = safeBrandSkillName(brand.slug);
+    const content = generateBrandSkillMarkdown(brand);
+    const writtenPaths: string[] = [];
+
+    for (const root of roots) {
+      const targetFile = path.join(root, skillName, "SKILL.md");
+      if (!opts.dryRun) {
+        fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+        fs.writeFileSync(targetFile, content, "utf8");
+      }
+      writtenPaths.push(targetFile);
+    }
+
+    results.push({
+      slug: brand.slug,
+      brandName: brand.name,
+      skillName,
+      writtenPaths
+    });
+  }
+  return results;
 }
 
 export function formatBrandSearchMarkdown(

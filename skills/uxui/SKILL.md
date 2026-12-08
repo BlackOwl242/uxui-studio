@@ -7,7 +7,7 @@ description: >-
 # `/uxui` — Master UX/UI Orchestrator & Anti-Slop Design Engine
 
 ## Overview
-Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio v2.1 suite. Every UI build, redesign, or audit follows a strict **anti-slop, browser-verified engineering loop**: lock a domain-matched Material System or real-world brand `DESIGN.md` first (16 Material Systems + 134 real-world brands from `VoltAgent/awesome-design-md`), enforce Reflex Gates and motion craft while building, and verify **`0` defects** in headless Chrome CDP before ever claiming done.
+Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio v2.2 suite. Every UI build, redesign, or audit follows a strict **anti-slop, browser-verified engineering loop**: lock a domain-matched Material System or real-world brand `DESIGN.md` first (16 Material Systems + 134 real-world brands across 11 categories from `VoltAgent/awesome-design-md`), enforce Reflex Gates and motion craft while building, and verify **`0` defects** in headless Chrome CDP before ever claiming done.
 
 ---
 
@@ -15,7 +15,7 @@ Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio 
 
 - **`/uxui <brief>`**: Full 5-Phase Anti-Slop Orchestration (BM25 Material / Brand Lock -> Architecture -> Craft -> Live Interactive CDP Verification -> `0`-defect receipt).
 - **`/uxui recommend <industry / vibe>`**: Run `uxui-studio recommend "<query>"` (or MCP `uxui_recommend_system`) to deal **3 distinct Material/Theme directions** + **Top 5 matching real-world Brand `DESIGN.md` references** + 5 Form Questions + Macrostructure plan before writing UI code.
-- **`/uxui brand <name or query>`**: Search or apply any of the **134 real-world brand `DESIGN.md` systems** (Linear, Stripe, Vercel, Anthropic, Claude, Apple, Airbnb, Notion, Raycast, Spotify, Figma, Supabase, Cursor, Tesla, etc.) via `uxui-studio brands search "<query>"` / `uxui-studio brands use <slug> --hooks` (or MCP `uxui_search_brands`, `uxui_get_brand_design_md`, `uxui_apply_brand`). Never guess brand hexes or typography from memory when an analyzed `DESIGN.md` is available offline.
+- **`/uxui brand <category or brand>`** (or direct specialist skill **`/uxui-brand-systems`**): Load `../uxui-brand-systems/SKILL.md` to browse **11 categories / 134 real-world brand `DESIGN.md` systems** offline. **If the user enters a category (e.g. `fintech`, `ai`, `devtools`, `ecommerce`, `ô tô`, `retro`), ALWAYS present all products/brands inside that category for the user to choose before scaffolding or writing UI code.** Supports per-project standalone skill generation (`uxui-studio brands install-skill <slug> --project`).
 - **`/uxui audit [target]`**: Run static Anti-Slop Reflex scan + live interactive Chromium CDP audit (`--full` or `--matrix`) covering WCAG/pixel contrast, AI tells, dark-mode leaks, button click shifts, 320px mobile overflow, 4x CPU lag, and Slow 3G hydration flashes.
 - **`/uxui fix-ai-tells` / `/uxui fix-dark-leaks` / `/uxui fix-buttons` / `/uxui fix-mobile` / `/uxui fix-lag` / `/uxui fix-3g`**: Focused repair loop (`measure -> fix -> re-measure until counter hits 0`).
 - **`/uxui redesign [target]`**: Structural `Before -> After` transformation eliminating AI-slop defaults and nested card soup.
@@ -35,6 +35,7 @@ Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio 
 | Buttons, `44×44pt` touch targets, Segmented Controls, Icon consistency, Cards | `../uxui-components-buttons-cards/SKILL.md` | `module-05-core-components.md` |
 | Topbars, Sidebars, Bottom Navs, Search UX, Pattern matrices (Modal vs Sheet) | `../uxui-navigation-and-patterns/SKILL.md` | `module-06-navigation-search-patterns.md` |
 | Forms, `>= 16px` zero-zoom inputs, Empty/Loading states, UX Writing | `../uxui-forms-states-uxwriting/SKILL.md` | `module-07-forms-and-states.md` · `module-08-ux-writing.md` |
+| **134 Real-World Brand `DESIGN.md` Systems & Interactive Category Picker** | `../uxui-brand-systems/SKILL.md` | `brand-catalog-directory.md` |
 | **Motion craft, `ease-out`, `< 300ms`, CSS `linear()` springs, zero button shift, `/uxui break`** | `../uxui-motion-and-craft/SKILL.md` | `motion-and-interaction-craft.md` |
 | Clean UI polish, Anti-Slop Reflex Gates, 6-Point QA, Interactive CDP Audit | `../uxui-clean-polish-qa/SKILL.md` | `module-09-clean-ui-qa-checklist.md` |
 | Full `Before -> After` redesigns, Figma effects, Design Systems, Clipped Glass | `../uxui-redesign-figma-systems/SKILL.md` | `module-10-redesign-case-studies.md` · `module-11-figma-systems-trends.md` |

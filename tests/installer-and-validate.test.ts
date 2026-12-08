@@ -11,7 +11,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 
 test("validateSuite passes on repository root and catches broken manifests", () => {
   const valid = validateSuite(REPO_ROOT);
-  assert.equal(valid.skillCount, 11);
+  assert.equal(valid.skillCount, 12);
+  assert.equal(valid.brandCount, 134);
   assert.deepEqual(valid.errors, []);
 
   const brokenDir = fs.mkdtempSync(path.join(os.tmpdir(), "uxui-broken-suite-"));
@@ -50,7 +51,7 @@ test("installSuite and uninstallSuite manage all 10 skills cleanly in project sc
       scope: "project",
       cwd: projDir
     });
-    assert.equal(removed.length, 33); // 11 skills x 3 agent roots
+    assert.equal(removed.length, 36); // 12 skills x 3 agent roots
     assert.ok(!fs.existsSync(path.join(projDir, ".claude", "skills", "uxui")));
   } finally {
     fs.rmSync(projDir, { recursive: true, force: true });

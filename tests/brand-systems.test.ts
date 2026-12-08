@@ -5,9 +5,12 @@ import path from "node:path";
 import test from "node:test";
 import {
   compileBrandTokensCss,
+  installBrandSkills,
+  listBrandCategories,
   listBrandSystems,
   loadBrandCatalog,
   readBrandDesignMd,
+  resolveBrandCategory,
   resolveBrandSystem,
   searchBrandSystems
 } from "../dist/brand-systems.mjs";
@@ -117,5 +120,56 @@ test("initProject with --brand preserves YAML frontmatter (linear) and supports 
   } finally {
     fs.rmSync(tmpLinear, { recursive: true, force: true });
     fs.rmSync(tmpSpotify, { recursive: true, force: true });
+  }
+});
+
+test("bilingual category resolver lists all 11 categories and all brands inside a selected category", () => {
+  const cats = listBrandCategories();
+  assert.equal(cats.length, 11);
+  assert.equal(
+    cats.reduce((s, c) => s + c.count, 0),
+    134
+  );
+
+  // English & Vietnamese aliases resolve accurately
+  assert.equal(resolveBrandCategory("fintech")?.id, "fintech");
+  assert.equal(resolveBrandCategory("tài chính")?.id, "fintech");
+  assert.equal(resolveBrandCategory("ô tô")?.id, "automotive");
+  assert.equal(resolveBrandCategory("bán lẻ")?.id, "ecommerce");
+  assert.equal(resolveBrandCategory("lập trình")?.id, "devtools");
+  assert.equal(resolveBrandCategory("retro")?.id, "retro");
+
+  const fintechBrands = listBrandSystems({ category: "tài chính" });
+  assert.equal(fintechBrands.length, 13);
+  assert.ok(fintechBrands.some((b) => b.slug === "stripe"));
+
+  const autoBrands = listBrandSystems({ category: "ô tô" });
+  assert.equal(autoBrands.length, 7);
+  assert.ok(autoBrands.some((b) => b.slug === "tesla"));
+  assert.ok(autoBrands.some((b) => b.slug === "ferrari"));
+});
+
+test("installBrandSkills generates standalone per-project uxui-brand-<slug> skills with valid YAML", () => {
+  const tmpProj = fs.mkdtempSync(path.join(os.tmpdir(), "uxui-brand-skill-proj-"));
+  try {
+    fs.mkdirSync(path.join(tmpProj, ".claude"));
+    const installed = installBrandSkills(["linear", "stripe"], {
+      scope: "project",
+      cwd: tmpProj
+    });
+    assert.equal(installed.length, 2);
+    assert.equal(installed[0].skillName, "uxui-brand-linear-app");
+    assert.equal(installed[1].skillName, "uxui-brand-stripe");
+
+    const linearSkillPath = path.join(tmpProj, ".agents", "skills", "uxui-brand-linear-app", "SKILL.md");
+    const claudeStripePath = path.join(tmpProj, ".claude", "skills", "uxui-brand-stripe", "SKILL.md");
+    assert.ok(fs.existsSync(linearSkillPath));
+    assert.ok(fs.existsSync(claudeStripePath));
+
+    const content = fs.readFileSync(linearSkillPath, "utf8");
+    assert.match(content, /^---\r?\nname: uxui-brand-linear-app\r?\n/);
+    assert.match(content, /#5e6ad2/i);
+  } finally {
+    fs.rmSync(tmpProj, { recursive: true, force: true });
   }
 });

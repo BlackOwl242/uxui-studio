@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UX/UI Studio · Senior Design System &amp; Live Chromium Pixel Inspector</title>
-  <meta name="description" content="11 modular UX/UI skills, 16 BM25 Material Systems, 134 real-world brand DESIGN.md systems (VoltAgent/awesome-design-md), zero-dependency Chromium CDP pixel auditing, 4-state matrix inspection, and 10-tool stdio MCP server." />
+  <meta name="description" content="12 modular UX/UI skills, 16 BM25 Material Systems, 134 real-world brand DESIGN.md systems across 11 categories (VoltAgent/awesome-design-md), zero-dependency Chromium CDP pixel auditing, 4-state matrix inspection, and 11-tool stdio MCP server." />
   <meta property="og:title" content="UX/UI Studio · Senior Design System &amp; Live Pixel Linter" />
   <meta property="og:description" content="Give Claude Code, Cursor, Codex, and Antigravity a senior designer's eye with live Chromium DOM and WCAG pixel auditing." />
   <meta property="og:image" content="https://raw.githubusercontent.com/BlackOwl242/uxui-studio/main/assets/hero-dark.png" />
@@ -1565,14 +1565,14 @@
       <a class="brand-link" href="#top">
         <img src="../assets/logo.svg" alt="UX/UI Studio mark" width="24" height="24" />
         <span>UX/UI Studio</span>
-        <span class="version-chip">v2.1</span>
+        <span class="version-chip">v2.2</span>
       </a>
 
       <nav class="nav-links" aria-label="Main navigation">
         <a class="nav-link" href="#inspector-demo">Live Inspector</a>
         <a class="nav-link" href="#engines">Pixel Engine</a>
         <a class="nav-link" href="#workbench">Token Workbench</a>
-        <a class="nav-link" href="#skills">11 Skills &amp; MCP</a>
+        <a class="nav-link" href="#skills">12 Skills &amp; MCP</a>
       </nav>
 
       <a class="btn-solid" href="https://github.com/BlackOwl242/uxui-studio">
@@ -1590,7 +1590,7 @@
       <div class="container">
         <div class="eyebrow-badge hero-reveal">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>11 Skills · 16 Material Systems · 134 Brand DESIGN.md · Interactive CDP</span>
+          <span>12 Skills · 16 Material Systems · 134 Brand DESIGN.md · Interactive CDP</span>
         </div>
 
         <h1 class="h1-display hero-reveal">
@@ -1989,13 +1989,13 @@
     <section id="skills" class="section-block scroll-reveal">
       <div class="container">
         <div class="eyebrow-badge">Progressive Disclosure</div>
-        <h2 class="h2-section" style="margin-top: 14px;">11 specialist skills, 10 MCP tools, and CI gates.</h2>
+        <h2 class="h2-section" style="margin-top: 14px;">12 specialist skills, 11 MCP tools, and CI gates.</h2>
         <p class="lead-copy">
           The master router loads only the module required for the screen you are building, keeping context windows fast and focused.
         </p>
 
         <div class="skills-explorer">
-          <div class="skills-rail" role="tablist" aria-label="10 UX/UI Studio skills">
+          <div class="skills-rail" role="tablist" aria-label="12 UX/UI Studio skills">
             <button type="button" class="skill-nav-btn" role="tab" aria-selected="true" data-skill="0">
               <span>Master Orchestrator</span><span>/uxui</span>
             </button>
@@ -2028,6 +2028,9 @@
             </button>
             <button type="button" class="skill-nav-btn" role="tab" aria-selected="false" data-skill="10">
               <span>Motion Craft &amp; Stress Test</span><span>ease-out</span>
+            </button>
+            <button type="button" class="skill-nav-btn" role="tab" aria-selected="false" data-skill="11">
+              <span>134 Brand DESIGN.md</span><span>11 Categories</span>
             </button>
           </div>
 
@@ -2094,7 +2097,7 @@
             </p>
           </div>
           <div class="closing-actions">
-            <a class="btn-subtle" href="https://github.com/BlackOwl242/uxui-studio/releases">View v2.1.0 Release</a>
+            <a class="btn-subtle" href="https://github.com/BlackOwl242/uxui-studio/releases">View v2.2.0 Release</a>
             <a class="btn-subtle" href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio">Glama MCP Directory</a>
           </div>
         </div>
@@ -2431,6 +2434,16 @@
             "Profiles 4x CPU throttle lag, 320px sideways drift, dark leaks, and Slow-3G FOUC flashes."
           ],
           prompt: "npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full"
+        },
+        {
+          title: "134 Real-World Brand DESIGN.md Systems (/uxui-brand-systems)",
+          desc: "Interactive 11-category directory of 134 analyzed brands (Linear, Stripe, Vercel, Claude, Apple, Airbnb, Spotify, Supabase, Cursor, Tesla, Nintendo 2001) bundled offline from VoltAgent/awesome-design-md.",
+          checks: [
+            "Passing a category (fintech, ai, devtools, automotive) lists every brand inside it so you choose before coding.",
+            "Auto-compiles calibrated Light/Dark uxui-tokens.css with color-scheme and Vietnamese font fallbacks.",
+            "Generates standalone per-project /uxui-brand-<slug> slash skills on demand with zero global context bloat."
+          ],
+          prompt: "/uxui-brand-systems fintech"
         }
       ];
 

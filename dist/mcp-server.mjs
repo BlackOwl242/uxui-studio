@@ -4,8 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   compileBrandTokensCss,
+  listBrandCategories,
   listBrandSystems,
   readBrandDesignMd,
+  resolveBrandCategory,
   searchBrandSystems
 } from "./brand-systems.mjs";
 import { recommendDesignSystem } from "./design-intelligence.mjs";
@@ -42,6 +44,25 @@ const MCP_TOOLS = [
         }
       },
       required: ["query"]
+    }
+  },
+  {
+    name: "uxui_list_brand_categories",
+    description:
+      "List all 11 VoltAgent/awesome-design-md brand categories (ai, devtools, backend, saas, design, fintech, ecommerce, media, enterprise, automotive, retro) OR when given a category name/alias (English or Vietnamese, e.g. 'fintech', 'ô tô', 'ai', 'bán lẻ'), return EVERY brand/product inside that category so the user can choose one before generating UI.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        category: {
+          type: "string",
+          description: "Optional category ID, name, or Vietnamese/English alias (e.g. 'fintech', 'ai', 'devtools', 'saas', 'ecommerce', 'automotive', 'ô tô', 'retro')"
+        },
+        surfaceMode: {
+          type: "string",
+          enum: ["dark-first", "light-first"],
+          description: "Optional surface polarity filter when listing brands in a category"
+        }
+      }
     }
   },
   {
@@ -227,7 +248,7 @@ const MCP_TOOLS = [
   {
     name: "uxui_list_skills",
     description:
-      "List all 11 UX/UI Studio specialist design & motion engineering skills, their descriptions, and available reference manuals.",
+      "List all 12 UX/UI Studio specialist design, brand system & motion engineering skills, their descriptions, and available reference manuals.",
     inputSchema: {
       type: "object",
       properties: {}
@@ -324,6 +345,36 @@ async function handleToolCall(
       };
     }
 
+    if (name === "uxui_list_brand_categories") {
+      const catArg = typeof args.category === "string" ? args.category.trim() : "";
+      const surfaceMode =
+        args.surfaceMode === "dark-first" || args.surfaceMode === "light-first"
+          ? args.surfaceMode
+          : undefined;
+
+      if (!catArg) {
+        const categories = listBrandCategories();
+        return {
+          content: [{ type: "text", text: JSON.stringify({ count: categories.length, categories }, null, 2) }]
+        };
+      }
+
+      const def = resolveBrandCategory(catArg);
+      if (!def) {
+        const available = listBrandCategories().map((c) => `${c.id} (${c.name})`);
+        throw new Error(`Unknown brand category "${catArg}". Available: ${available.join(", ")}`);
+      }
+      const brands = listBrandSystems({ category: def.id, surfaceMode });
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({ category: def, count: brands.length, brands }, null, 2)
+          }
+        ]
+      };
+    }
+
     if (name === "uxui_search_brands") {
       const query = typeof args.query === "string" ? args.query.trim() : "";
       const category =
@@ -340,6 +391,28 @@ async function handleToolCall(
         const brands = listBrandSystems({ category, surfaceMode }).slice(0, topK);
         return {
           content: [{ type: "text", text: JSON.stringify({ count: brands.length, brands }, null, 2) }]
+        };
+      }
+      const matchedCat = !category ? resolveBrandCategory(query) : undefined;
+      if (matchedCat) {
+        const brands = listBrandSystems({ category: matchedCat.id, surfaceMode });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                {
+                  query,
+                  matchedCategory: matchedCat,
+                  instruction: "Present all brands in this category to the user so they can pick one.",
+                  count: brands.length,
+                  brands
+                },
+                null,
+                2
+              )
+            }
+          ]
         };
       }
       const matches = searchBrandSystems(query, { category, surfaceMode, topK });
@@ -523,7 +596,7 @@ export async function runMcpServer()                  {
             capabilities: { tools: {} },
             serverInfo: {
               name: "uxui-studio",
-              version: "2.1.0"
+              version: "2.2.0"
             }
           }
         });

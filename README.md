@@ -10,11 +10,11 @@
   <a href="https://github.com/BlackOwl242/uxui-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackOwl242/uxui-studio/ci.yml?branch=main&style=flat-square&label=ci&labelColor=09090B" alt="CI Status" /></a>
   <a href="https://blackowl242.github.io/uxui-studio/"><img src="https://img.shields.io/badge/showcase-live%20demo-10B981?style=flat-square&labelColor=09090B" alt="Live Showcase" /></a>
   <a href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio"><img src="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio/badges/score.svg" alt="BlackOwl242/uxui-studio MCP server" /></a>
-  <img src="https://img.shields.io/badge/release-v2.1.0-27272A?style=flat-square&labelColor=09090B" alt="v2.1.0" />
+  <img src="https://img.shields.io/badge/release-v2.2.0-27272A?style=flat-square&labelColor=09090B" alt="v2.2.0" />
   <img src="https://img.shields.io/badge/typescript-strict-27272A?style=flat-square&labelColor=09090B" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/MCP-10%20stdio%20tools-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/MCP-11%20stdio%20tools-27272A?style=flat-square&labelColor=09090B" alt="MCP Server" />
   <img src="https://img.shields.io/badge/brands-134%20DESIGN.md-27272A?style=flat-square&labelColor=09090B" alt="134 Brand DESIGN.md" />
-  <img src="https://img.shields.io/badge/skills-11-27272A?style=flat-square&labelColor=09090B" alt="11 skills" />
+  <img src="https://img.shields.io/badge/skills-12-27272A?style=flat-square&labelColor=09090B" alt="12 skills" />
   <img src="https://img.shields.io/badge/rules-1%2C010%20across%20142%20topics-27272A?style=flat-square&labelColor=09090B" alt="1,010 rules" />
   <img src="https://img.shields.io/badge/dependencies-0-27272A?style=flat-square&labelColor=09090B" alt="Zero dependencies" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-27272A?style=flat-square&labelColor=09090B" alt="MIT License" /></a>
@@ -27,7 +27,7 @@
   <a href="#what-it-catches">Live Redline</a> ·
   <a href="#installation">Install &amp; MCP</a> ·
   <a href="#github-action">GitHub Action</a> ·
-  <a href="#whats-inside">11 skills</a> ·
+  <a href="#whats-inside">12 skills</a> ·
   <a href="#tiếng-việt">Tiếng Việt</a>
 </p>
 
@@ -74,7 +74,7 @@ Or skip the slash command altogether. Because each skill has scoped routing trig
 | Mode | When to reach for it |
 |---|---|
 | `/uxui <request>` | Building a new screen or component from scratch. Chains BM25 Material/Brand locking, UX psychology and state planning, `8pt` grid layout, typography and color tokens, motion craft, and live CDP verification. |
-| `/uxui brand <name or query>` | Searching or applying any of **134 real-world brand `DESIGN.md` systems** (Linear, Stripe, Vercel, Anthropic, Claude, Apple, Airbnb, Notion, Raycast, Spotify, Figma, Supabase, Cursor, etc.) offline with calibrated dual-theme CSS tokens. |
+| `/uxui-brand-systems [category or brand]` | Dedicated 12th specialist skill for **134 real-world brand `DESIGN.md` systems** across 11 categories. Passing a category (`fintech`, `ai`, `devtools`, `ecommerce`, `ô tô`, `retro`...) proposes all brands in that category for you to pick before coding. |
 | `/uxui recommend <query>` | Dealing **3 calibrated Material Systems** + **Top 5 matched real-world brands** + 5 Form Questions + Anti-Slop Reflex Gates before writing code. |
 | `/uxui audit [path]` | Reviewing existing UI. Scores hierarchy, spacing, contrast, and hit targets, then runs 20 static rules and interactive Chrome CDP checks (`--full` / `--matrix`). |
 | `/uxui redesign [target]` | Cleaning up a cluttered screen. Strips redundant card borders, promotes what matters, fixes form flow, and tightens alignment. |
@@ -90,9 +90,10 @@ Narrow targets produce sharper work: `/uxui redesign the pricing cards` will alw
 Integrated directly from **[VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)** (MIT License), UX/UI Studio bundles all **134 analyzed brand `DESIGN.md` systems** across 11 categories (`AI & LLM Platforms`, `Developer Tools & IDEs`, `Backend & DevOps`, `Productivity & SaaS`, `Design & Creative`, `Fintech & Crypto`, `E-commerce & Retail`, `Media & Consumer Tech`, `Enterprise & Consulting`, `Automotive`, and `Retro Web`) in a `680 KB` offline-first Brotli archive (zero npm dependencies):
 
 ```bash
-# Browse all 134 brands (filter by category or surface polarity)
-npx github:BlackOwl242/uxui-studio brands list --category fintech
-npx github:BlackOwl242/uxui-studio brands list --mode dark
+# Browse all 11 categories or pick a product inside a category (supports English & Vietnamese aliases)
+npx github:BlackOwl242/uxui-studio brands categories
+npx github:BlackOwl242/uxui-studio brands category fintech
+npx github:BlackOwl242/uxui-studio brands "ô tô"
 
 # Local BM25 search across all 134 brand systems
 npx github:BlackOwl242/uxui-studio brands search "dark developer issue tracker"
@@ -103,7 +104,9 @@ npx github:BlackOwl242/uxui-studio brands show stripe --tokens
 
 # One-command scaffold: full DESIGN.md + calibrated Light/Dark uxui-tokens.css + Stop hook
 npx github:BlackOwl242/uxui-studio brands use linear --hooks
-npx github:BlackOwl242/uxui-studio init --brand claude --hooks
+
+# Optional: generate standalone per-project /uxui-brand-<slug> slash skill without bloating global skills
+npx github:BlackOwl242/uxui-studio brands install-skill linear stripe --project
 ```
 
 Every scaffolded brand preserves the authentic `DESIGN.md` grammar (including YAML frontmatter for Google Stitch compatibility) while auto-compiling a zero-warning `uxui-tokens.css` with `color-scheme: light/dark`, OLED-safe pure-hex calibration, Vietnamese/Latin font fallback safety, and Emil Kowalski `--ease-ui` motion curves.
@@ -200,7 +203,7 @@ npx skills add BlackOwl242/uxui-studio
 
 ### Zero-Dependency MCP Server (`uxui-studio mcp`)
 
-Expose 10 MCP tools (`uxui_recommend_system`, `uxui_search_brands`, `uxui_get_brand_design_md`, `uxui_apply_brand`, `uxui_init_contract`, `uxui_audit_live`, `uxui_audit_matrix`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) directly to any MCP-compatible agent over `stdio` so it locks a calibrated Material System or one of 134 real-world Brand `DESIGN.md` systems first and verifies its own live `localhost` renders automatically until every counter hits `0`:
+Expose 11 MCP tools (`uxui_recommend_system`, `uxui_list_brand_categories`, `uxui_search_brands`, `uxui_get_brand_design_md`, `uxui_apply_brand`, `uxui_init_contract`, `uxui_audit_live`, `uxui_audit_matrix`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) directly to any MCP-compatible agent over `stdio` so it locks a calibrated Material System or one of 134 real-world Brand `DESIGN.md` systems first and verifies its own live `localhost` renders automatically until every counter hits `0`:
 
 ```bash
 # Claude Code
@@ -224,7 +227,7 @@ Or add to `mcp_config.json` / `.cursor/mcp.json`:
 
 You can also view the **[BlackOwl242/uxui-studio MCP server listing on Glama](https://glama.ai/mcp/servers/BlackOwl242/uxui-studio)** to:
 
-- browse all 10 server tools (`uxui_recommend_system`, `uxui_search_brands`, `uxui_get_brand_design_md`, `uxui_apply_brand`, `uxui_init_contract`, `uxui_audit_live`, `uxui_audit_matrix`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) and check its quality score
+- browse all 11 server tools (`uxui_recommend_system`, `uxui_list_brand_categories`, `uxui_search_brands`, `uxui_get_brand_design_md`, `uxui_apply_brand`, `uxui_init_contract`, `uxui_audit_live`, `uxui_audit_matrix`, `uxui_audit_static`, `uxui_list_skills`, `uxui_read_skill`) and check its quality score
 - test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
@@ -262,6 +265,7 @@ Dumping a megabyte of design rules into a system prompt wrecks both latency and 
 | Skill | What your agent learns from it | Reference manual |
 |---|---|---|
 | [`uxui`](./skills/uxui/SKILL.md) | Master `/uxui` router, 5-phase anti-slop workflow, BM25 Material lock, and core UI math cheatsheet | `master-cheatsheet-and-index.md` |
+| [`uxui-brand-systems`](./skills/uxui-brand-systems/SKILL.md) | **134 real-world brand `DESIGN.md` systems** across 11 categories (`VoltAgent/awesome-design-md`), interactive category-to-brand picker, calibrated CSS compiler, and on-demand `uxui-brand-<slug>` project skill generator | `brand-catalog-directory.md` *(134 brands)* |
 | [`uxui-motion-and-craft`](./skills/uxui-motion-and-craft/SKILL.md) | Motion engineering (`ease-out`, `<300ms`, zero animation on shortcuts, pure CSS `linear()` springs, zero button click shift) and `/uxui break` stress testing | `motion-and-interaction-craft.md` |
 | [`uxui-laws-and-psychology`](./skills/uxui-laws-and-psychology/SKILL.md) | 14 UX laws (Fitts, Hick, Jakob, Miller `7±2`, Proximity, Von Restorff, Peak-End, Tesler, Doherty `<400ms`) and multi-state planning | `module-01-laws-and-glossary.md` *(15 topics)* |
 | [`uxui-grid-layout-spacing`](./skills/uxui-grid-layout-spacing/SKILL.md) | `4/8/12` column grids, `8pt` spacing, concentric radii, `375×812pt` iOS safe areas, stripping container clutter, bento grids, and 15 hero layouts | `module-02-grids-layouts-spacing.md` *(13 topics)* |
@@ -281,7 +285,7 @@ Nhờ AI dựng giao diện thì nhanh, nhưng gần như lần nào mở trình
 
 Designer cứng tay không sửa những chỗ đó bằng cảm tính. Họ làm theo con số và nguyên tắc rõ ràng: góc bo đồng tâm (`R_ngoài = R_trong + padding`), nhịp khoảng cách `8pt`, mỗi màn hình chỉ giữ một nút chính tô đặc, chữ nội dung căn trái trong khoảng `45–75` ký tự với ba sắc độ chữ tách bạch, vùng chạm tối thiểu `44pt`, và chế độ tối nâng lớp bằng độ sáng bề mặt (`#121212` -> `#1E1E1E` -> `#2C2C2C`) thay vì đổ bóng đen lên nền `#000000`.
 
-**UX/UI Studio v2.1** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ viết bằng TypeScript thuần không phụ thuộc thư viện ngoài, gồm **11 skill** (bổ sung `uxui-motion-and-craft` & `/uxui break`), bộ tìm kiếm **BM25 Design Intelligence** trên **16 hệ chất liệu** kết hợp kho **134 hệ thống `DESIGN.md` thực chiến** từ [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (Linear, Stripe, Vercel, Claude, Apple, Airbnb, Spotify, Supabase, Cursor... nén offline `680 KB`), **10 công cụ MCP**, **20 cổng phản xạ quét tĩnh** và trình kiểm định tương tác thực tế trên Chrome CDP (`--full` & `--matrix`: đo AI tells, rò nền trắng dark mode, nút giật ngang khi click, tràn ngang `320px`, bóp `4× CPU` bắt lag, giả lập `Slow 3G` bắt FOUC và đo tương phản pixel thật trên kính mờ/ảnh).
+**UX/UI Studio v2.2** đưa trực tiếp con mắt nghề đó vào coding agent của bạn (**Google Antigravity, Claude Code, Cursor, OpenAI Codex, GitHub Copilot, VS Code, Windsurf, Zed**). Bộ công cụ viết bằng TypeScript thuần không phụ thuộc thư viện ngoài, gồm **12 skill** (nổi bật với `uxui-brand-systems` chọn tương tác theo 11 danh mục và `uxui-motion-and-craft` / `/uxui break`), bộ tìm kiếm **BM25 Design Intelligence** trên **16 hệ chất liệu** kết hợp kho **134 hệ thống `DESIGN.md` thực chiến** từ [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (Linear, Stripe, Vercel, Claude, Apple, Airbnb, Spotify, Supabase, Cursor... nén offline `680 KB`, hỗ trợ sinh skill lẻ `uxui-brand-<slug>` theo từng dự án), **11 công cụ MCP**, **20 cổng phản xạ quét tĩnh** và trình kiểm định tương tác thực tế trên Chrome CDP (`--full` & `--matrix`: đo AI tells, rò nền trắng dark mode, nút giật ngang khi click, tràn ngang `320px`, bóp `4× CPU` bắt lag, giả lập `Slow 3G` bắt FOUC và đo tương phản pixel thật trên kính mờ/ảnh).
 
 ### Cài đặt 1 dòng cho mọi công cụ
 
@@ -301,8 +305,9 @@ agy plugin install https://github.com/BlackOwl242/uxui-studio
 Bạn không cần nhớ tên từng skill lẻ. Gõ `/uxui` trước yêu cầu (hoặc cứ mô tả bình thường, agent sẽ tự khớp skill phù hợp):
 
 ```text
+/uxui-brand-systems fintech
+/uxui-brand-systems linear dựng trang pricing dark mode chuẩn DESIGN.md của Linear và kiểm định về 0 lỗi
 /uxui dựng trang thanh toán gói Pro có đổi chu kỳ tháng/năm và lịch sử hoá đơn
-/uxui brand linear dựng trang pricing dark mode chuẩn DESIGN.md của Linear và kiểm định về 0 lỗi
 /uxui audit src/components
 /uxui redesign src/features/checkout
 /uxui system apps/web

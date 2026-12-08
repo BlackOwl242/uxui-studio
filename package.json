@@ -1,7 +1,7 @@
 {
   "name": "uxui-studio",
-  "version": "2.1.0",
-  "description": "Anti-slop UI/UX Design Intelligence (16 BM25 Material Systems, 134 real-world brand DESIGN.md systems from VoltAgent/awesome-design-md, 11 skills, Motion Craft) & live interactive Chromium CDP auditing (AI tells, dark leaks, button shifts, 320px drift, 4x CPU lag, Slow 3G, 4-state matrix, 10-tool MCP server).",
+  "version": "2.2.0",
+  "description": "Anti-slop UI/UX Design Intelligence (16 BM25 Material Systems, 134 real-world brand DESIGN.md systems across 11 categories via uxui-brand-systems, 12 skills, Motion Craft) & live interactive Chromium CDP auditing (AI tells, dark leaks, button shifts, 320px drift, 4x CPU lag, Slow 3G, 4-state matrix, 11-tool MCP server).",
   "type": "module",
   "bin": {
     "uxui-studio": "./dist/cli.mjs",
