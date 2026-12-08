@@ -332,7 +332,7 @@ export function toSarifLog(report: AuditReport): object {
         tool: {
           driver: {
             name: "UX/UI Studio",
-            version: "2.0.0",
+            version: "2.1.0",
             informationUri: "https://github.com/BlackOwl242/uxui-studio",
             rules: Array.from(rulesMap.values()).map((r) => ({
               id: r.id,

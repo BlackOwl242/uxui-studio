@@ -24,7 +24,7 @@ function runMcpExchange(stdinPayload: string): Promise<string> {
   });
 }
 
-test("MCP server handles newline-delimited JSON-RPC, exposes 5 tools, and blocks path traversal", async () => {
+test("MCP server handles newline-delimited JSON-RPC, exposes 10 tools including brand DESIGN.md tools, and blocks path traversal", async () => {
   const reqs = [
     JSON.stringify({
       jsonrpc: "2.0",
@@ -45,6 +45,18 @@ test("MCP server handles newline-delimited JSON-RPC, exposes 5 tools, and blocks
       id: 4,
       method: "tools/call",
       params: { name: "uxui_read_skill", arguments: { skill: "../../package.json" } }
+    }),
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: { name: "uxui_search_brands", arguments: { query: "linear", topK: 3 } }
+    }),
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: 6,
+      method: "tools/call",
+      params: { name: "uxui_get_brand_design_md", arguments: { brand: "linear", includeTokensCss: true } }
     })
   ].join("\n") + "\n";
 
@@ -54,12 +66,15 @@ test("MCP server handles newline-delimited JSON-RPC, exposes 5 tools, and blocks
     .split(/\r?\n/)
     .map((l) => JSON.parse(l));
 
-  assert.equal(lines.length, 4);
-  assert.equal(lines[0].result.serverInfo.version, "2.0.0");
+  assert.equal(lines.length, 6);
+  assert.equal(lines[0].result.serverInfo.version, "2.1.0");
 
   const toolNames = lines[1].result.tools.map((t: { name: string }) => t.name);
   assert.deepEqual(toolNames, [
     "uxui_recommend_system",
+    "uxui_search_brands",
+    "uxui_get_brand_design_md",
+    "uxui_apply_brand",
     "uxui_init_contract",
     "uxui_audit_live",
     "uxui_audit_matrix",
@@ -77,6 +92,21 @@ test("MCP server handles newline-delimited JSON-RPC, exposes 5 tools, and blocks
 
   // Path traversal attempt must return isError: true
   assert.equal(lines[3].result.isError, true);
+
+  // Brand search + full DESIGN.md retrieval
+  const searchRes = JSON.parse(lines[4].result.content[0].text) as {
+    matches: Array<{ brand: { slug: string } }>;
+  };
+  assert.equal(searchRes.matches[0].brand.slug, "linear.app");
+
+  const brandDoc = JSON.parse(lines[5].result.content[0].text) as {
+    brand: { slug: string };
+    markdown: string;
+    tokensCss: string;
+  };
+  assert.equal(brandDoc.brand.slug, "linear.app");
+  assert.ok(brandDoc.markdown.includes("#5e6ad2"));
+  assert.match(brandDoc.tokensCss, /color-scheme:\s*dark;/);
 });
 
 test("MCP server also supports Content-Length framed JSON-RPC", async () => {

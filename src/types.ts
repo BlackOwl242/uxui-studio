@@ -172,9 +172,64 @@ export interface RankedMaterialMatch {
   matchedTerms: string[];
 }
 
+export interface BrandPaletteSwatch {
+  name: string;
+  hex: string;
+}
+
+export interface BrandTokens {
+  canvas: string;
+  surface1: string;
+  surface2: string;
+  ink: string;
+  inkMuted: string;
+  primary: string;
+  onPrimary: string;
+  hairline: string;
+  fontDisplay: string;
+  fontBody: string;
+  fontMono: string;
+  radiusCard: string;
+  radiusControl: string;
+  radiusPill: string;
+  spaceCard: string;
+  spaceSection: string;
+  palette: BrandPaletteSwatch[];
+}
+
+export interface BrandCatalogEntry {
+  slug: string;
+  aliases: string[];
+  name: string;
+  category: string;
+  summary: string;
+  surfaceMode: "dark-first" | "light-first" | "dual";
+  hasFrontmatter: boolean;
+  byteLength: number;
+  upstreamUrl: string;
+  tokens: BrandTokens;
+  keywords: string[];
+}
+
+export interface BrandCatalog {
+  source: string;
+  sourceUrl: string;
+  license: string;
+  count: number;
+  categories: string[];
+  brands: BrandCatalogEntry[];
+}
+
+export interface RankedBrandMatch {
+  score: number;
+  brand: BrandCatalogEntry;
+  matchedTerms: string[];
+}
+
 export interface DesignRecommendation {
   query: string;
   directions: RankedMaterialMatch[];
+  brandReferences?: RankedBrandMatch[];
   fiveFormQuestions: Array<{ question: string; guidance: string }>;
   reflexGates: string[];
 }

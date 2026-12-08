@@ -4,6 +4,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  compileBrandTokensCss,
+  fetchUpstreamBrandDesignMd,
+  formatBrandListMarkdown,
+  formatBrandSearchMarkdown,
+  listBrandSystems,
+  readBrandDesignMd,
+  searchBrandSystems
+} from "./brand-systems.mjs";
+import {
   formatRecommendationMarkdown,
   recommendDesignSystem
 } from "./design-intelligence.mjs";
@@ -27,18 +36,24 @@ import { runStaticAudit, toSarifLog } from "./static-audit.mjs";
 import { validateSuite } from "./validate.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 
 function printHelp()       {
-  console.log(`UX/UI Studio CLI (v${VERSION}) · Anti-Slop Design Intelligence & Live Interactive CDP Auditing
+  console.log(`UX/UI Studio CLI (v${VERSION}) · Anti-Slop Design Intelligence, 134 Brand DESIGN.md Systems & Live CDP Auditing
 
 Usage:
   npx github:BlackOwl242/uxui-studio <command> [options]
 
 Commands:
-  recommend <query>       BM25 Design Intelligence: deal 3 calibrated Material Systems + Reflex Gates (alias: search)
+  recommend <query>       BM25 Design Intelligence: deal 3 calibrated Material Systems + Top 5 Brand DESIGN.md refs (alias: search)
     --top <n>             Number of visual directions to return (default: 3)
     --json                Emit machine-readable JSON recommendation
+
+  brands <subcommand>     Explore & apply 134 real-world DESIGN.md brand systems (VoltAgent/awesome-design-md, offline-first)
+    list                  List all 134 brands (--category <name>, --mode dark|light, --json)
+    search <query>        BM25 search across all 134 brands (--top <n>, --category <name>, --mode dark|light, --json)
+    show <slug>           Print a brand's full DESIGN.md (--tokens for compiled CSS, --remote for latest upstream, --json)
+    use <slug>            Scaffold brand DESIGN.md + calibrated uxui-tokens.css (--out <path>, --hooks, --force)
 
   install                 Install the 11-skill suite into your project or globally
     --global, -g          Install globally into detected coding agents
@@ -50,6 +65,7 @@ Commands:
 
   init                    Scaffold calibrated uxui-tokens.css (with color-scheme) & DESIGN.md
     --preset <name>       saas | editorial | minimal | warm | or any of 16 Material IDs (e.g. linear-obsidian, fintech-crisp)
+    --brand <slug>        Scaffold any of 134 real-world brand DESIGN.md systems (e.g. linear, stripe, vercel, claude, apple, spotify)
     --out <path>          Custom output path for generated CSS tokens
     --hooks               Also create .agents/hooks.json Auto-Guard Stop hook
     --force               Overwrite existing uxui-tokens.css / DESIGN.md
@@ -73,9 +89,9 @@ Commands:
     --json                Emit machine-readable JSON report
     --sarif               Emit SARIF 2.1.0 log for GitHub Actions code scanning
 
-  mcp                     Start the zero-dependency Model Context Protocol (MCP) server (7 tools over stdio)
-  doctor                  Check detected AI agents, local browser for live DOM audits, and suite integrity
-  validate                Validate plugin.json, hooks.json, all SKILL.md manifests, and links
+  mcp                     Start the zero-dependency Model Context Protocol (MCP) server (10 tools over stdio)
+  doctor                  Check detected AI agents, local browser for live DOM audits, 134-brand catalog, and suite integrity
+  validate                Validate plugin.json, hooks.json, 134-brand archive, all SKILL.md manifests, and links
   sync                    Validate and sync into local Google Antigravity (~/.gemini/config/plugins/uxui-studio)
 `);
 }
@@ -198,6 +214,124 @@ export async function runCli(argv          )                  {
     return 0;
   }
 
+  if (cmd === "brands" || cmd === "brand" || cmd === "design-md") {
+    const sub = args.shift() || "list";
+    let outJson = false;
+    let outTokens = false;
+    let useRemote = false;
+    let withHooks = false;
+    let force = false;
+    let topK = 8;
+    let category                    ;
+    let surfaceMode                                          ;
+    let tokensOut                    ;
+    const positional           = [];
+
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+      if (a === "--json") outJson = true;
+      else if (a === "--tokens") outTokens = true;
+      else if (a === "--remote") useRemote = true;
+      else if (a === "--hooks") withHooks = true;
+      else if (a === "--force" || a === "-f") force = true;
+      else if (a === "--top" && args[i + 1]) topK = Number(args[++i]) || 8;
+      else if (a.startsWith("--top=")) topK = Number(a.slice("--top=".length)) || 8;
+      else if (a === "--category" && args[i + 1]) category = args[++i];
+      else if (a.startsWith("--category=")) category = a.slice("--category=".length);
+      else if (a === "--mode" && args[i + 1]) {
+        const m = args[++i].toLowerCase();
+        surfaceMode = m.startsWith("dark") ? "dark-first" : m.startsWith("light") ? "light-first" : undefined;
+      } else if (a.startsWith("--mode=")) {
+        const m = a.slice("--mode=".length).toLowerCase();
+        surfaceMode = m.startsWith("dark") ? "dark-first" : m.startsWith("light") ? "light-first" : undefined;
+      } else if (a === "--out" && args[i + 1]) tokensOut = args[++i];
+      else if (a.startsWith("--out=")) tokensOut = a.slice("--out=".length);
+      else if (!a.startsWith("-")) positional.push(a);
+    }
+
+    if (sub === "list") {
+      const brands = listBrandSystems({ category, surfaceMode });
+      if (outJson) {
+        console.log(JSON.stringify({ count: brands.length, brands }, null, 2));
+      } else {
+        console.log(formatBrandListMarkdown(brands, { category, surfaceMode }));
+      }
+      return 0;
+    }
+
+    if (sub === "search") {
+      const query = positional.join(" ").trim();
+      const matches = searchBrandSystems(query, { topK, category, surfaceMode });
+      if (outJson) {
+        console.log(JSON.stringify({ query, matches }, null, 2));
+      } else {
+        console.log(formatBrandSearchMarkdown(query || "all", matches));
+      }
+      return 0;
+    }
+
+    if (sub === "show" || sub === "get") {
+      const slug = positional[0];
+      if (!slug) {
+        throw new Error("Usage: uxui-studio brands show <slug> [--tokens] [--remote] [--json]");
+      }
+      const loaded = useRemote
+        ? await fetchUpstreamBrandDesignMd(slug)
+        : { ...readBrandDesignMd(slug), source: "offline"          };
+      if (outJson) {
+        console.log(
+          JSON.stringify(
+            {
+              source: loaded.source,
+              brand: loaded.brand,
+              tokensCss: outTokens ? compileBrandTokensCss(loaded.brand) : undefined,
+              markdown: loaded.markdown
+            },
+            null,
+            2
+          )
+        );
+      } else if (outTokens) {
+        console.log(compileBrandTokensCss(loaded.brand));
+      } else {
+        console.log(loaded.markdown);
+      }
+      return 0;
+    }
+
+    if (sub === "use" || sub === "apply" || sub === "init") {
+      const slug = positional[0];
+      if (!slug) {
+        throw new Error("Usage: uxui-studio brands use <slug> [--out <tokens.css>] [--hooks] [--force]");
+      }
+      const res = initProject({
+        cwd: process.cwd(),
+        brand: slug,
+        tokensOut,
+        withHooks,
+        force
+      });
+      console.log(
+        `[uxui-studio] Initialized '${res.brandName}' (${res.brandSlug}) DESIGN.md & calibrated tokens:`
+      );
+      for (const w of res.writtenFiles) console.log(`  + Created ${w}`);
+      for (const s of res.skippedFiles) {
+        console.log(`  = Skipped existing ${s} (pass --force to overwrite)`);
+      }
+      return 0;
+    }
+
+    // Convenience: `uxui-studio brands <query>` treats unrecognized subcommand as search
+    const fallbackQuery = [sub, ...positional].join(" ").trim();
+    const matches = searchBrandSystems(fallbackQuery, { topK, category, surfaceMode });
+    if (outJson) {
+      console.log(JSON.stringify({ query: fallbackQuery, matches }, null, 2));
+    } else {
+      console.log(formatBrandSearchMarkdown(fallbackQuery, matches));
+    }
+    return 0;
+  }
+
   if (cmd === "mcp") {
     return runMcpServer();
   }
@@ -208,6 +342,7 @@ export async function runCli(argv          )                  {
 
   if (cmd === "init") {
     let presetRaw                    ;
+    let brandRaw                    ;
     let tokensOut                    ;
     let withHooks = false;
     let force = false;
@@ -218,19 +353,35 @@ export async function runCli(argv          )                  {
       else if (a === "--force" || a === "-f") force = true;
       else if (a === "--preset" && args[i + 1]) presetRaw = args[++i];
       else if (a.startsWith("--preset=")) presetRaw = a.slice("--preset=".length);
+      else if (a === "--brand" && args[i + 1]) brandRaw = args[++i];
+      else if (a.startsWith("--brand=")) brandRaw = a.slice("--brand=".length);
       else if (a === "--out" && args[i + 1]) tokensOut = args[++i];
       else if (a.startsWith("--out=")) tokensOut = a.slice("--out=".length);
     }
 
-    const res = initProject({
-      cwd: process.cwd(),
-      preset: parsePreset(presetRaw),
-      tokensOut,
-      withHooks,
-      force
-    });
+    const res = brandRaw
+      ? initProject({
+          cwd: process.cwd(),
+          brand: brandRaw,
+          tokensOut,
+          withHooks,
+          force
+        })
+      : initProject({
+          cwd: process.cwd(),
+          preset: parsePreset(presetRaw),
+          tokensOut,
+          withHooks,
+          force
+        });
 
-    console.log(`[uxui-studio] Initialized '${res.preset}' (${res.materialId}) design contract:`);
+    if (res.brandSlug) {
+      console.log(
+        `[uxui-studio] Initialized brand '${res.brandName}' (${res.brandSlug}) DESIGN.md contract:`
+      );
+    } else {
+      console.log(`[uxui-studio] Initialized '${res.preset}' (${res.materialId}) design contract:`);
+    }
     for (const w of res.writtenFiles) console.log(`  + Created ${w}`);
     for (const s of res.skippedFiles) {
       console.log(`  = Skipped existing ${s} (pass --force to overwrite)`);
@@ -246,7 +397,7 @@ export async function runCli(argv          )                  {
       return 1;
     }
     console.log(
-      `Validated ${res.skillCount} skills: plugin.json, hooks.json, YAML frontmatters, and reference links intact.`
+      `Validated ${res.skillCount} skills & ${res.brandCount} brand DESIGN.md systems: plugin.json, hooks.json, archive, YAML frontmatters, and reference links intact.`
     );
     return 0;
   }
@@ -277,6 +428,9 @@ export async function runCli(argv          )                  {
     console.log(`  Node runtime     : ${process.version}`);
     console.log(
       `  Skill manifests  : ${res.errors.length === 0 ? `${res.skillCount} valid` : `${res.errors.length} error(s)`}`
+    );
+    console.log(
+      `  Brand DESIGN.md  : ${res.brandCount} systems (VoltAgent/awesome-design-md, offline-first)`
     );
     console.log(
       `  Detected agents  : ${detected.length > 0 ? detected.join(", ") : "none in home dir (use --project)"}`

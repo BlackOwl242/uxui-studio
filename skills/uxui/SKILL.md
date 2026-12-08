@@ -1,20 +1,21 @@
 ---
 name: uxui
 description: >-
-  Master UX/UI command (/uxui) and end-to-end Senior Product Design & Frontend Engineering orchestrator. Combines BM25 Design Intelligence (16 calibrated Material Systems), Anti-Slop Reflex Gates, 3-Direction exploration, Emil Kowalski motion craft, and live interactive Chromium CDP auditing (AI tells, dark leaks, button shift, 320px mobile drift, 4x CPU lag, Slow-3G flash, 4-state matrix). Also triggered explicitly by /uxui.
+  Master UX/UI command (/uxui) and end-to-end Senior Product Design & Frontend Engineering orchestrator. Combines BM25 Design Intelligence (16 calibrated Material Systems + 134 real-world brand DESIGN.md systems from VoltAgent/awesome-design-md), Anti-Slop Reflex Gates, 3-Direction exploration, Emil Kowalski motion craft, and live interactive Chromium CDP auditing (AI tells, dark leaks, button shift, 320px mobile drift, 4x CPU lag, Slow-3G flash, 4-state matrix). Also triggered explicitly by /uxui.
 ---
 
 # `/uxui` — Master UX/UI Orchestrator & Anti-Slop Design Engine
 
 ## Overview
-Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio v2.0 suite. Every UI build, redesign, or audit follows a strict **anti-slop, browser-verified engineering loop**: lock a domain-matched Material System first, enforce Reflex Gates and motion craft while building, and verify **`0` defects** in headless Chrome CDP before ever claiming done.
+Acts as the **single master entry point (`/uxui`)** for the entire UX/UI Studio v2.1 suite. Every UI build, redesign, or audit follows a strict **anti-slop, browser-verified engineering loop**: lock a domain-matched Material System or real-world brand `DESIGN.md` first (16 Material Systems + 134 real-world brands from `VoltAgent/awesome-design-md`), enforce Reflex Gates and motion craft while building, and verify **`0` defects** in headless Chrome CDP before ever claiming done.
 
 ---
 
 ## Sub-Command Shortcuts
 
-- **`/uxui <brief>`**: Full 5-Phase Anti-Slop Orchestration (BM25 Material Lock -> Architecture -> Craft -> Live Interactive CDP Verification -> `0`-defect receipt).
-- **`/uxui recommend <industry / vibe>`**: Run `uxui-studio recommend "<query>"` (or MCP `uxui_recommend_system`) to deal **3 distinct Material/Theme directions** + 5 Form Questions + Macrostructure plan before writing UI code.
+- **`/uxui <brief>`**: Full 5-Phase Anti-Slop Orchestration (BM25 Material / Brand Lock -> Architecture -> Craft -> Live Interactive CDP Verification -> `0`-defect receipt).
+- **`/uxui recommend <industry / vibe>`**: Run `uxui-studio recommend "<query>"` (or MCP `uxui_recommend_system`) to deal **3 distinct Material/Theme directions** + **Top 5 matching real-world Brand `DESIGN.md` references** + 5 Form Questions + Macrostructure plan before writing UI code.
+- **`/uxui brand <name or query>`**: Search or apply any of the **134 real-world brand `DESIGN.md` systems** (Linear, Stripe, Vercel, Anthropic, Claude, Apple, Airbnb, Notion, Raycast, Spotify, Figma, Supabase, Cursor, Tesla, etc.) via `uxui-studio brands search "<query>"` / `uxui-studio brands use <slug> --hooks` (or MCP `uxui_search_brands`, `uxui_get_brand_design_md`, `uxui_apply_brand`). Never guess brand hexes or typography from memory when an analyzed `DESIGN.md` is available offline.
 - **`/uxui audit [target]`**: Run static Anti-Slop Reflex scan + live interactive Chromium CDP audit (`--full` or `--matrix`) covering WCAG/pixel contrast, AI tells, dark-mode leaks, button click shifts, 320px mobile overflow, 4x CPU lag, and Slow 3G hydration flashes.
 - **`/uxui fix-ai-tells` / `/uxui fix-dark-leaks` / `/uxui fix-buttons` / `/uxui fix-mobile` / `/uxui fix-lag` / `/uxui fix-3g`**: Focused repair loop (`measure -> fix -> re-measure until counter hits 0`).
 - **`/uxui redesign [target]`**: Structural `Before -> After` transformation eliminating AI-slop defaults and nested card soup.
@@ -45,11 +46,12 @@ Consolidated cross-domain formulas: [master-cheatsheet-and-index.md](./reference
 
 ## Mandatory 5-Phase Anti-Slop Execution Workflow
 
-### Phase 0: Lock Aesthetic Material & 3-Direction Brief (BEFORE Writing Code!)
-Never let default LLM weights generate generic dark-purple SaaS templates:
-1. Run `uxui-studio recommend "<product + industry + vibe>"` (or MCP `uxui_recommend_system`) to retrieve **3 calibrated Material Systems** from the 16-system BM25 catalog.
-2. Answer the **5 Form Questions**: (1) Narrative Role, (2) Viewing Distance/Device, (3) Visual Temperature, (4) Content Capacity, (5) Structural Motif.
-3. For new pages/apps, commit to **1 Material System** (or present the 3 distinct directions for user sign-off when greenfield direction is open) and lock tokens in `DESIGN.md` + `uxui-tokens.css` (always including `color-scheme: light dark` / `color-scheme: dark`).
+### Phase 0: Lock Aesthetic Material or Real-World Brand `DESIGN.md` (BEFORE Writing Code!)
+Never let default LLM weights generate generic dark-purple SaaS templates, and never hallucinate brand colors from memory:
+1. Run `uxui-studio recommend "<product + industry + vibe>"` (or MCP `uxui_recommend_system`) to retrieve **3 calibrated Material Systems** (from 16 systems) PLUS **Top 5 matching real-world Brand `DESIGN.md` systems** (from 134 brands in `VoltAgent/awesome-design-md`).
+2. If the user references a specific brand aesthetic (e.g. *"like Linear"*, *"like Stripe"*, *"like Claude"*, *"like Apple"*, *"like Vercel"*, *"like Spotify"*), load its exact `DESIGN.md` via `uxui-studio brands show <slug>` / MCP `uxui_get_brand_design_md` and scaffold calibrated Light/Dark tokens with `uxui-studio brands use <slug> --hooks` (or MCP `uxui_apply_brand`).
+3. Answer the **5 Form Questions**: (1) Narrative Role, (2) Viewing Distance/Device, (3) Visual Temperature, (4) Content Capacity, (5) Structural Motif.
+4. For new pages/apps, commit to **1 Material System or Brand `DESIGN.md`** (or present the 3 distinct directions for user sign-off when greenfield direction is open) and lock tokens in `DESIGN.md` + `uxui-tokens.css` (always including `color-scheme: light dark` / `color-scheme: dark` and Vietnamese/Latin font safety).
 
 ### Phase 1: Anti-Slop Reflex Gates (Zero-Tolerance Bans)
 Reject and rewrite immediately if your draft contains ANY of these AI tells:

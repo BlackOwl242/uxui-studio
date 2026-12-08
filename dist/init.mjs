@@ -1,6 +1,11 @@
 // Generated from src/init.ts — do not edit directly.
 import fs from "node:fs";
 import path from "node:path";
+import {
+  compileBrandTokensCss,
+  composeBrandDesignMd,
+  readBrandDesignMd
+} from "./brand-systems.mjs";
 import { getMaterialById, MATERIAL_SYSTEMS } from "./design-intelligence.mjs";
                                                              
 
@@ -24,14 +29,17 @@ export function parsePreset(raw         )             {
                                      
                
                       
+                 
                      
                       
                   
  
 
                                     
+                      
+                          
                      
-                         
+                     
                          
                          
  
@@ -190,12 +198,6 @@ npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix uxui-mat
 
 export function initProject(opts                     = {})                    {
   const cwd = opts.cwd ?? process.cwd();
-  const preset = opts.preset ?? "saas";
-  const spec = getMaterialById(preset);
-  if (!spec) {
-    throw new Error(`Material specification not found for preset "${preset}".`);
-  }
-
   const defaultTokensRel = fs.existsSync(path.join(cwd, "src"))
     ? "src/styles/uxui-tokens.css"
     : "uxui-tokens.css";
@@ -216,8 +218,27 @@ export function initProject(opts                     = {})                    {
     writtenFiles.push(absPath);
   };
 
-  writeSafe(tokensAbs, buildTokensCss(preset, spec));
-  writeSafe(designAbs, buildDesignMd(preset, spec, tokensRel));
+  let preset                        ;
+  let materialId                        ;
+  let brandSlug                    ;
+  let brandName                    ;
+
+  if (opts.brand && opts.brand.trim()) {
+    const { brand, markdown } = readBrandDesignMd(opts.brand.trim());
+    brandSlug = brand.slug;
+    brandName = brand.name;
+    writeSafe(tokensAbs, compileBrandTokensCss(brand));
+    writeSafe(designAbs, composeBrandDesignMd(brand, markdown, tokensRel));
+  } else {
+    preset = opts.preset ?? "saas";
+    const spec = getMaterialById(preset);
+    if (!spec) {
+      throw new Error(`Material specification not found for preset "${preset}".`);
+    }
+    materialId = spec.id;
+    writeSafe(tokensAbs, buildTokensCss(preset, spec));
+    writeSafe(designAbs, buildDesignMd(preset, spec, tokensRel));
+  }
 
   if (opts.withHooks) {
     const agHooksAbs = path.resolve(cwd, ".agents", "hooks.json");
@@ -255,5 +276,5 @@ export function initProject(opts                     = {})                    {
     }
   }
 
-  return { preset, materialId: spec.id, writtenFiles, skippedFiles };
+  return { preset, materialId, brandSlug, brandName, writtenFiles, skippedFiles };
 }

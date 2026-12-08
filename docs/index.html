@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UX/UI Studio · Senior Design System &amp; Live Chromium Pixel Inspector</title>
-  <meta name="description" content="10 modular UX/UI skills, 1,010 spatial and typographic rules, zero-dependency Chromium CDP pixel auditing, 4-state matrix inspection, and stdio MCP server." />
+  <meta name="description" content="11 modular UX/UI skills, 16 BM25 Material Systems, 134 real-world brand DESIGN.md systems (VoltAgent/awesome-design-md), zero-dependency Chromium CDP pixel auditing, 4-state matrix inspection, and 10-tool stdio MCP server." />
   <meta property="og:title" content="UX/UI Studio · Senior Design System &amp; Live Pixel Linter" />
   <meta property="og:description" content="Give Claude Code, Cursor, Codex, and Antigravity a senior designer's eye with live Chromium DOM and WCAG pixel auditing." />
   <meta property="og:image" content="https://raw.githubusercontent.com/BlackOwl242/uxui-studio/main/assets/hero-dark.png" />
@@ -1212,6 +1212,7 @@
     /* Live Preview Dashboard inside Workbench */
     .wb-preview {
       --wb-accent: #1D4ED8;
+      --wb-accent-fg: #F4F6FA;
       --wb-radius: 14px;
       --wb-inner-r: 8px;
       border-radius: 16px;
@@ -1245,12 +1246,12 @@
       padding: 0 16px;
       border-radius: var(--wb-inner-r);
       background: var(--wb-accent);
-      color: #F4F6FA;
+      color: var(--wb-accent-fg);
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      transition: background-color 0.25s ease, border-radius 0.25s ease;
+      transition: background-color 0.25s ease, color 0.25s ease, border-radius 0.25s ease;
     }
 
     .wb-kpis {
@@ -1564,7 +1565,7 @@
       <a class="brand-link" href="#top">
         <img src="../assets/logo.svg" alt="UX/UI Studio mark" width="24" height="24" />
         <span>UX/UI Studio</span>
-        <span class="version-chip">v2.0</span>
+        <span class="version-chip">v2.1</span>
       </a>
 
       <nav class="nav-links" aria-label="Main navigation">
@@ -1589,7 +1590,7 @@
       <div class="container">
         <div class="eyebrow-badge hero-reveal">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>11 Skills · 16 BM25 Material Systems · Interactive Chromium CDP</span>
+          <span>11 Skills · 16 Material Systems · 134 Brand DESIGN.md · Interactive CDP</span>
         </div>
 
         <h1 class="h1-display hero-reveal">
@@ -1604,9 +1605,9 @@
         <div class="cmd-dock hero-reveal">
           <div class="cmd-tabs" role="tablist" aria-label="CLI installation modes">
             <button type="button" class="cmd-tab" role="tab" aria-selected="true" data-cmd="npx github:BlackOwl242/uxui-studio install --global">1-Line Install</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio brands use linear --hooks">134 Brand DESIGN.md</button>
             <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio recommend &quot;fintech checkout dark&quot;">BM25 Recommend</button>
             <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --full">Full CDP Audit</button>
-            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="npx github:BlackOwl242/uxui-studio audit http://localhost:3000 --matrix">4-State Matrix</button>
             <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd="claude mcp add uxui-studio -- npx -y github:BlackOwl242/uxui-studio mcp">MCP Server</button>
           </div>
           <div class="cmd-line">
@@ -1891,18 +1892,22 @@
     <!-- SECTION 3: INTERACTIVE DESIGN SYSTEM WORKBENCH -->
     <section id="workbench" class="section-block scroll-reveal">
       <div class="container">
-        <div class="eyebrow-badge">Token &amp; Contract Scaffolder</div>
-        <h2 class="h2-section" style="margin-top: 14px;">Bootstrap a calibrated design system in one command.</h2>
+        <div class="eyebrow-badge">16 Material Systems + 134 Brand DESIGN.md</div>
+        <h2 class="h2-section" style="margin-top: 14px;">Bootstrap any design system or real-world brand in one command.</h2>
         <p class="lead-copy">
-          Switch presets below to preview how UX/UI Studio scaffolds semantic light and dark tokens, concentric radius variables, and a persistent DESIGN.md contract.
+          Switch between calibrated presets and real-world brand grammars from VoltAgent/awesome-design-md (134 offline brands) to scaffold WCAG-safe tokens and a persistent DESIGN.md contract.
         </p>
 
         <div class="workbench-bar">
-          <div class="preset-group" role="tablist" aria-label="Design system presets">
+          <div class="preset-group" role="tablist" aria-label="Design system presets and brand systems">
             <button type="button" class="preset-pill" role="tab" aria-selected="true" data-preset="saas">SaaS Precision</button>
-            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="editorial">Editorial Studio</button>
-            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="minimal">Minimal Monochrome</button>
-            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="warm">Warm Craft</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="linear">Linear</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="stripe">Stripe</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="vercel">Vercel</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="claude">Claude</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="spotify">Spotify</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="apple">Apple</button>
+            <button type="button" class="preset-pill" role="tab" aria-selected="false" data-preset="airbnb">Airbnb</button>
           </div>
         </div>
 
@@ -1984,7 +1989,7 @@
     <section id="skills" class="section-block scroll-reveal">
       <div class="container">
         <div class="eyebrow-badge">Progressive Disclosure</div>
-        <h2 class="h2-section" style="margin-top: 14px;">11 specialist skills, 7 MCP tools, and CI gates.</h2>
+        <h2 class="h2-section" style="margin-top: 14px;">11 specialist skills, 10 MCP tools, and CI gates.</h2>
         <p class="lead-copy">
           The master router loads only the module required for the screen you are building, keeping context windows fast and focused.
         </p>
@@ -2089,7 +2094,7 @@
             </p>
           </div>
           <div class="closing-actions">
-            <a class="btn-subtle" href="https://github.com/BlackOwl242/uxui-studio/releases">View v2.0.0 Release</a>
+            <a class="btn-subtle" href="https://github.com/BlackOwl242/uxui-studio/releases">View v2.1.0 Release</a>
             <a class="btn-subtle" href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio">Glama MCP Directory</a>
           </div>
         </div>
@@ -2099,10 +2104,10 @@
 
   <footer class="footer">
     <div class="container footer-row">
-      <span>MIT License · Crafted by BlackOwl242 · Zero npm dependencies</span>
+      <span>MIT License · Crafted by BlackOwl242 · 134 Brand DESIGN.md via VoltAgent/awesome-design-md</span>
       <nav class="footer-links" aria-label="External links">
         <a href="https://github.com/BlackOwl242/uxui-studio">Repository</a>
-        <a href="https://github.com/BlackOwl242/uxui-studio/pkgs/npm/uxui-studio">Packages</a>
+        <a href="https://github.com/VoltAgent/awesome-design-md">awesome-design-md</a>
         <a href="https://skills.sh">skills.sh</a>
         <a href="https://glama.ai/mcp/servers/BlackOwl242/uxui-studio">Glama</a>
       </nav>
@@ -2277,12 +2282,16 @@
           : "Simulate Pinched R22 Defect";
       });
 
-      /* 6. Design System Workbench Preset Switcher */
+      /* 6. Design System & 134-Brand DESIGN.md Workbench Switcher */
       const presets = {
-        saas: { name: "SaaS Precision", hex: "#1D4ED8", r: "14px", ir: "8px", cmd: "npx github:BlackOwl242/uxui-studio init --preset saas --hooks" },
-        editorial: { name: "Editorial Studio", hex: "#047857", r: "18px", ir: "10px", cmd: "npx github:BlackOwl242/uxui-studio init --preset editorial --hooks" },
-        minimal: { name: "Minimal Monochrome", hex: "#334155", r: "8px", ir: "6px", cmd: "npx github:BlackOwl242/uxui-studio init --preset minimal --hooks" },
-        warm: { name: "Warm Craft", hex: "#C2410C", r: "20px", ir: "12px", cmd: "npx github:BlackOwl242/uxui-studio init --preset warm --hooks" }
+        saas: { name: "SaaS Precision", hex: "#1D4ED8", fg: "#F4F6FA", r: "14px", ir: "8px", cmd: "npx github:BlackOwl242/uxui-studio init --preset saas --hooks" },
+        linear: { name: "Linear (DESIGN.md)", hex: "#5E6AD2", fg: "#FFFFFF", r: "12px", ir: "8px", cmd: "npx github:BlackOwl242/uxui-studio brands use linear --hooks" },
+        stripe: { name: "Stripe (DESIGN.md)", hex: "#533AFD", fg: "#FFFFFF", r: "12px", ir: "8px", cmd: "npx github:BlackOwl242/uxui-studio brands use stripe --hooks" },
+        vercel: { name: "Vercel (DESIGN.md)", hex: "#F4F6FA", fg: "#080A0F", r: "8px", ir: "6px", cmd: "npx github:BlackOwl242/uxui-studio brands use vercel --hooks" },
+        claude: { name: "Claude (DESIGN.md)", hex: "#CC785C", fg: "#141413", r: "16px", ir: "10px", cmd: "npx github:BlackOwl242/uxui-studio brands use claude --hooks" },
+        spotify: { name: "Spotify (DESIGN.md)", hex: "#1ED760", fg: "#080A0F", r: "10px", ir: "9999px", cmd: "npx github:BlackOwl242/uxui-studio brands use spotify --hooks" },
+        apple: { name: "Apple (DESIGN.md)", hex: "#0066CC", fg: "#FFFFFF", r: "18px", ir: "10px", cmd: "npx github:BlackOwl242/uxui-studio brands use apple --hooks" },
+        airbnb: { name: "Airbnb (DESIGN.md)", hex: "#FF385C", fg: "#080A0F", r: "16px", ir: "8px", cmd: "npx github:BlackOwl242/uxui-studio brands use airbnb --hooks" }
       };
       const presetPills = Array.from(document.querySelectorAll(".preset-pill"));
       const wbPreview = document.getElementById("wb-preview");
@@ -2300,6 +2309,7 @@
           const cfg = presets[key];
           if (!cfg) return;
           wbPreview.style.setProperty("--wb-accent", cfg.hex);
+          wbPreview.style.setProperty("--wb-accent-fg", cfg.fg);
           wbPreview.style.setProperty("--wb-radius", cfg.r);
           wbPreview.style.setProperty("--wb-inner-r", cfg.ir);
           tokName.textContent = cfg.name;

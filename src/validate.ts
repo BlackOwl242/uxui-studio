@@ -3,6 +3,7 @@ import path from "node:path";
 
 export interface ValidationResult {
   skillCount: number;
+  brandCount: number;
   errors: string[];
 }
 
@@ -37,10 +38,33 @@ export function validateSuite(repoRoot: string): ValidationResult {
     }
   }
 
+  let brandCount = 0;
+  const brandCatalogPath = path.join(repoRoot, "assets", "brand-catalog.json");
+  const brandBundlePath = path.join(repoRoot, "assets", "awesome-design-md.br");
+  if (!fs.existsSync(brandCatalogPath)) {
+    errors.push("Missing assets/brand-catalog.json (134 awesome-design-md brand index).");
+  } else {
+    try {
+      const cat = JSON.parse(fs.readFileSync(brandCatalogPath, "utf8")) as {
+        count?: number;
+        brands?: unknown[];
+      };
+      brandCount = Array.isArray(cat.brands) ? cat.brands.length : 0;
+      if (brandCount === 0) {
+        errors.push("assets/brand-catalog.json contains 0 brands.");
+      }
+    } catch (err) {
+      errors.push(`Invalid JSON in assets/brand-catalog.json: ${(err as Error).message}`);
+    }
+  }
+  if (!fs.existsSync(brandBundlePath)) {
+    errors.push("Missing assets/awesome-design-md.br compressed offline DESIGN.md archive.");
+  }
+
   const skillsDir = path.join(repoRoot, "skills");
   if (!fs.existsSync(skillsDir)) {
     errors.push("Missing skills/ directory.");
-    return { skillCount: 0, errors };
+    return { skillCount: 0, brandCount, errors };
   }
 
   const skillFolders = fs
@@ -82,5 +106,5 @@ export function validateSuite(repoRoot: string): ValidationResult {
     }
   }
 
-  return { skillCount: skillFolders.length, errors };
+  return { skillCount: skillFolders.length, brandCount, errors };
 }

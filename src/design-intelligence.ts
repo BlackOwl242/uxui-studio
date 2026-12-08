@@ -1,7 +1,9 @@
+import { searchBrandSystems } from "./brand-systems.ts";
 import type {
   DesignRecommendation,
   MaterialSystem,
   PresetName,
+  RankedBrandMatch,
   RankedMaterialMatch
 } from "./types.ts";
 
@@ -856,9 +858,17 @@ export function recommendDesignSystem(query: string, topK = 3): DesignRecommenda
     }
   }
 
+  let brandReferences: RankedBrandMatch[] = [];
+  try {
+    brandReferences = searchBrandSystems(query, { topK: 5 });
+  } catch {
+    brandReferences = [];
+  }
+
   return {
     query,
     directions: selected,
+    brandReferences,
     fiveFormQuestions: [
       {
         question: "1. Narrative Role",
@@ -919,6 +929,20 @@ export function formatRecommendationMarkdown(rec: DesignRecommendation): string 
     lines.push(`- **Scaffold Command**: \`npx github:BlackOwl242/uxui-studio init --preset ${m.id} --hooks\``);
     lines.push("");
   });
+
+  if (rec.brandReferences && rec.brandReferences.length > 0) {
+    lines.push("## Matched Real-World Brand DESIGN.md References (VoltAgent/awesome-design-md · 134 Brands)");
+    lines.push("");
+    rec.brandReferences.forEach((bMatch, idx) => {
+      const b = bMatch.brand;
+      lines.push(
+        `${idx + 1}. **${b.name}** (\`${b.slug}\` · ${b.category} · ${b.surfaceMode}) — Canvas \`${b.tokens.canvas}\`, Primary \`${b.tokens.primary}\`, Font \`${b.tokens.fontDisplay}\``
+      );
+      lines.push(`   ${b.summary}`);
+      lines.push(`   Scaffold: \`npx github:BlackOwl242/uxui-studio brands use ${b.slug} --hooks\``);
+    });
+    lines.push("");
+  }
 
   lines.push("## Mandatory Pre-Build Reflex Gates");
   for (const gate of rec.reflexGates) {

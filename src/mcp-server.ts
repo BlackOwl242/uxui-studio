@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  compileBrandTokensCss,
+  listBrandSystems,
+  readBrandDesignMd,
+  searchBrandSystems
+} from "./brand-systems.ts";
 import { recommendDesignSystem } from "./design-intelligence.ts";
 import { initProject, parsePreset } from "./init.ts";
 import { runLiveDomAudit, runMatrixAudit } from "./live-dom-audit.ts";
@@ -21,7 +27,7 @@ const MCP_TOOLS = [
   {
     name: "uxui_recommend_system",
     description:
-      "Run local zero-dependency BM25 Design Intelligence over 16 curated Material Systems to recommend 3 distinct visual directions, calibrated Light/Dark tokens (Vietnamese-safe fonts), anti-slop Reflex Gates, macrostructures, and motion curves BEFORE writing UI code.",
+      "Run local zero-dependency BM25 Design Intelligence over 16 curated Material Systems + 134 real-world brand DESIGN.md references (VoltAgent/awesome-design-md) to recommend 3 distinct visual directions, calibrated Light/Dark tokens (Vietnamese-safe fonts), anti-slop Reflex Gates, macrostructures, and motion curves BEFORE writing UI code.",
     inputSchema: {
       type: "object",
       properties: {
@@ -38,15 +44,92 @@ const MCP_TOOLS = [
     }
   },
   {
+    name: "uxui_search_brands",
+    description:
+      "Search or browse all 134 real-world brand DESIGN.md systems (Linear, Stripe, Vercel, Anthropic, Claude, Apple, Airbnb, Notion, Raycast, Spotify, Figma, Supabase, Cursor, etc.) from VoltAgent/awesome-design-md offline via BM25.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Optional brand name, industry, or aesthetic query (omit or pass empty string to list brands)"
+        },
+        category: {
+          type: "string",
+          description: "Optional category filter (e.g. 'AI & LLM Platforms', 'Developer Tools', 'Fintech', 'E-commerce', 'Automotive', 'Retro')"
+        },
+        surfaceMode: {
+          type: "string",
+          enum: ["dark-first", "light-first"],
+          description: "Optional surface polarity filter"
+        },
+        topK: {
+          type: "number",
+          description: "Maximum number of results to return (default: 10)"
+        }
+      }
+    }
+  },
+  {
+    name: "uxui_get_brand_design_md",
+    description:
+      "Read the complete authentic DESIGN.md specification, extracted tokens, and optional compiled uxui-tokens.css for any of the 134 real-world brands (supports aliases like 'linear', 'stripe', 'cal.com', 'tailwind', 'claude').",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brand: {
+          type: "string",
+          description: "Brand slug or alias (e.g. 'linear', 'stripe', 'vercel', 'claude', 'apple', 'airbnb', 'spotify')"
+        },
+        includeTokensCss: {
+          type: "boolean",
+          description: "Also include compiled light/dark uxui-tokens.css calibrated for WCAG AA & Vietnamese font safety"
+        }
+      },
+      required: ["brand"]
+    }
+  },
+  {
+    name: "uxui_apply_brand",
+    description:
+      "Scaffold one of the 134 awesome-design-md brand systems directly into the project: writes full DESIGN.md (with UX/UI Studio Anti-Slop verification header), calibrated dual-theme uxui-tokens.css, and optional Stop-Hook Auto-Guard.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brand: {
+          type: "string",
+          description: "Brand slug or alias (e.g. 'linear', 'stripe', 'vercel', 'claude', 'notion', 'airbnb')"
+        },
+        tokensOut: {
+          type: "string",
+          description: "Optional custom output path for uxui-tokens.css"
+        },
+        withHooks: {
+          type: "boolean",
+          description: "Also create .agents/hooks.json Auto-Guard Stop hook"
+        },
+        force: {
+          type: "boolean",
+          description: "Overwrite existing DESIGN.md / uxui-tokens.css if present"
+        }
+      },
+      required: ["brand"]
+    }
+  },
+  {
     name: "uxui_init_contract",
     description:
-      "Scaffold calibrated light/dark uxui-tokens.css (including color-scheme: dark), DESIGN.md anti-slop contract, and optional .agents/hooks.json Stop-Hook Auto-Guard into a project.",
+      "Scaffold calibrated light/dark uxui-tokens.css (including color-scheme: dark), DESIGN.md anti-slop contract (from a 16-Material preset OR any of 134 real-world brands), and optional .agents/hooks.json Stop-Hook Auto-Guard into a project.",
     inputSchema: {
       type: "object",
       properties: {
         preset: {
           type: "string",
           description: "Preset or Material ID (e.g. 'saas', 'editorial', 'minimal', 'warm', 'linear-obsidian', 'vercel-geist', 'fintech-crisp')"
+        },
+        brand: {
+          type: "string",
+          description: "Optional real-world brand slug/alias from awesome-design-md (e.g. 'linear', 'stripe', 'vercel', 'claude'); overrides preset when provided"
         },
         withHooks: {
           type: "boolean",
@@ -240,14 +323,77 @@ async function handleToolCall(
       };
     }
 
-    if (name === "uxui_init_contract") {
-      const preset = parsePreset(typeof args.preset === "string" ? args.preset : "saas");
+    if (name === "uxui_search_brands") {
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      const category =
+        typeof args.category === "string" && args.category.trim()
+          ? args.category.trim()
+          : undefined;
+      const surfaceMode =
+        args.surfaceMode === "dark-first" || args.surfaceMode === "light-first"
+          ? args.surfaceMode
+          : undefined;
+      const topK = typeof args.topK === "number" ? args.topK : 10;
+
+      if (!query) {
+        const brands = listBrandSystems({ category, surfaceMode }).slice(0, topK);
+        return {
+          content: [{ type: "text", text: JSON.stringify({ count: brands.length, brands }, null, 2) }]
+        };
+      }
+      const matches = searchBrandSystems(query, { category, surfaceMode, topK });
+      return {
+        content: [{ type: "text", text: JSON.stringify({ query, matches }, null, 2) }]
+      };
+    }
+
+    if (name === "uxui_get_brand_design_md") {
+      const brandArg = String(args.brand || "").trim();
+      if (!brandArg) throw new Error("Missing required parameter: brand");
+      const { brand, markdown } = readBrandDesignMd(brandArg);
+      const payload: Record<string, unknown> = { brand, markdown };
+      if (args.includeTokensCss) {
+        payload.tokensCss = compileBrandTokensCss(brand);
+      }
+      return {
+        content: [{ type: "text", text: JSON.stringify(payload, null, 2) }]
+      };
+    }
+
+    if (name === "uxui_apply_brand") {
+      const brandArg = String(args.brand || "").trim();
+      if (!brandArg) throw new Error("Missing required parameter: brand");
+      const tokensOut =
+        typeof args.tokensOut === "string" && args.tokensOut.trim()
+          ? args.tokensOut.trim()
+          : undefined;
       const res = initProject({
         cwd: process.cwd(),
-        preset,
+        brand: brandArg,
+        tokensOut,
         withHooks: Boolean(args.withHooks),
         force: Boolean(args.force)
       });
+      return {
+        content: [{ type: "text", text: JSON.stringify(res, null, 2) }]
+      };
+    }
+
+    if (name === "uxui_init_contract") {
+      const brandArg = typeof args.brand === "string" ? args.brand.trim() : "";
+      const res = brandArg
+        ? initProject({
+            cwd: process.cwd(),
+            brand: brandArg,
+            withHooks: Boolean(args.withHooks),
+            force: Boolean(args.force)
+          })
+        : initProject({
+            cwd: process.cwd(),
+            preset: parsePreset(typeof args.preset === "string" ? args.preset : "saas"),
+            withHooks: Boolean(args.withHooks),
+            force: Boolean(args.force)
+          });
       return {
         content: [{ type: "text", text: JSON.stringify(res, null, 2) }]
       };
@@ -376,7 +522,7 @@ export async function runMcpServer(): Promise<number> {
             capabilities: { tools: {} },
             serverInfo: {
               name: "uxui-studio",
-              version: "2.0.0"
+              version: "2.1.0"
             }
           }
         });

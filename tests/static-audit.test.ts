@@ -67,7 +67,7 @@ test("static-audit detects all 10 UI anti-pattern rules and respects uxui-ignore
       runs: Array<{ results: unknown[]; tool: { driver: { version: string } } }>;
     };
     assert.equal(sarif.version, "2.1.0");
-    assert.equal(sarif.runs[0].tool.driver.version, "2.0.0");
+    assert.equal(sarif.runs[0].tool.driver.version, "2.1.0");
     assert.equal(sarif.runs[0].results.length, report.findings.length);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

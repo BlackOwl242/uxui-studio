@@ -38,7 +38,10 @@ Lessons distilled from 7 real-world redesign teardowns (E-Commerce Sofa/Product 
 3. **Build Atomic Core Components with Auto-Layout & Variants**:
    - Start small (`Button, Input, Select, Checkbox/Radio/Switch, Badge, Avatar, Card, Modal`) with Boolean slot properties (`hasLeadingIcon`, `hasBadge`) and all 6 states.
 4. **Document Usage Do's & Don'ts Next to Every Component**: Explain *when* to use each variant, not just how it looks.
-5. **AI-Assisted Design System Setup (Claude / Code Sync)**: Export token JSON / CSS variables as the single source of truth shared between Figma Variables and Tailwind/CSS config.
+5. **AI-Assisted Design System Setup (`DESIGN.md` + Token Sync)**: Export token JSON / CSS variables as the single source of truth shared between Figma Variables and Tailwind/CSS config. For real-world brand reference grammars, UX/UI Studio bundles **134 analyzed `DESIGN.md` systems** from `VoltAgent/awesome-design-md` (MIT License) offline across 11 industries (`AI & LLM`, `Developer Tools`, `Backend & DevOps`, `Productivity & SaaS`, `Design & Creative`, `Fintech & Crypto`, `E-commerce`, `Media & Consumer Tech`, `Enterprise`, `Automotive`, `Retro Web`):
+   - Search brands by vibe or category: `npx github:BlackOwl242/uxui-studio brands search "<query>"` (or MCP `uxui_search_brands`)
+   - Inspect full brand `DESIGN.md`: `npx github:BlackOwl242/uxui-studio brands show <slug>` (or MCP `uxui_get_brand_design_md`)
+   - Scaffold `DESIGN.md` + calibrated dual-theme `uxui-tokens.css` (with `color-scheme`, OLED-safe calibration, and Vietnamese/Latin font fallbacks): `npx github:BlackOwl242/uxui-studio brands use <slug> --hooks` (or `init --brand <slug> --hooks`)
 
 ---
 

@@ -1,13 +1,13 @@
 {
   "name": "uxui-studio",
   "displayName": "UX/UI Studio",
-  "version": "2.0.0",
-  "description": "Anti-slop UI/UX Design Intelligence (16 BM25 Material Systems, 11 skills, Motion Craft) & live interactive Chromium CDP auditing (AI tells, dark leaks, button click shifts, 320px mobile drift, 4x CPU lag, Slow 3G, 4-state matrix, 7 MCP tools) via /uxui.",
+  "version": "2.1.0",
+  "description": "Anti-slop UI/UX Design Intelligence (16 BM25 Material Systems, 134 real-world brand DESIGN.md systems via VoltAgent/awesome-design-md, 11 skills, Motion Craft) & live interactive Chromium CDP auditing (AI tells, dark leaks, button click shifts, 320px mobile drift, 4x CPU lag, Slow 3G, 4-state matrix, 10 MCP tools) via /uxui.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/uxui recommend gợi ý 3 hướng thẩm mỹ không AI slop cho app SaaS / Fintech / E-commerce của tôi",
-    "/uxui audit --full kiểm tra AI tells, rò trắng dark mode, nút giật ngang khi click, tràn mobile 320px và lag 4x CPU",
-    "/uxui redesign xóa hết AI slop, áp chuẩn motion ease-out < 300ms, đồng nhất 1 font chữ và kiểm định về 0 lỗi"
+    "/uxui brand linear dựng trang pricing theo đúng hệ DESIGN.md của Linear và kiểm định Chrome CDP về 0 lỗi",
+    "/uxui recommend gợi ý 3 hướng thẩm mỹ không AI slop + 5 brand DESIGN.md khớp nhất cho app SaaS / Fintech của tôi",
+    "/uxui audit --full kiểm tra AI tells, rò trắng dark mode, nút giật ngang khi click, tràn mobile 320px và lag 4x CPU"
   ],
   "author": {
     "name": "BlackOwl242",
